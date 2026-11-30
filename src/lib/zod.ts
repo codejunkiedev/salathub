@@ -2,28 +2,22 @@ import { z } from 'zod';
 // Deep import: the `@/utils` barrel imports MAX_FILE_SIZE back out of this file.
 import { isSupportedTimeZone } from '@/utils/timezone';
 
-export const registerFormSchema = z
-  .object({
-    email: z.string().email('Please enter a valid email address'),
-    password: z.string().min(8, 'Password must be at least 8 characters'),
-    confirmPassword: z.string().min(8, 'Password must be at least 8 characters'),
-  })
-  .refine(data => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  });
+export const registerFormSchema = z.object({
+  email: z.string().email('Please enter a valid email address'),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
+});
 
 export type RegisterFormData = z.infer<typeof registerFormSchema>;
 
 export const loginFormSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  password: z.string().min(1, 'Please enter your password'),
 });
 
 export type LoginFormData = z.infer<typeof loginFormSchema>;
 
 export const loginWithCodeSchema = z.object({
-  code: z.string().min(1, 'Screen code is required'),
+  code: z.string().trim().min(1, 'Screen code is required'),
 });
 
 export type LoginWithCodeData = z.infer<typeof loginWithCodeSchema>;

@@ -1,4 +1,4 @@
-import { AuthRoutes, PublicRoutes } from './routes';
+import { AppRoutes, AuthRoutes, PublicRoutes } from './routes';
 
 export const SITE_URL = 'https://salathub.alkhairia.org';
 
@@ -34,6 +34,14 @@ export const PAGE_META = {
   [AuthRoutes.Register]: {
     title: 'Register your masjid – SalatHub',
     description: 'Create a SalatHub account and put prayer times on every screen in your masjid.',
+  },
+  [AuthRoutes.ForgotPassword]: {
+    title: 'Forgot password – SalatHub',
+    description: 'Get a link to reset your SalatHub password.',
+  },
+  [AppRoutes.ResetPassword]: {
+    title: 'Reset password – SalatHub',
+    description: 'Choose a new password for your SalatHub account.',
   },
   [AuthRoutes.LoginWithCode]: {
     title: 'Connect a screen – SalatHub',

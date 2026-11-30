@@ -6,17 +6,18 @@
 export function calculatePasswordStrength(password: string): number {
   if (!password) return 0;
 
-  let score = 0;
+  if (password.length < 8) return 1;
 
-  if (password.length >= 8) score += 1;
+  // Length counts for more than character variety: "Abcdefg1" is only fair.
+  const kinds = [/[A-Z]/, /[a-z]/, /[0-9]/, /[^A-Za-z0-9]/].filter(re => re.test(password)).length;
+
+  let score = 1;
   if (password.length >= 12) score += 1;
+  if (password.length >= 16) score += 1;
+  if (kinds >= 3) score += 1;
+  if (kinds === 4) score += 1;
 
-  if (/[A-Z]/.test(password)) score += 1;
-  if (/[a-z]/.test(password)) score += 1;
-  if (/[0-9]/.test(password)) score += 1;
-  if (/[^A-Za-z0-9]/.test(password)) score += 1;
-
-  return Math.min(5, score);
+  return score;
 }
 
 /**

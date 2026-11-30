@@ -1,7 +1,6 @@
 import { lazy } from 'react';
 
 export const Home = lazy(() => import('./home'));
-export const ResetPassword = lazy(() => import('./reset-password'));
 export const SettingsAccount = lazy(() => import('./settings/account'));
 export const Announcements = lazy(() => import('./announcements'));
 export const Events = lazy(() => import('./events'));

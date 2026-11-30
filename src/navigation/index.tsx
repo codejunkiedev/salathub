@@ -1,5 +1,13 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes, type NavigateProps } from 'react-router';
-import { useEffect, useState, Suspense } from 'react';
+import {
+  BrowserRouter,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  type NavigateProps,
+} from 'react-router';
+import { useEffect, useRef, useState, Suspense } from 'react';
 import {
   checkIsPlatformAdmin,
   getCurrentSession,
@@ -9,6 +17,7 @@ import {
 import { subscribeToAuthChanges } from '@/lib/supabase';
 import { identifySentryUser, clearSentryUser } from '@/lib/sentry';
 import { AppRoutes, AuthRoutes, LoadingStep, PlatformRoutes, PublicRoutes } from '@/constants';
+import type { AuthLocationState } from '@/types';
 import type { Session } from '@supabase/supabase-js';
 import { AppLayout, PlatformLayout } from '@/components/layout';
 import { DesktopOnly, MemberBlocked } from '@/components/common';
@@ -75,10 +84,28 @@ function Redirect(props: NavigateProps) {
   );
 }
 
+/** Sends a visitor to sign-in, remembering the page so sign-in can return to it. */
+function RedirectToLogin({ remember }: { remember: boolean }) {
+  const { pathname, search, hash } = useLocation();
+  const state: AuthLocationState | undefined = remember
+    ? { from: pathname + search + hash }
+    : undefined;
+  return <Redirect to={AuthRoutes.Login} state={state} replace />;
+}
+
+/** Leaves the auth pages once signed in: back to the page asked for, else home. */
+function RedirectAfterLogin({ home }: { home: string }) {
+  const state = useLocation().state as AuthLocationState | null;
+  return <Redirect to={state?.from ?? home} replace />;
+}
+
 export default function Navigation() {
   const [isLoggedInWithEmail, setIsLoggedInWithEmail] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [bootProgress, setBootProgress] = useState<number>(LoadingStep.Session);
+  // After a sign-out the next person to sign in shouldn't land on this one's page.
+  const [hasSignedOut, setHasSignedOut] = useState(false);
+  const sessionRef = useRef<string | null>(null);
   const [memberBlocked, setMemberBlocked] = useState(false);
 
   const { loggedIn: isLoggedInWithCode } = useDisplayStore();
@@ -120,6 +147,7 @@ export default function Navigation() {
     const checkUser = async () => {
       try {
         const session = await getCurrentSession();
+        sessionRef.current = session?.user.id ?? null;
         setIsLoggedInWithEmail(!!session);
 
         if (session?.user) {
@@ -145,11 +173,19 @@ export default function Navigation() {
       // token refresh changes nothing we track.
       if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') return;
 
-      setIsLoggedInWithEmail(!!session?.user);
+      sessionRef.current = session?.user.id ?? null;
 
       if (session?.user) {
-        void loadAccount(session);
+        // The role has to be known before leaving sign-in, or role-guarded
+        // pages would bounce the redirect back to home.
+        loadAccount(session)
+          .catch(error => console.error('Error loading account:', error))
+          .finally(() => {
+            if (sessionRef.current === session.user.id) setIsLoggedInWithEmail(true);
+          });
       } else {
+        setIsLoggedInWithEmail(false);
+        setHasSignedOut(true);
         clearAuth();
         clearSentryUser();
       }
@@ -188,11 +224,19 @@ export default function Navigation() {
           <Route path={PublicRoutes.Masjid} element={<MasjidFollow />} />
 
           {/* Email auth routes - only accessible when not logged in with email */}
-          <Route element={isLoggedInWithEmail ? <Redirect to={home} /> : <Outlet />}>
+          <Route element={isLoggedInWithEmail ? <RedirectAfterLogin home={home} /> : <Outlet />}>
             <Route path={AuthRoutes.Login} element={<Login />} />
             <Route path={AuthRoutes.Register} element={<Register />} />
-            <Route path={AuthRoutes.ForgotPassword} element={<ForgotPassword />} />
           </Route>
+
+          {/* Open to signed-in users too: a failed reset link sends them here for another */}
+          <Route path={AuthRoutes.ForgotPassword} element={<ForgotPassword />} />
+
+          {/* Recovery links sign the visitor in, so this can't sit behind either guard */}
+          <Route
+            path={AppRoutes.ResetPassword}
+            element={<ResetPassword hasSession={isLoggedInWithEmail} />}
+          />
 
           {/* Code auth route - only accessible when not logged in with code */}
           <Route element={isLoggedInWithCode ? <Redirect to={AppRoutes.Display} /> : <Outlet />}>
@@ -200,7 +244,11 @@ export default function Navigation() {
           </Route>
 
           {/* Admin routes WITHOUT layout - require authentication */}
-          <Route element={isLoggedInWithEmail ? <Outlet /> : <Redirect to={AuthRoutes.Login} />}>
+          <Route
+            element={
+              isLoggedInWithEmail ? <Outlet /> : <RedirectToLogin remember={!hasSignedOut} />
+            }
+          >
             <Route
               path={AppRoutes.AyatAndHadithNew}
               element={
@@ -233,7 +281,7 @@ export default function Navigation() {
           <Route
             element={
               !isLoggedInWithEmail ? (
-                <Redirect to={AuthRoutes.Login} />
+                <RedirectToLogin remember={!hasSignedOut} />
               ) : isPlatformAdmin ? (
                 <PlatformLayout />
               ) : (
@@ -250,7 +298,7 @@ export default function Navigation() {
           <Route
             element={
               !isLoggedInWithEmail ? (
-                <Redirect to={AuthRoutes.Login} />
+                <RedirectToLogin remember={!hasSignedOut} />
               ) : platformOnly ? (
                 <Redirect to={PlatformRoutes.Queue} />
               ) : (
@@ -259,7 +307,6 @@ export default function Navigation() {
             }
           >
             <Route path={AppRoutes.Home} element={<Home />} />
-            <Route path={AppRoutes.ResetPassword} element={<ResetPassword />} />
             <Route path={AppRoutes.SettingsAccount} element={<SettingsAccount />} />
             <Route path={AppRoutes.Announcements} element={<Announcements />} />
             <Route path={AppRoutes.Events} element={<Events />} />

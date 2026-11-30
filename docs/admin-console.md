@@ -4,13 +4,13 @@ Authentication, the role split, and the two admin-only configuration surfaces. C
 
 ## Authentication
 
-Sign-up takes email, password (Zod minimum: 8 characters) and a confirmation, with a live strength meter — six checks scored 0–5, advisory only, so Zod's 8-character floor is the real rule (`utils/password-strength.ts`). Forgot-password mails a link to `/admin/reset-password`; that page redirects home 5 s after success.
+Sign-up takes email and password (Zod minimum: 8 characters), with a live strength meter — length and character variety scored 0–5, advisory only, so Zod's 8-character floor is the real rule (`utils/password-strength.ts`). Forgot-password mails a link to `/admin/reset-password`; that page is public, offers a new link when the visitor has no session or the link failed, and redirects home 5 s after success. Sign-in returns to the console page that was asked for, except after a sign-out.
 
 HTTP 400/422/429 auth errors are ordinary user mistakes — wrong password, already registered, rate limited — and are deliberately not reported to Sentry (`lib/supabase/helpers.ts`).
 
 **Account** (`/admin/settings/account`): change email via confirmation link; change password re-verified against the current one.
 
-**Display login.** `/login-with-code` calls `getDisplaySession(code)` → the `get_display_session` RPC, which returns `{ screen, masjid_profile }` in one server-side call. `?code=CODE` auto-signs-in once behind a ref guard, so a device can be provisioned by URL.
+**Display login.** `/login-with-code` calls `getDisplaySession(code)` → the `get_display_session` RPC, which returns `{ screen, masjid_profile }` in one server-side call. `?code=CODE` auto-signs-in once behind a ref guard, so a device can be provisioned by URL. Codes are stripped of whitespace and lowercased before lookup.
 
 ## Roles
 

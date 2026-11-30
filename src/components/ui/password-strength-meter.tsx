@@ -14,13 +14,13 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
 
   return (
     <div className='mt-1 space-y-2'>
-      <div className='h-1 w-full bg-gray-200 rounded-full overflow-hidden'>
+      <div className='h-1 w-full bg-muted rounded-full overflow-hidden'>
         <div
           className={`h-full ${color} transition-all duration-300 ease-in-out`}
           style={{ width: `${widthPercentage}%` }}
         />
       </div>
-      <p className='text-xs text-muted-foreground'>
+      <p className='text-xs text-muted-foreground' aria-live='polite'>
         Password strength: <span className='font-medium'>{label}</span>
       </p>
     </div>
