@@ -40,17 +40,23 @@ export default function AppSupport() {
         <Link to={PublicRoutes.PrivacyPolicy}>Privacy Policy</Link> for details.
       </p>
 
-      <h3>I am not getting prayer reminders or timing-change alerts</h3>
+      <h3>I am not getting prayer reminders or masjid alerts</h3>
       <p>
         Check that notifications are allowed for Alkhairia in your device settings and that the
-        reminders or <strong>Timing changes</strong> setting is turned on in the app.
+        <strong>Remind me</strong> or <strong>Timings and messages</strong> setting is turned on in
+        Masjid Settings in the app.
       </p>
 
       <h3>How do I delete my data?</h3>
       <p>
         The Alkhairia app has no accounts. Your settings and followed masjids are stored on your
-        device and are removed when you uninstall the app. Turning off{' '}
-        <strong>Timing changes</strong> deletes the information we store for alerts.
+        device and are removed from it when you uninstall the app. Turning off{' '}
+        <strong>Timings and messages</strong> deletes the information we store for alerts.
+      </p>
+      <p>
+        Reports you have sent are kept separately. To ask about one, email us with the masjid or
+        post you reported and roughly when. See our{' '}
+        <Link to={PublicRoutes.PrivacyPolicy}>Privacy Policy</Link> for details.
       </p>
     </LegalLayout>
   );

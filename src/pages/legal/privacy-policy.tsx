@@ -1,8 +1,10 @@
+import { Link } from 'react-router';
+import { PublicRoutes } from '@/constants/routes';
 import { LegalLayout } from './legal-layout';
 
 export default function PrivacyPolicy() {
   return (
-    <LegalLayout title='Privacy Policy' lastUpdated='30 September 2026'>
+    <LegalLayout title='Privacy Policy' lastUpdated='30 November 2026'>
       <p>
         This Privacy Policy explains how <strong>SalatHub</strong> ("we", "us", "our") collects,
         uses, and protects information about administrators, moderators, display operators,
@@ -19,12 +21,12 @@ export default function PrivacyPolicy() {
       </p>
       <p>
         We also publish the <strong>Alkhairia</strong> mobile app, which lets anyone find masjids
-        that use SalatHub and have chosen to be listed, follow them, and see their prayer times.
-        Section 7 explains what the app collects.
+        that use SalatHub and have chosen to be listed, follow them, and see their prayer times,
+        announcements, events and posts. Section 7 explains what the app collects.
       </p>
       <p>
-        If you have questions about this Privacy Policy or your data, you can contact us through the
-        in-app Support page or by email at{' '}
+        If you have questions about this Privacy Policy or your data, you can contact us at{' '}
+        <Link to={PublicRoutes.AppSupport}>salathub.alkhairia.org/support</Link> or by email at{' '}
         <a href='mailto:admin@shaykhrahmatalamjan.com'>admin@shaykhrahmatalamjan.com</a>.
       </p>
 
@@ -44,7 +46,7 @@ export default function PrivacyPolicy() {
         <li>
           <strong>Content you upload:</strong> Announcements, posts, event details, ayat/hadith
           slide designs, images, YouTube video links, and any other content you publish to your
-          displays.
+          displays or to the Alkhairia app.
         </li>
         <li>
           <strong>Display registration:</strong> Screen names, orientation, location labels, and the
@@ -145,6 +147,15 @@ export default function PrivacyPolicy() {
           receive the notification and the device token it is addressed to.
         </li>
         <li>
+          <strong>Expo</strong>, which also receives usage, performance and error data from the
+          Alkhairia app and delivers updates to it. Section 7.6 explains what it receives.
+        </li>
+        <li>
+          <strong>Map providers</strong> for the Alkhairia app: Geoapify, which supplies the map
+          images, and unpkg, which supplies the software that draws the map. Section 7.7 explains
+          what they receive.
+        </li>
+        <li>
           <strong>Professional advisers</strong> (for example, legal or accounting advisers) where
           necessary.
         </li>
@@ -157,7 +168,8 @@ export default function PrivacyPolicy() {
       <h2>6. Content You Publish</h2>
       <p>
         Content you publish through SalatHub (announcements, posts, events, ayat/hadith designs) is
-        displayed inside your masjid's facilities through your registered screens. You are
+        displayed inside your masjid's facilities through your registered screens. Announcements,
+        events and posts can also appear in the Alkhairia app, where anyone can see them. You are
         responsible for the accuracy, legality, and appropriateness of that content. Where the
         Services allow you to add moderators, the masjid administrator remains responsible for
         oversight of moderator activity.
@@ -169,12 +181,21 @@ export default function PrivacyPolicy() {
         number.
       </p>
 
-      <h3>7.1 What stays on your device</h3>
+      <h3>7.1 What is stored on your device</h3>
       <p>
         The masjids you follow, your primary masjid, prayer reminder settings, saved dhikr counts,
-        display preferences and downloaded prayer times are stored only on your device. Prayer
-        reminders are scheduled by your device itself; we are not involved in sending them.
-        Uninstalling the app removes this data.
+        display preferences, downloaded prayer times and posts, and which items you have reported
+        are stored on your device, together with a random identifier that the app creates when it is
+        first needed. Prayer reminders are scheduled by your device itself; we are not involved in
+        sending them. Uninstalling the app removes this data from your device. If your device backs
+        up app data, a copy may be kept in that backup.
+      </p>
+      <p>
+        We do not store the list of masjids you follow on our servers unless you turn on{' '}
+        <strong>Timings and messages</strong> (Section 7.3). To show you their prayer times and
+        posts, the app does include the identifiers of those masjids in its requests to our servers,
+        and to search by name it sends the text you type. We use these to answer the request and do
+        not save them in our database.
       </p>
 
       <h3>7.2 Location</h3>
@@ -187,8 +208,8 @@ export default function PrivacyPolicy() {
         </li>
         <li>
           <strong>Masjids near you:</strong> the app sends an approximate location, rounded to about
-          110 metres, to our servers to list nearby masjids. We use it to answer that request and do
-          not save it in our database.
+          110 metres, to our servers to list nearby masjids, and to show distances when you search
+          by name. We use it to answer that request and do not save it in our database.
         </li>
         <li>
           <strong>Qibla direction:</strong> location and motion sensors are used on your device
@@ -197,28 +218,68 @@ export default function PrivacyPolicy() {
       </ul>
       <p>If you do not allow location, you can still find masjids by searching for them by name.</p>
 
-      <h3>7.3 Timing-change alerts (optional)</h3>
+      <h3>7.3 Alerts (optional)</h3>
       <p>
-        If you turn on <strong>Timing changes</strong>, we store a random identifier created by the
-        app when you install it, your device's push notification token, whether the device runs
-        Android or iOS, and the list of masjids you follow. We use this only to notify you when one
-        of those masjids changes its prayer times, and we cannot use it to identify you. Turning the
-        setting off deletes this information from our servers. If you uninstall the app, the token
-        stops working and we delete it when the notification service reports that.
+        If you turn on <strong>Timings and messages</strong> under Masjid updates in the app, we
+        store the app's random identifier, your device's push notification token, whether the device
+        runs Android or iOS, and the list of masjids you follow. We use this only to notify you when
+        one of those masjids changes its prayer times, publishes an announcement, event or post, or
+        sends a message.
+      </p>
+      <p>
+        Turning the setting off deletes this information from our servers the next time the app can
+        reach them. If you uninstall the app, the token stops working and we delete this information
+        when the notification service reports that. Reports you have already sent are kept
+        separately and are not deleted when you turn alerts off or uninstall the app.
       </p>
 
-      <h3>7.4 Crash reports</h3>
+      <h3>7.4 Reports</h3>
+      <p>
+        You can report a masjid or one of its announcements, events or posts. We store what you
+        reported, the reason you chose, any text you write, when you sent it, and the app's random
+        identifier, which lets us recognise repeat reports and limit abuse. It is the same
+        identifier used for alerts.
+      </p>
+      <p>
+        Reports are seen by the SalatHub team, not by the masjid. If we act on a report we may tell
+        the masjid that its content was reported and why we acted, but we do not give it your report
+        or the app's identifier. Please do not include personal information in the text you write.
+        To ask about a report you have sent, contact us at{' '}
+        <Link to={PublicRoutes.AppSupport}>salathub.alkhairia.org/support</Link>.
+      </p>
+
+      <h3>7.5 Crash reports</h3>
       <p>
         If the app crashes or hits an error, it sends a report to our error monitoring provider,
-        Sentry, containing the error details, your device model, operating system and the app
-        version. These reports do not include your location or the masjids you follow.
+        Sentry, containing the error details, your device model, operating system, the app version,
+        a random identifier, and a record of recent activity in the app. That record includes the
+        web addresses the app recently contacted, so a report can include your location, the text
+        you searched for, and the masjids you follow or have viewed.
       </p>
 
-      <h3>7.5 Network requests</h3>
+      <h3>7.6 Usage and performance data</h3>
       <p>
-        Like any internet service, our servers and the Al-Adhan service see your IP address when the
-        app contacts them. We use it briefly to limit abusive traffic and do not store it in our
-        database. Our hosting provider may keep request logs for a limited period.
+        The app sends usage and performance data to Expo, which provides the technology the app is
+        built with and delivers its updates. This includes when the app is opened, how long it and
+        its screens take to load, which screens are opened, and errors and crashes, along with your
+        device model, operating system, language, the app version and a random identifier. For a
+        masjid's screens it can include which masjid was opened.
+      </p>
+
+      <h3>7.7 Map</h3>
+      <p>
+        If you open the map of masjids, the app loads it from Geoapify (map images) and unpkg (the
+        software that draws the map). Both receive your IP address, and Geoapify can see which area
+        of the map you view, which may be the area around you. If you tap Directions or an event's
+        location, your device opens it in Google Maps, under Google's own privacy policy.
+      </p>
+
+      <h3>7.8 Network requests</h3>
+      <p>
+        Like any internet service, our servers and the other services named in this section see your
+        IP address when the app contacts them. We use it briefly to limit abusive traffic and do not
+        store it in our database. Our hosting provider may keep request logs for a limited period,
+        and these can include the web addresses requested.
       </p>
 
       <h2>8. Cookies and Similar Technologies</h2>
@@ -253,8 +314,9 @@ export default function PrivacyPolicy() {
         anonymise the associated personal data, except where retention is required by law.
       </p>
       <p>
-        For the Alkhairia app, the information described in Section 7.3 is kept only while Timing
-        changes is turned on, as described there.
+        For the Alkhairia app, the information described in Section 7.3 is kept only while{' '}
+        <strong>Timings and messages</strong> is turned on, as described there. Reports described in
+        Section 7.4 are kept separately from it.
       </p>
 
       <h2>10. Data Security</h2>
@@ -300,7 +362,8 @@ export default function PrivacyPolicy() {
         </li>
       </ul>
       <p>
-        To exercise these rights, contact us through the Support page or at{' '}
+        To exercise these rights, contact us at{' '}
+        <Link to={PublicRoutes.AppSupport}>salathub.alkhairia.org/support</Link> or at{' '}
         <a href='mailto:admin@shaykhrahmatalamjan.com'>admin@shaykhrahmatalamjan.com</a>. We may
         need to verify your identity before fulfilling your request.
       </p>
@@ -308,8 +371,8 @@ export default function PrivacyPolicy() {
       <h2>13. Children's Privacy</h2>
       <p>
         The SalatHub console is intended for use by masjid administrators and the moderators they
-        appoint. The Alkhairia app is available to the general public but does not ask for any
-        information that identifies a person. We do not knowingly collect personal information from
+        appoint. The Alkhairia app is available to the general public and does not ask for your
+        name, email address or phone number. We do not knowingly collect personal information from
         children. If you believe a child has provided us with personal data, please contact us and
         we will take appropriate action.
       </p>
@@ -340,7 +403,12 @@ export default function PrivacyPolicy() {
           <a href='mailto:admin@shaykhrahmatalamjan.com'>admin@shaykhrahmatalamjan.com</a>
         </li>
         <li>
-          <strong>Support:</strong> Through the Support page in your SalatHub account.
+          <strong>Alkhairia app users:</strong>{' '}
+          <Link to={PublicRoutes.AppSupport}>salathub.alkhairia.org/support</Link>
+        </li>
+        <li>
+          <strong>SalatHub account holders:</strong> Through the Support page in your SalatHub
+          account.
         </li>
       </ul>
     </LegalLayout>
