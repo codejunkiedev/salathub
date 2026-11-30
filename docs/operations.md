@@ -81,7 +81,9 @@ Display components size themselves in viewport and container units, with `[@medi
 
 ## Deployment
 
-Vercel, as a static SPA build. `vercel.json` turns on `cleanUrls` and rewrites every other path to `/app` (the plain app shell the pre-render step writes); Vercel auto-detects Vite, and deployment runs through the Git integration — CI lints, type-checks, and builds but does not deploy.
+Vercel, as a static SPA build. `vercel.json` turns on `cleanUrls` and rewrites every other path except `/assets/*` to `/app` (the plain app shell the pre-render step writes); Vercel auto-detects Vite, and deployment runs through the Git integration — CI lints, type-checks, and builds but does not deploy.
+
+`/assets/*` is left out so a file deleted by a newer deploy returns a 404 instead of the app shell. Pages, modals and display components are split with `lazyWithReload` (`src/lib/lazy.ts`), never plain `React.lazy`: when a tab from an older deploy can't load one, it reloads once to pick up the new build. It doesn't reload while offline, or again within a minute; the error boundary takes over then.
 
 The rewrite deliberately catches `/admin/*` too, which is why `index.html` carries an inline service-worker recovery script for non-display routes.
 

@@ -1,4 +1,4 @@
-import { lazy } from 'react';
+import { lazyWithReload } from '@/lib/lazy';
 
-export const MasjidFollow = lazy(() => import('./masjid-follow'));
-export const Landing = lazy(() => import('./landing'));
+export const MasjidFollow = lazyWithReload(() => import('./masjid-follow'));
+export const Landing = lazyWithReload(() => import('./landing'));

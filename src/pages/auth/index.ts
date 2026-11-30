@@ -1,7 +1,7 @@
-import { lazy } from 'react';
+import { lazyWithReload } from '@/lib/lazy';
 
-export const Login = lazy(() => import('./login'));
-export const Register = lazy(() => import('./register'));
-export const ForgotPassword = lazy(() => import('./forgot-password'));
-export const ResetPassword = lazy(() => import('./reset-password'));
-export const LoginWithCode = lazy(() => import('./login-with-code'));
+export const Login = lazyWithReload(() => import('./login'));
+export const Register = lazyWithReload(() => import('./register'));
+export const ForgotPassword = lazyWithReload(() => import('./forgot-password'));
+export const ResetPassword = lazyWithReload(() => import('./reset-password'));
+export const LoginWithCode = lazyWithReload(() => import('./login-with-code'));

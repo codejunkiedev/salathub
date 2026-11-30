@@ -6,5 +6,5 @@
       "headers": [{ "key": "Content-Type", "value": "application/json" }]
     }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/app" }]
+  "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/app" }]
 }

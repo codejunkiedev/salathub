@@ -1,6 +1,6 @@
-import { lazy } from 'react';
+import { lazyWithReload } from '@/lib/lazy';
 
-export const PrivacyPolicy = lazy(() => import('./privacy-policy'));
-export const TermsConditions = lazy(() => import('./terms-conditions'));
-export const RefundPolicy = lazy(() => import('./refund-policy'));
-export const AppSupport = lazy(() => import('./app-support'));
+export const PrivacyPolicy = lazyWithReload(() => import('./privacy-policy'));
+export const TermsConditions = lazyWithReload(() => import('./terms-conditions'));
+export const RefundPolicy = lazyWithReload(() => import('./refund-policy'));
+export const AppSupport = lazyWithReload(() => import('./app-support'));
