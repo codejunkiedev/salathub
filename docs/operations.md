@@ -20,7 +20,7 @@ VITE_HADITH_API_KEY=          # hadith fetch + search in the designer
 
 # Optional
 VITE_SENTRY_DSN=              # unset disables Sentry entirely
-VITE_SENTRY_RELEASE=          # used at runtime and as the build-time release name
+VITE_SENTRY_RELEASE=          # release name outside Vercel, which uses VERCEL_GIT_COMMIT_SHA
 ```
 
 **Build-only**, read by `vite.config.ts` and never bundled: `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`. All three must be set together — the same flag also gates `build.sourcemap`, so source maps are only emitted when Sentry upload is on.

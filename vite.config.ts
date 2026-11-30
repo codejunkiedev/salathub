@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
   const sentryAuthToken = env.SENTRY_AUTH_TOKEN;
   const sentryOrg = env.SENTRY_ORG;
   const sentryProject = env.SENTRY_PROJECT;
-  const sentryRelease = env.VITE_SENTRY_RELEASE;
+  const sentryRelease = env.VERCEL_GIT_COMMIT_SHA || env.VITE_SENTRY_RELEASE;
   const enableSentryPlugin = Boolean(sentryAuthToken && sentryOrg && sentryProject);
 
   return {
@@ -149,6 +149,9 @@ export default defineConfig(({ mode }) => {
           },
         }),
     ],
+    define: {
+      'import.meta.env.VITE_SENTRY_RELEASE': JSON.stringify(sentryRelease),
+    },
     build: {
       target: 'es2015',
       minify: 'terser', // Better for older browsers than esbuild
