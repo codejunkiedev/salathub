@@ -3,12 +3,7 @@ import { PublicRoutes } from '@/constants';
 export const ALKHAIRIA_PLAY_STORE_URL =
   'https://play.google.com/store/apps/details?id=com.alkhairia.dhikr';
 
-/**
- * Null until Alkhairia is live on the App Store. Set it to the app's listing
- * (https://apps.apple.com/app/id<Apple ID from App Store Connect>) and iPhone
- * visitors get an App Store button instead of a "coming soon" note.
- */
-export const ALKHAIRIA_APP_STORE_URL: string | null = null;
+export const ALKHAIRIA_APP_STORE_URL: string | null = 'https://apps.apple.com/app/id6839119309';
 
 // Official store badges, served from public/ so the pre-rendered landing page
 // gets real URLs.

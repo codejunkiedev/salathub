@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { StoreBadges } from '@/components/common/store-badges';
 import { AuthRoutes, PublicRoutes } from '@/constants/routes';
 import { LegalLayout } from './legal-layout';
 
@@ -11,6 +12,9 @@ export default function AppSupport() {
         Need help with the <strong>Alkhairia</strong> app or <strong>SalatHub</strong>? Have a
         question, a suggestion, or found a problem? We would love to hear from you.
       </p>
+
+      <h2>Get the app</h2>
+      <StoreBadges />
 
       <h2>Contact us</h2>
       <p>
