@@ -4,7 +4,7 @@ import { LegalLayout } from './legal-layout';
 
 export default function PrivacyPolicy() {
   return (
-    <LegalLayout title='Privacy Policy' lastUpdated='30 November 2026'>
+    <LegalLayout title='Privacy Policy' lastUpdated='3 December 2026'>
       <p>
         This Privacy Policy explains how <strong>SalatHub</strong> ("we", "us", "our") collects,
         uses, and protects information about administrators, moderators, display operators,
@@ -184,11 +184,18 @@ export default function PrivacyPolicy() {
       <h3>7.1 What is stored on your device</h3>
       <p>
         The masjids you follow, your primary masjid, prayer reminder settings, saved dhikr counts,
-        display preferences, downloaded prayer times and posts, and which items you have reported
-        are stored on your device, together with a random identifier that the app creates when it is
-        first needed. Prayer reminders are scheduled by your device itself; we are not involved in
-        sending them. Uninstalling the app removes this data from your device. If your device backs
-        up app data, a copy may be kept in that backup.
+        display preferences, downloaded prayer times and posts, which items you have reported, and
+        how many times you have opened the app and when it last asked you to rate it are stored on
+        your device, together with a random identifier that the app creates when it is first needed.
+        Prayer reminders are scheduled by your device itself; we are not involved in sending them.
+        Uninstalling the app removes this data from your device. If your device backs up app data, a
+        copy may be kept in that backup.
+      </p>
+      <p>
+        From time to time the app may ask you to rate it. The rating window is shown by Apple or
+        Google, not by us, and any rating or review you leave is handled by them under their own
+        privacy policies. The app is not told whether you rated it. A written review is published on
+        the store, where we and anyone else can read it, as with any other app.
       </p>
       <p>
         We do not store the list of masjids you follow on our servers unless you turn on{' '}
