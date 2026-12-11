@@ -36,7 +36,17 @@ const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const PUSH_TOKEN_PATTERN = /^Expo(nent)?PushToken\[[^\]]{1,200}\]$/;
 const PLATFORMS = ['ios', 'android'];
 const REPORT_TARGET_KINDS = ['masjid', 'announcement', 'event', 'post'];
-const REPORT_REASONS = ['fake_masjid', 'wrong_information', 'inappropriate_content', 'other'];
+const REPORT_REASONS = [
+  'fake_masjid',
+  'wrong_information',
+  'inappropriate_content',
+  'other',
+  'wrong_timings',
+  'wrong_location',
+  'closed_or_duplicate',
+];
+/** Only make sense about a masjid itself, not one of its feed items. */
+const MASJID_ONLY_REASONS = ['wrong_timings', 'wrong_location', 'closed_or_duplicate'];
 const REPORT_DETAILS_MAX = 1000;
 const REPORT_DAILY_LIMIT = 10;
 
@@ -172,6 +182,9 @@ Deno.serve(async req => {
       }
       if (!UUID_PATTERN.test(targetId)) return json({ error: 'target_id is invalid' }, 400);
       if (!REPORT_REASONS.includes(reason)) return json({ error: 'reason is invalid' }, 400);
+      if (targetKind !== 'masjid' && MASJID_ONLY_REASONS.includes(reason)) {
+        return json({ error: 'reason is invalid' }, 400);
+      }
       if (details.length > REPORT_DETAILS_MAX) {
         return json({ error: `details must be at most ${REPORT_DETAILS_MAX} characters` }, 400);
       }

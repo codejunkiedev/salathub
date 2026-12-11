@@ -155,7 +155,14 @@ export type PlatformMasjid = Pick<
 };
 
 export type ReportTargetKind = 'masjid' | 'announcement' | 'event' | 'post';
-export type ReportReason = 'fake_masjid' | 'wrong_information' | 'inappropriate_content' | 'other';
+export type ReportReason =
+  | 'fake_masjid'
+  | 'wrong_information'
+  | 'inappropriate_content'
+  | 'other'
+  | 'wrong_timings'
+  | 'wrong_location'
+  | 'closed_or_duplicate';
 
 export type FeedItemKind = Exclude<ReportTargetKind, 'masjid'>;
 export type ReportResolution = 'dismissed' | 'removed' | 'suspended';
