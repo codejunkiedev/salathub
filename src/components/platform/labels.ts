@@ -16,6 +16,9 @@ export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
   wrong_information: 'Wrong information',
   inappropriate_content: 'Inappropriate content',
   other: 'Other',
+  wrong_timings: 'Wrong timings',
+  wrong_location: 'Wrong location',
+  closed_or_duplicate: 'Closed or duplicate',
 };
 
 export const REPORT_TARGET_LABELS: Record<ReportTargetKind, string> = {
