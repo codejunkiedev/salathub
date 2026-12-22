@@ -44,3 +44,42 @@ export const PLAN_FEATURES: Record<BillingPlan, string[]> = {
     'No "Powered by SalatHub" on screens',
   ],
 };
+
+const CANADIAN_TIMEZONES = new Set([
+  'America/St_Johns',
+  'America/Halifax',
+  'America/Glace_Bay',
+  'America/Moncton',
+  'America/Goose_Bay',
+  'America/Blanc-Sablon',
+  'America/Toronto',
+  'America/Montreal',
+  'America/Nipigon',
+  'America/Thunder_Bay',
+  'America/Iqaluit',
+  'America/Pangnirtung',
+  'America/Atikokan',
+  'America/Winnipeg',
+  'America/Rainy_River',
+  'America/Resolute',
+  'America/Rankin_Inlet',
+  'America/Regina',
+  'America/Swift_Current',
+  'America/Edmonton',
+  'America/Cambridge_Bay',
+  'America/Yellowknife',
+  'America/Inuvik',
+  'America/Creston',
+  'America/Dawson_Creek',
+  'America/Fort_Nelson',
+  'America/Whitehorse',
+  'America/Dawson',
+  'America/Vancouver',
+]);
+
+/** Same rule as billing_currency_for_timezone() in the database, which sets what a masjid pays in. */
+export const currencyForTimezone = (timezone: string): PlanCurrency => {
+  if (timezone === 'Asia/Karachi') return 'pkr';
+  if (timezone.startsWith('Canada/') || CANADIAN_TIMEZONES.has(timezone)) return 'cad';
+  return 'usd';
+};
