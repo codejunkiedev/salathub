@@ -112,7 +112,11 @@ export default function PlatformSupportRequestDetail() {
               <CardTitle>{SUPPORT_TOPIC_LABELS[request.topic]}</CardTitle>
             </CardHeader>
             <CardContent className='space-y-6'>
-              <SupportConversation request={request} viewer='team' />
+              <SupportConversation
+                request={request}
+                viewer='team'
+                masjidName={request.masjid?.name}
+              />
               {request.status === 'closed' ? (
                 <p className='border-t pt-6 text-sm text-muted-foreground'>
                   This request is closed. To reply, change its status to Open.
