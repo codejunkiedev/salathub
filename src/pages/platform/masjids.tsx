@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { format } from 'date-fns';
+import { toast } from 'sonner';
 import { Search } from 'lucide-react';
-import { Button, Card, CardContent, Input } from '@/components/ui';
+import { Button, Card, CardContent, Checkbox, Input } from '@/components/ui';
 import { DataTable, ErrorAlert, PageHeader, type Column } from '@/components/common';
 import {
   BillingStatusBadge,
   MasjidCell,
+  VerificationActionDialog,
   VerificationStatusBadge,
   billingDate,
 } from '@/components/platform';
-import { getPlatformMasjids } from '@/lib/supabase';
+import { getPlatformMasjids, reviewMasjid, type ReviewDetails } from '@/lib/supabase';
+import { useTrigger } from '@/hooks';
 import { PlatformRoutes } from '@/constants';
 import type { PlatformMasjid } from '@/types';
 import { cn } from '@/utils';
@@ -33,12 +36,20 @@ const matchesFilter = (masjid: PlatformMasjid, filter: FilterKey) => {
   return !v?.suspended_at && v?.status === filter;
 };
 
+// A suspended masjid is verified from its own page, so it can't be restored by accident.
+const canBulkVerify = ({ verification }: PlatformMasjid) =>
+  !!verification && verification.status !== 'verified' && !verification.suspended_at;
+
 export default function PlatformMasjids() {
   const navigate = useNavigate();
   const [masjids, setMasjids] = useState<PlatformMasjid[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterKey>('all');
   const [search, setSearch] = useState('');
+  const [trigger, reload] = useTrigger();
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
+  const [isConfirming, setIsConfirming] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
 
   useEffect(() => {
     getPlatformMasjids()
@@ -48,7 +59,7 @@ export default function PlatformMasjids() {
         setError('Failed to load masjids');
         setMasjids([]);
       });
-  }, []);
+  }, [trigger]);
 
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -59,11 +70,70 @@ export default function PlatformMasjids() {
     );
   }, [masjids, filter, search]);
 
+  const selectable = visible.filter(canBulkVerify);
+  const selected = selectable.filter(m => selectedIds.has(m.id));
+  const allSelected = selectable.length > 0 && selected.length === selectable.length;
+
+  const toggle = (id: string, checked: boolean) =>
+    setSelectedIds(current => {
+      const next = new Set(current);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+
+  const verifySelected = async (details: ReviewDetails) => {
+    setIsVerifying(true);
+    const failed: PlatformMasjid[] = [];
+    let notEmailed = 0;
+    for (const masjid of selected) {
+      try {
+        const { emailed } = await reviewMasjid('verify', masjid.id, details);
+        if (!emailed) notEmailed += 1;
+      } catch (err) {
+        console.error(err);
+        failed.push(masjid);
+      }
+    }
+
+    const verified = selected.length - failed.length;
+    if (verified > 0) {
+      const done = `${verified} ${verified === 1 ? 'masjid' : 'masjids'} verified`;
+      if (notEmailed > 0) toast.warning(`${done}, but ${notEmailed} couldn't be emailed.`);
+      else toast.success(`${done}. Their admins were emailed.`);
+    }
+    if (failed.length > 0) {
+      toast.error(`Couldn't verify ${failed.map(m => m.name).join(', ')}`);
+    }
+
+    setSelectedIds(new Set(failed.map(m => m.id)));
+    setIsVerifying(false);
+    setIsConfirming(false);
+    reload();
+  };
+
   const columns: Column<PlatformMasjid>[] = [
+    {
+      key: 'select',
+      name: '',
+      width: 'w-[4%]',
+      card: 'meta',
+      render: (_, item) =>
+        canBulkVerify(item) && (
+          <div className='flex' onClick={e => e.stopPropagation()}>
+            <Checkbox
+              aria-label={`Select ${item.name}`}
+              checked={selectedIds.has(item.id)}
+              onCheckedChange={checked => toggle(item.id, checked === true)}
+            />
+          </div>
+        ),
+    },
     {
       key: 'name',
       name: 'Masjid',
-      width: 'w-[28%]',
+      width: 'w-[24%]',
+      card: 'title',
       render: (_, item) => <MasjidCell masjid={item} />,
     },
     {
@@ -139,6 +209,24 @@ export default function PlatformMasjids() {
           ))}
         </div>
       </div>
+      {selectable.length > 0 && (
+        <div className='flex min-h-9 flex-wrap items-center gap-3 text-sm'>
+          <label className='flex items-center gap-2'>
+            <Checkbox
+              checked={allSelected ? true : selected.length > 0 ? 'indeterminate' : false}
+              onCheckedChange={checked =>
+                setSelectedIds(new Set(checked === true ? selectable.map(m => m.id) : []))
+              }
+            />
+            Select all unverified
+          </label>
+          {selected.length > 0 && (
+            <Button size='sm' onClick={() => setIsConfirming(true)}>
+              Verify {selected.length} selected
+            </Button>
+          )}
+        </div>
+      )}
       <Card>
         <CardContent>
           {masjids === null ? (
@@ -155,6 +243,21 @@ export default function PlatformMasjids() {
           )}
         </CardContent>
       </Card>
+      {isConfirming && (
+        <VerificationActionDialog
+          action='verify'
+          title={`Verify ${selected.length} ${selected.length === 1 ? 'masjid' : 'masjids'}`}
+          isSaving={isVerifying}
+          onConfirm={verifySelected}
+          onClose={() => setIsConfirming(false)}
+        >
+          <ul className='max-h-40 list-disc space-y-0.5 overflow-y-auto pl-5 text-sm'>
+            {selected.map(m => (
+              <li key={m.id}>{m.name}</li>
+            ))}
+          </ul>
+        </VerificationActionDialog>
+      )}
     </div>
   );
 }
