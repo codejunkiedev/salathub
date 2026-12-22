@@ -90,7 +90,6 @@ export default function Landing() {
             >
               Pricing
             </a>
-            <ThemeToggle />
             {signedIn ? (
               <Link to={AppRoutes.Home} className={buttonVariants()}>
                 Open console
@@ -111,6 +110,7 @@ export default function Landing() {
                 </Link>
               </>
             )}
+            <ThemeToggle />
           </nav>
         </div>
       </header>

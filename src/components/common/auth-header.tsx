@@ -13,10 +13,10 @@ export function AuthHeader() {
           <Logo />
         </Link>
         <nav className='flex items-center gap-2'>
-          <ThemeToggle />
           <Link to={AuthRoutes.Register} className={buttonVariants()}>
             Get started
           </Link>
+          <ThemeToggle />
         </nav>
       </div>
     </header>
