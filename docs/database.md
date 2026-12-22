@@ -1,6 +1,6 @@
 # Database
 
-Thirty-one tables in `public`. [`supabase/migrations/`](../supabase/migrations/) is authoritative — 82 files, applied in order, with several columns added and later dropped, so read the latest migration touching a table rather than the one that created it.
+Thirty-one tables in `public`. [`supabase/migrations/`](../supabase/migrations/) is authoritative — 83 files, applied in order, with several columns added and later dropped, so read the latest migration touching a table rather than the one that created it.
 
 ## Tables
 
@@ -52,6 +52,7 @@ Beyond the two RLS helpers and the display read functions covered in [Architectu
 - `claim_masjid_notification()` — records a follower message under the 3-in-24-hours limit, locking the masjid row so concurrent sends can't both pass. `service_role` only. `count_masjid_followers()` gives members their masjid's subscribed device count.
 - `search_masjids_nearby()` / `search_masjids_by_name()` / `get_masjids_public()` — the directory reads, granted to `service_role` alone. See [Architecture](./architecture.md#how-the-mobile-app-reads-data).
 - `compute_masjid_in_app()` — a `BEFORE` trigger setting `in_app`: listed, verified or in grace, and not suspended. **Every app path reads `in_app`, never `listed`.** `sync_masjid_in_app()` re-runs it when a masjid's verification changes.
+- `get_masjid_app_status()` — what is on or off for a masjid, for its members and platform admins. Backs the status card; read by both pages so they can't disagree.
 - `submit_masjid_verification()` (masjid admin), `set_masjid_verification()`, `set_masjid_suspension()` and `resolve_masjid_report()` (platform admin) — the only writes to verification state besides the grace expiry job. Each logs to `masjid_verification_events`. `submit_masjid_report()` is `service_role` only.
 - `create_masjid_billing()` starts each new masjid on a 30-day Pro trial; `billing_currency_for_timezone()` picks PKR, CAD or USD from its timezone until it has a Stripe customer. `expire_masjid_billing()` moves expired trials and grace periods to Free, every 5 minutes (`expire-masjid-billing`). Hourly, `billing-jobs` sends the 7-day and 1-day trial reminders and the 30-day and 7-day reminders before free Pro ends, each recorded in its `*_reminder_*_at` column.
 - `grant_masjid_pro()` (status `granted` until a date) and `extend_masjid_trial()` — platform admin only, each logged in `masjid_billing_grants`. Masjids that existed at launch were granted Pro until the end of 31 March 2027 in their own timezone.

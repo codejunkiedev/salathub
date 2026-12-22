@@ -91,6 +91,30 @@ export interface VerificationEvent {
   created_at: string;
 }
 
+/** From get_masjid_app_status: what the app and screens actually use, for the status card. */
+export interface MasjidAppStatus {
+  masjid_id: string;
+  in_app: boolean;
+  listed: boolean;
+  has_location: boolean;
+  status: VerificationStatus;
+  /** Null once it has passed. */
+  grace_until: string | null;
+  grace_ended: boolean;
+  suspended: boolean;
+  suspension_reason: string | null;
+  plan: BillingPlan;
+  features: string[];
+  screens: number;
+  paused_screens: number;
+  screen_limit: number;
+  /** Live screens set to show the follow QR. */
+  follow_qr_screens: number;
+  notify_announcements: boolean;
+  notify_events: boolean;
+  notify_posts: boolean;
+}
+
 export type BillingPlan = 'free' | 'pro';
 
 /**

@@ -63,8 +63,7 @@ const sendGraceWarnings = async (
 ): Promise<{ warned: number; failed: number }> => {
   const { data, error } = await admin
     .from('masjid_verifications')
-    .select('masjid_id, grace_until, masjid_profiles!inner(name)')
-    .eq('masjid_profiles.in_app', true)
+    .select('masjid_id, grace_until, masjid_profiles(name, listed)')
     .in('status', ['not_submitted', 'rejected'])
     .gt('grace_until', new Date().toISOString())
     .is('grace_warned_at', null)
@@ -75,7 +74,7 @@ const sendGraceWarnings = async (
   const due = (data ?? []) as unknown as {
     masjid_id: string;
     grace_until: string;
-    masjid_profiles: { name: string } | null;
+    masjid_profiles: { name: string; listed: boolean } | null;
   }[];
 
   const result = { warned: 0, failed: 0 };
@@ -84,7 +83,12 @@ const sendGraceWarnings = async (
     try {
       const to = adminEmails(await getMasjidMembers(admin, row.masjid_id));
       await sendEmail(
-        graceWarningEmail(to, row.masjid_profiles?.name ?? 'Your masjid', row.grace_until)
+        graceWarningEmail(
+          to,
+          row.masjid_profiles?.name ?? 'Your masjid',
+          row.grace_until,
+          row.masjid_profiles?.listed ?? false
+        )
       );
 
       const { error: markError } = await admin

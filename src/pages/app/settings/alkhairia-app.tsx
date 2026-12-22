@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
-import { format } from 'date-fns';
 import { toast } from 'sonner';
 import {
   Button,
@@ -12,90 +11,74 @@ import {
   CardContent,
   Switch,
 } from '@/components/ui';
-import { getMasjidProfile, setMasjidListed } from '@/lib/supabase';
-import { PageHeader } from '@/components/common';
+import { canBeListed, isCleared, type AppStatusFix } from '@/lib/app-status';
+import { getMasjidAppStatus, getMasjidProfile, setMasjidListed } from '@/lib/supabase';
+import { MasjidAppStatusCard, PageHeader } from '@/components/common';
 import { ContentNotificationsCard, FollowQrPreview } from '@/components/settings';
 import { AppRoutes } from '@/constants';
-import { useMasjidVerification } from '@/hooks';
+import { useTrigger } from '@/hooks';
 import { useAuthStore } from '@/store';
-import type { MasjidProfile } from '@/types';
+import type { MasjidAppStatus, MasjidProfile } from '@/types';
+
+const FIX_LINKS: Record<AppStatusFix, { to: string; label: string }> = {
+  verification: { to: AppRoutes.SettingsVerification, label: 'Open verification' },
+  suspension: { to: AppRoutes.SettingsVerification, label: 'See details' },
+  listing: { to: '#listed', label: 'Go to the switch' },
+  location: { to: AppRoutes.SettingsProfile, label: 'Set the location' },
+};
+const linkClass = 'text-foreground underline underline-offset-2';
 
 export default function AlkhairiaApp() {
   const [profile, setProfile] = useState<MasjidProfile | null>(null);
+  const [status, setStatus] = useState<MasjidAppStatus | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const { verification } = useMasjidVerification();
+  const [trigger, reload] = useTrigger();
   const isAdmin = useAuthStore(s => s.role) === 'admin';
 
   useEffect(() => {
-    getMasjidProfile()
-      .then(setProfile)
-      .catch(error => {
-        console.error('Error loading profile:', error);
-        toast.error('Failed to load masjid profile');
+    let cancelled = false;
+    Promise.all([getMasjidProfile(), getMasjidAppStatus()])
+      .then(([masjid, appStatus]) => {
+        if (cancelled) return;
+        setProfile(masjid);
+        setStatus(appStatus);
       })
-      .finally(() => setIsLoading(false));
-  }, []);
+      .catch(error => {
+        console.error('Error loading app status:', error);
+        toast.error('Failed to load the app status');
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [trigger]);
 
-  const hasLocation = !!profile?.latitude && !!profile?.longitude;
-  const listed = profile?.listed ?? false;
-  const inApp = profile?.in_app ?? false;
-  const suspended = !!verification?.suspended_at;
-  const verified = verification?.status === 'verified' && !suspended;
-  const graceUntil =
-    !verified && inApp && verification?.grace_until
-      ? format(new Date(verification.grace_until), 'd MMM yyyy')
-      : null;
+  const listed = status?.listed ?? false;
+  const inApp = status?.in_app ?? false;
+  const blocked = !!status && !listed && !canBeListed(status);
 
-  const linkClass = 'text-foreground underline underline-offset-2';
-  let listingNote: React.ReactNode = null;
-  if (suspended) {
-    listingNote = (
-      <>
-        The masjid is suspended from the Alkhairia app.{' '}
-        <Link to={AppRoutes.SettingsVerification} className={linkClass}>
-          See details
-        </Link>
-        .
-      </>
+  const renderFix = (fix: AppStatusFix) => {
+    if (!isAdmin) return <span className='text-muted-foreground'>Ask a masjid admin.</span>;
+    const { to, label } = FIX_LINKS[fix];
+    return to.startsWith('#') ? (
+      <a href={to} className={linkClass}>
+        {label}
+      </a>
+    ) : (
+      <Link to={to} className={linkClass}>
+        {label}
+      </Link>
     );
-  } else if (graceUntil) {
-    listingNote = (
-      <>
-        Shown in the app until {graceUntil}.{' '}
-        <Link to={AppRoutes.SettingsVerification} className={linkClass}>
-          Verify the masjid
-        </Link>{' '}
-        to keep it listed after that.
-      </>
-    );
-  } else if (!verified) {
-    listingNote = (
-      <>
-        {listed
-          ? 'Hidden from the app until the masjid is verified.'
-          : 'Available once the masjid is verified.'}{' '}
-        <Link to={AppRoutes.SettingsVerification} className={linkClass}>
-          {verification?.status === 'pending' ? 'View verification' : 'Verify the masjid'}
-        </Link>
-      </>
-    );
-  } else if (!hasLocation) {
-    listingNote = (
-      <>
-        Set the masjid location in the{' '}
-        <Link to={AppRoutes.SettingsProfile} className={linkClass}>
-          masjid profile
-        </Link>{' '}
-        first — the app finds masjids by distance.
-      </>
-    );
-  }
+  };
 
   const toggleListed = async (checked: boolean) => {
     try {
       setIsSaving(true);
       setProfile(await setMasjidListed(checked));
+      reload();
       toast.success(
         checked ? 'Masjid listed in the Alkhairia app' : 'Masjid removed from the Alkhairia app'
       );
@@ -124,16 +107,16 @@ export default function AlkhairiaApp() {
         description={
           isAdmin
             ? 'Let people find and follow the masjid in the Alkhairia mobile app'
-            : 'Choose which new content notifies followers in the Alkhairia mobile app'
+            : 'See what shows in the Alkhairia mobile app and choose what notifies followers'
         }
       />
 
-      {!isAdmin ? (
-        <ContentNotificationsCard />
-      ) : isLoading ? (
+      {isLoading ? (
         <div className='animate-pulse bg-muted rounded-lg h-64'></div>
       ) : (
         <>
+          {status && <MasjidAppStatusCard status={status} renderFix={renderFix} linkPro />}
+
           <Card>
             <CardHeader>
               {/* Positioned so the hidden input Radix pairs with the Switch is
@@ -155,13 +138,21 @@ export default function AlkhairiaApp() {
                   id='listed'
                   checked={listed}
                   onCheckedChange={toggleListed}
-                  disabled={isSaving || (!listed && (!hasLocation || !verified))}
+                  disabled={!isAdmin || !status || isSaving || blocked}
                 />
               </div>
             </CardHeader>
-            {listingNote && (
+            {(!isAdmin || blocked) && (
               <CardContent>
-                <p className='text-sm text-muted-foreground'>{listingNote}</p>
+                <p className='text-sm text-muted-foreground'>
+                  {!isAdmin && 'Only a masjid admin can change this. '}
+                  {blocked &&
+                    (isCleared(status)
+                      ? 'It can be switched on once the masjid has a location, because the app finds masjids by distance.'
+                      : status.suspended
+                        ? "It can't be switched on while the masjid is suspended."
+                        : 'It can be switched on once the masjid is verified.')}
+                </p>
               </CardContent>
             )}
           </Card>
