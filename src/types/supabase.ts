@@ -160,6 +160,17 @@ export interface BillingSummary {
 export type SupportTopic = 'question' | 'problem' | 'billing' | 'suggestion';
 export type SupportStatus = 'open' | 'answered' | 'closed';
 
+export interface SupportReply {
+  id: string;
+  message: string;
+  screenshot_path: string | null;
+  /** False when the masjid wrote it. */
+  from_team: boolean;
+  /** Only set on the masjid's replies. */
+  created_by_email: string | null;
+  created_at: string;
+}
+
 export interface SupportRequest {
   id: string;
   masjid_id: string;
@@ -169,8 +180,9 @@ export interface SupportRequest {
   status: SupportStatus;
   created_by_email: string | null;
   created_at: string;
-  /** From our team, oldest first. */
-  replies: { id: string; message: string; created_at: string }[];
+  last_message_at: string;
+  /** Oldest first. */
+  replies: SupportReply[];
 }
 
 export interface PlatformSupportRequest extends SupportRequest {

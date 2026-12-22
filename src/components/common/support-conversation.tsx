@@ -43,11 +43,7 @@ function Screenshot({ path }: { path: string }) {
   if (!url) return <Skeleton className='h-40 w-56' />;
   return (
     <a href={url} target='_blank' rel='noopener noreferrer' className='block w-fit'>
-      <img
-        src={url}
-        alt='Screenshot sent with the request'
-        className='max-h-64 max-w-full rounded-md border'
-      />
+      <img src={url} alt='Attached screenshot' className='max-h-64 max-w-full rounded-md border' />
     </a>
   );
 }
@@ -64,7 +60,7 @@ function Message({ from, date, children }: { from: string; date: string; childre
   );
 }
 
-/** A request with its screenshot and our team's replies, oldest first. */
+/** A request and the replies from both sides, oldest first. */
 export function SupportConversation({ request }: { request: SupportRequest }) {
   return (
     <div className='space-y-4 text-sm'>
@@ -73,10 +69,17 @@ export function SupportConversation({ request }: { request: SupportRequest }) {
       </Message>
       {request.screenshot_path && <Screenshot path={request.screenshot_path} />}
       {request.replies.map(reply => (
-        <div key={reply.id} className='rounded-md bg-muted p-3'>
-          <Message from='SalatHub team' date={reply.created_at}>
+        <div
+          key={reply.id}
+          className={cn('space-y-4', reply.from_team && 'rounded-md bg-muted p-3')}
+        >
+          <Message
+            from={reply.from_team ? 'SalatHub team' : (reply.created_by_email ?? 'Masjid admin')}
+            date={reply.created_at}
+          >
             {reply.message}
           </Message>
+          {reply.screenshot_path && <Screenshot path={reply.screenshot_path} />}
         </div>
       ))}
     </div>
