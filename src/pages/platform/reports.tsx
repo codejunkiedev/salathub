@@ -131,7 +131,7 @@ export default function PlatformReports() {
     const { group, mode } = dialog;
     return run(group, async () => {
       if (mode === 'suspend') {
-        await reviewMasjid('suspend', group.masjidId, reason);
+        await reviewMasjid('suspend', group.masjidId, { reason });
         toast.success('Masjid suspended from the app');
         return;
       }

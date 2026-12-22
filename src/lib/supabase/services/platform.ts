@@ -11,11 +11,20 @@ import {
   type ReportTarget,
   type TaxExemptionCertificate,
   type VerificationDocument,
+  type VerificationEvent,
 } from '@/types';
 import supabase from '../index';
 import { captureSupabaseError } from '@/lib/sentry';
 
-export type ReviewAction = 'approve' | 'reject' | 'suspend' | 'restore';
+export type ReviewAction = 'verify' | 'reject' | 'remove' | 'grace' | 'suspend' | 'restore';
+
+export interface ReviewDetails {
+  /** Shown to the masjid's admins. */
+  reason?: string;
+  /** Kept in the history, for our team only. */
+  note?: string;
+  graceUntil?: Date;
+}
 
 export interface MasjidMemberContact {
   user_id: string;
@@ -186,9 +195,26 @@ const invokeReview = async <T>(body: Record<string, unknown>): Promise<T> => {
 export async function reviewMasjid(
   action: ReviewAction,
   masjidId: string,
-  reason?: string
+  { reason, note, graceUntil }: ReviewDetails = {}
 ): Promise<{ verification: MasjidVerification; emailed: boolean }> {
-  return invokeReview({ action, masjid_id: masjidId, reason });
+  return invokeReview({
+    action,
+    masjid_id: masjidId,
+    reason,
+    note,
+    grace_until: graceUntil?.toISOString(),
+  });
+}
+
+export async function getVerificationEvents(masjidId: string): Promise<VerificationEvent[]> {
+  const { data, error } = await supabase
+    .from(SupabaseTables.MasjidVerificationEvents)
+    .select('*')
+    .eq('masjid_id', masjidId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
 }
 
 /** Admins first, then moderators. */

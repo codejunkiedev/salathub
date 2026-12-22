@@ -31,8 +31,9 @@ import {
   REPORT_REASON_LABELS,
   REPORT_RESOLUTION_LABELS,
   REPORT_TARGET_LABELS,
-  ReasonDialog,
   TaxExemptionReview,
+  VerificationActionDialog,
+  VerificationHistory,
   VerificationStatusBadge,
 } from '@/components/platform';
 import {
@@ -45,10 +46,12 @@ import {
   getMasjidReports,
   getPlatformMasjid,
   getVerificationDocumentUrl,
+  getVerificationEvents,
   resolveReport,
   reviewMasjid,
   type MasjidMemberContact,
   type ReviewAction,
+  type ReviewDetails,
 } from '@/lib/supabase';
 import { useTrigger } from '@/hooks';
 import { PlatformRoutes } from '@/constants';
@@ -61,6 +64,7 @@ import type {
   MasjidVerification,
   VerificationDocument,
   VerificationDocumentKind,
+  VerificationEvent,
 } from '@/types';
 
 const PREVIEW_SECONDS = 10 * 60;
@@ -149,8 +153,9 @@ export default function PlatformMasjidDetail() {
   const [reports, setReports] = useState<MasjidReport[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [dialog, setDialog] = useState<'reject' | 'suspend' | null>(null);
-  const [busy, setBusy] = useState<ReviewAction | null>(null);
+  const [dialog, setDialog] = useState<ReviewAction | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [events, setEvents] = useState<VerificationEvent[]>([]);
   const [billing, setBilling] = useState<MasjidBilling | null>(null);
   const [grants, setGrants] = useState<BillingGrant[]>([]);
   const [certificates, setCertificates] = useState<TaxExemptionCertificate[]>([]);
@@ -162,13 +167,15 @@ export default function PlatformMasjidDetail() {
 
     const load = async () => {
       try {
-        const [masjid, docs, masjidReports, masjidBilling, masjidCertificates] = await Promise.all([
-          getPlatformMasjid(id),
-          getMasjidDocuments(id),
-          getMasjidReports({ masjidId: id }),
-          getPlatformMasjidBilling(id),
-          getMasjidTaxExemptions(id),
-        ]);
+        const [masjid, docs, masjidReports, masjidBilling, masjidCertificates, masjidEvents] =
+          await Promise.all([
+            getPlatformMasjid(id),
+            getMasjidDocuments(id),
+            getMasjidReports({ masjidId: id }),
+            getPlatformMasjidBilling(id),
+            getMasjidTaxExemptions(id),
+            getVerificationEvents(id),
+          ]);
         const withUrls = await Promise.all(
           docs.map(async doc => ({
             ...doc,
@@ -183,6 +190,7 @@ export default function PlatformMasjidDetail() {
         setBilling(masjidBilling.billing);
         setGrants(masjidBilling.grants);
         setCertificates(masjidCertificates);
+        setEvents(masjidEvents);
         if (!masjid) setError('Masjid not found');
       } catch (err) {
         console.error(err);
@@ -207,17 +215,19 @@ export default function PlatformMasjidDetail() {
     };
   }, [id, trigger]);
 
-  const act = async (action: ReviewAction, reason?: string) => {
+  const act = async (action: ReviewAction, details: ReviewDetails) => {
     try {
-      setBusy(action);
-      const { emailed } = await reviewMasjid(action, id, reason);
+      setIsSaving(true);
+      const { emailed } = await reviewMasjid(action, id, details);
       const done = {
-        approve: 'Masjid verified',
+        verify: 'Masjid verified',
         reject: 'Verification rejected',
+        remove: 'Verification removed',
+        grace: 'Grace period set',
         suspend: 'Masjid suspended from the app',
-        restore: 'Masjid restored to the app',
+        restore: 'Suspension lifted',
       }[action];
-      if (action === 'approve' || action === 'reject') {
+      if (action === 'verify' || action === 'reject') {
         if (emailed) toast.success(`${done}. The masjid's admins were emailed.`);
         else toast.warning(`${done}, but the email to the masjid's admins couldn't be sent.`);
       } else {
@@ -228,7 +238,7 @@ export default function PlatformMasjidDetail() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Action failed');
     } finally {
-      setBusy(null);
+      setIsSaving(false);
     }
   };
 
@@ -282,8 +292,9 @@ export default function PlatformMasjidDetail() {
     );
   }
 
-  const isPending = verification.status === 'pending';
   const isSuspended = !!verification.suspended_at;
+  const canVerify = verification.status !== 'verified' || isSuspended;
+  const canRemove = verification.status !== 'not_submitted' || !!verification.grace_until;
   const kinds = Object.keys(DOCUMENT_KIND_LABELS) as VerificationDocumentKind[];
   const mapUrl =
     profile.latitude && profile.longitude
@@ -297,7 +308,7 @@ export default function PlatformMasjidDetail() {
 
       <PageHeader
         title={profile.name}
-        description='Check its documents, decide on verification and manage its place in the app.'
+        description='Check its documents, set its verification and manage its place in the app.'
         showAddButton={false}
         actions={<VerificationStatusBadge verification={verification} />}
       />
@@ -377,7 +388,10 @@ export default function PlatformMasjidDetail() {
         <div className='space-y-6'>
           <Card>
             <CardHeader>
-              <CardTitle>Decision</CardTitle>
+              <CardTitle>Verification</CardTitle>
+              <CardDescription>
+                Can be changed at any time, with or without documents.
+              </CardDescription>
             </CardHeader>
             <CardContent className='space-y-4'>
               <dl className='space-y-2'>
@@ -390,26 +404,20 @@ export default function PlatformMasjidDetail() {
                   <Detail label='Grace ends'>{formatDate(verification.grace_until)}</Detail>
                 )}
               </dl>
-              {isPending ? (
-                <div className='flex gap-2'>
-                  <Button
-                    onClick={() => act('approve')}
-                    loading={busy === 'approve'}
-                    disabled={!!busy}
-                  >
-                    Approve
+              <div className='flex flex-wrap gap-2'>
+                {canVerify && <Button onClick={() => setDialog('verify')}>Verify</Button>}
+                <Button variant='outline' onClick={() => setDialog('reject')}>
+                  Reject
+                </Button>
+                <Button variant='outline' onClick={() => setDialog('grace')}>
+                  {verification.grace_until ? 'Change grace period' : 'Give grace period'}
+                </Button>
+                {canRemove && (
+                  <Button variant='outline' onClick={() => setDialog('remove')}>
+                    Remove verification
                   </Button>
-                  <Button variant='outline' onClick={() => setDialog('reject')} disabled={!!busy}>
-                    Reject
-                  </Button>
-                </div>
-              ) : (
-                <p className='text-sm text-muted-foreground'>
-                  {verification.status === 'not_submitted'
-                    ? 'The masjid has not submitted its documents yet.'
-                    : 'Decisions are made on a pending submission.'}
-                </p>
-              )}
+                )}
+              </div>
             </CardContent>
           </Card>
 
@@ -433,23 +441,24 @@ export default function PlatformMasjidDetail() {
                 )}
               </dl>
               {isSuspended ? (
-                <Button
-                  variant='outline'
-                  onClick={() => act('restore')}
-                  loading={busy === 'restore'}
-                  disabled={!!busy}
-                >
+                <Button variant='outline' onClick={() => setDialog('restore')}>
                   Restore
                 </Button>
               ) : (
-                <Button
-                  variant='destructive'
-                  onClick={() => setDialog('suspend')}
-                  disabled={!!busy}
-                >
+                <Button variant='destructive' onClick={() => setDialog('suspend')}>
                   Suspend
                 </Button>
               )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>History</CardTitle>
+              <CardDescription>Every verification and suspension change.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <VerificationHistory events={events} />
             </CardContent>
           </Card>
 
@@ -605,26 +614,14 @@ export default function PlatformMasjidDetail() {
         onConfirm={handleGrant}
         onClose={() => setGrantDialog(null)}
       />
-      <ReasonDialog
-        isOpen={dialog === 'reject'}
-        title='Reject verification'
-        description="The masjid's admins see this reason and are emailed it, so say what to fix."
-        confirmLabel='Reject'
-        reasonRequired
-        isSaving={busy === 'reject'}
-        onConfirm={reason => act('reject', reason)}
-        onClose={() => setDialog(null)}
-      />
-      <ReasonDialog
-        isOpen={dialog === 'suspend'}
-        title='Suspend from the Alkhairia app'
-        description="The masjid's admins see this reason in the console."
-        confirmLabel='Suspend'
-        reasonRequired={false}
-        isSaving={busy === 'suspend'}
-        onConfirm={reason => act('suspend', reason)}
-        onClose={() => setDialog(null)}
-      />
+      {dialog && (
+        <VerificationActionDialog
+          action={dialog}
+          isSaving={isSaving}
+          onConfirm={details => act(dialog, details)}
+          onClose={() => setDialog(null)}
+        />
+      )}
     </div>
   );
 }
