@@ -161,12 +161,14 @@ function RequestForm({ onSent }: { onSent: () => void }) {
 }
 
 function SupportChat({
+  open,
   request,
   draft,
   onDraftChange,
   onChanged,
   onClose,
 }: {
+  open: boolean;
   request: SupportRequest;
   draft: string;
   onDraftChange: (draft: string) => void;
@@ -212,13 +214,15 @@ function SupportChat({
   };
 
   return (
-    <Dialog open onOpenChange={open => !open && onClose()}>
+    <Dialog open={open} onOpenChange={isOpen => !isOpen && onClose()}>
       <DialogContent
-        className='inset-y-0 left-auto right-0 flex max-h-none w-full max-w-md translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-y-0 border-r-0 p-0 outline-none sm:p-0'
+        className='inset-y-0 left-auto right-0 flex max-h-none w-full max-w-xl translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-y-0 border-r-0 p-0 outline-none duration-300 data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right motion-reduce:animate-none! sm:p-0'
+        overlayClassName='duration-300 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-reduce:animate-none!'
         // Otherwise focus lands on "Mark as solved".
         onOpenAutoFocus={e => {
           e.preventDefault();
           (e.currentTarget as HTMLElement).focus();
+          endRef.current?.scrollIntoView();
         }}
       >
         <div className='flex items-center gap-3 border-b py-4 pl-4 pr-12'>
@@ -274,6 +278,8 @@ export default function Support() {
   const [searchParams] = useSearchParams();
   // Reply emails link to their request.
   const [selectedId, setSelectedId] = useState(searchParams.get('request'));
+  // Separate from selectedId so the chat keeps its content while it slides out.
+  const [isChatOpen, setIsChatOpen] = useState(selectedId !== null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [trigger, reload] = useTrigger();
   const refreshKey = useSupportRefresh();
@@ -301,6 +307,7 @@ export default function Support() {
 
   const openRequest = (id: string) => {
     setSelectedId(id);
+    setIsChatOpen(true);
     reload();
   };
 
@@ -361,11 +368,12 @@ export default function Support() {
       {selected && (
         <SupportChat
           key={selected.id}
+          open={isChatOpen}
           request={selected}
           draft={drafts[selected.id] ?? ''}
           onDraftChange={draft => setDrafts(prev => ({ ...prev, [selected.id]: draft }))}
           onChanged={reload}
-          onClose={() => setSelectedId(null)}
+          onClose={() => setIsChatOpen(false)}
         />
       )}
     </div>
