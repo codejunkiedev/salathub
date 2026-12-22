@@ -25,6 +25,7 @@ export enum SupabaseTables {
   PlanRules = 'plan_rules',
   MasjidBillingGrants = 'masjid_billing_grants',
   TaxExemptionCertificates = 'tax_exemption_certificates',
+  SupportRequests = 'support_requests',
 }
 
 export enum SupabaseBuckets {
@@ -35,6 +36,7 @@ export enum SupabaseBuckets {
   UserBackgrounds = 'user-backgrounds',
   VerificationDocuments = 'verification-documents',
   TaxExemptionCertificates = 'tax-exemption-certificates',
+  SupportScreenshots = 'support-screenshots',
 }
 
 export enum SupabaseFolders {
@@ -153,6 +155,26 @@ export interface BillingSummary {
   /** The renewal, or what is overdue after a failed payment. */
   payment: { amount: number; tax: number } | null;
   invoices: BillingInvoice[];
+}
+
+export type SupportTopic = 'question' | 'problem' | 'billing' | 'suggestion';
+export type SupportStatus = 'open' | 'answered' | 'closed';
+
+export interface SupportRequest {
+  id: string;
+  masjid_id: string;
+  topic: SupportTopic;
+  message: string;
+  screenshot_path: string | null;
+  status: SupportStatus;
+  created_by_email: string | null;
+  created_at: string;
+  /** From our team, oldest first. */
+  replies: { id: string; message: string; created_at: string }[];
+}
+
+export interface PlatformSupportRequest extends SupportRequest {
+  masjid: Pick<PlatformMasjid, 'id' | 'name' | 'area' | 'logo_url'> | null;
 }
 
 export type TaxExemptionStatus = 'pending' | 'approved' | 'rejected';
