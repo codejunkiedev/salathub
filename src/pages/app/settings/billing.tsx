@@ -11,7 +11,7 @@ import {
   Gift,
   Sparkles,
 } from 'lucide-react';
-import { Button, Card, CardHeader, CardTitle } from '@/components/ui';
+import { Button, Card, CardHeader, CardTitle, Skeleton } from '@/components/ui';
 import { PageHeader } from '@/components/common';
 import { InvoicesCard, PlanDetailsCard, TaxExemptionCard } from '@/components/settings';
 import { countMasjidScreens, getBillingSummary, getBillingUrl, getPlanRules } from '@/lib/supabase';
@@ -240,7 +240,7 @@ export default function Billing() {
       <PageHeader title='Billing' description="The masjid's SalatHub plan and payments." />
 
       {!billing || !planRules || screensUsed === null ? (
-        <div className='animate-pulse bg-skeleton rounded-lg h-72'></div>
+        <Skeleton className='rounded-lg h-72' />
       ) : (
         <>
           {awaitingPayment ? (

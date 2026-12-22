@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { format } from 'date-fns';
 import { LifeBuoy } from 'lucide-react';
-import { Button, Card, CardContent } from '@/components/ui';
+import { Button, Card, CardContent, Skeleton } from '@/components/ui';
 import {
   DataTable,
   EmptyState,
@@ -111,7 +111,7 @@ export default function PlatformSupport() {
       </div>
 
       {requests === null ? (
-        <div className='h-64 animate-pulse rounded-lg bg-skeleton' />
+        <Skeleton className='h-64 rounded-lg' />
       ) : (
         <Card>
           <CardContent>

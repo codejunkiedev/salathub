@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { format, formatDistanceToNowStrict } from 'date-fns';
 import { Inbox } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui';
+import { Card, CardContent, Skeleton } from '@/components/ui';
 import { DataTable, EmptyState, ErrorAlert, PageHeader, type Column } from '@/components/common';
 import { MasjidCell } from '@/components/platform';
 import {
@@ -101,7 +101,7 @@ export default function PlatformQueue() {
       <Card>
         <CardContent>
           {queue === null ? (
-            <div className='animate-pulse bg-skeleton rounded-lg h-48' />
+            <Skeleton className='rounded-lg h-48' />
           ) : queue.length === 0 ? (
             <EmptyState
               icon={<Inbox className='h-6 w-6 text-muted-foreground' />}
@@ -129,7 +129,7 @@ export default function PlatformQueue() {
       <Card>
         <CardContent>
           {certificates === null ? (
-            <div className='animate-pulse bg-skeleton rounded-lg h-24' />
+            <Skeleton className='rounded-lg h-24' />
           ) : certificates.length === 0 ? (
             <EmptyState
               icon={<Inbox className='h-6 w-6 text-muted-foreground' />}

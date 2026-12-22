@@ -9,7 +9,7 @@ import {
   type ScreenContentWithDetails,
 } from '@/lib/supabase';
 import type { DisplayScreen } from '@/types';
-import { Badge, Button, Card, CardHeader, CardTitle, CardContent } from '@/components/ui';
+import { Badge, Button, Card, CardHeader, CardTitle, CardContent, Skeleton } from '@/components/ui';
 import {
   PageHeader,
   ErrorAlert,
@@ -181,9 +181,9 @@ export default function ScreenDetail() {
   if (loading) {
     return (
       <div className='container mx-auto pb-2 md:pb-8 space-y-6'>
-        <div className='animate-pulse bg-skeleton rounded-lg h-12 w-48' />
-        <div className='animate-pulse bg-skeleton rounded-lg h-32' />
-        <div className='animate-pulse bg-skeleton rounded-lg h-64' />
+        <Skeleton className='rounded-lg h-12 w-48' />
+        <Skeleton className='rounded-lg h-32' />
+        <Skeleton className='rounded-lg h-64' />
       </div>
     );
   }

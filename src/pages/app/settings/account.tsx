@@ -13,6 +13,7 @@ import {
   CardContent,
   ErrorBox,
   PasswordStrengthMeter,
+  Skeleton,
 } from '@/components/ui';
 import {
   changeEmailSchema,
@@ -140,7 +141,7 @@ export default function Account() {
       <PageHeader title='Account Settings' description='Manage your email address and password' />
 
       {isLoading ? (
-        <div className='animate-pulse bg-skeleton rounded-lg h-96'></div>
+        <Skeleton className='rounded-lg h-96' />
       ) : (
         <>
           <Card>

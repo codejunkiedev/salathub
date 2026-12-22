@@ -1,6 +1,15 @@
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
-import { ColorInput, Label, Slider, Switch, Tabs, TabsList, TabsTrigger } from '@/components/ui';
+import {
+  ColorInput,
+  Label,
+  Slider,
+  Switch,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  Skeleton,
+} from '@/components/ui';
 import {
   DEFAULT_CUSTOM_COLOR,
   DEFAULT_GRADIENT_ANGLE,
@@ -233,7 +242,7 @@ function LibraryGrid({ library, selectedUrl, onSelect }: LibraryGridProps) {
     return (
       <div className={GRID}>
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className='aspect-video rounded bg-skeleton animate-pulse' />
+          <Skeleton key={i} className='aspect-video rounded' />
         ))}
       </div>
     );
@@ -324,7 +333,7 @@ function UploadableImagePicker({
             />
             {loading
               ? Array.from({ length: 2 }).map((_, i) => (
-                  <div key={i} className='aspect-video rounded bg-skeleton animate-pulse' />
+                  <Skeleton key={i} className='aspect-video rounded' />
                 ))
               : userImages.map(img => (
                   <ImageTile

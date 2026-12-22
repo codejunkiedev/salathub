@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
-import { Badge } from '@/components/ui';
+import { Badge, Skeleton } from '@/components/ui';
 import { SUPPORT_STATUS_LABELS } from '@/constants';
 import { getSupportScreenshotUrl } from '@/lib/supabase';
 import type { SupportRequest, SupportStatus } from '@/types';
@@ -40,7 +40,7 @@ function Screenshot({ path }: { path: string }) {
   }, [path]);
 
   if (failed) return <p className='text-muted-foreground'>Couldn't load the screenshot.</p>;
-  if (!url) return <div className='h-40 w-56 animate-pulse rounded-md bg-skeleton' />;
+  if (!url) return <Skeleton className='h-40 w-56' />;
   return (
     <a href={url} target='_blank' rel='noopener noreferrer' className='block w-fit'>
       <img

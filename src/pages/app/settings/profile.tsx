@@ -11,6 +11,7 @@ import {
   CardDescription,
   CardContent,
   TimezonePicker,
+  Skeleton,
 } from '@/components/ui';
 import {
   masjidProfileSchema,
@@ -210,7 +211,7 @@ export default function Profile() {
       />
 
       {isLoading ? (
-        <div className='animate-pulse bg-skeleton rounded-lg h-96'></div>
+        <Skeleton className='rounded-lg h-96' />
       ) : (
         <Card>
           <CardHeader>

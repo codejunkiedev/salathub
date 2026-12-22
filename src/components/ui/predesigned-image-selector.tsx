@@ -3,6 +3,7 @@ import { CheckCircle } from 'lucide-react';
 import { listFiles } from '@/lib/supabase/helpers';
 import { SupabaseBuckets, SupabaseFolders } from '@/types';
 import { RemoteImage } from './remote-image';
+import { Skeleton } from './skeleton';
 
 type PredesignedImage = {
   id: string;
@@ -65,7 +66,7 @@ export function PredesignedImageSelector({
       <div className='space-y-4'>
         <div className='grid grid-cols-2 md:grid-cols-3 gap-4'>
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className='aspect-video bg-skeleton rounded-lg animate-pulse' />
+            <Skeleton key={i} className='aspect-video rounded-lg' />
           ))}
         </div>
       </div>

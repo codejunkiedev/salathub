@@ -21,6 +21,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Skeleton,
 } from '@/components/ui';
 import { PageHeader } from '@/components/common';
 import {
@@ -383,7 +384,7 @@ export default function Verification() {
       />
 
       {!verification || documents === null ? (
-        <div className='animate-pulse bg-skeleton rounded-lg h-96'></div>
+        <Skeleton className='rounded-lg h-96' />
       ) : (
         <>
           <StatusCard verification={verification} />

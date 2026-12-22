@@ -16,6 +16,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Skeleton,
 } from '@/components/ui';
 import {
   getTaxExemptionCertificates,
@@ -112,7 +113,7 @@ export function TaxExemptionCard() {
       </CardHeader>
       <CardContent className='space-y-5'>
         {certificates === null ? (
-          <div className='animate-pulse bg-skeleton rounded h-12' />
+          <Skeleton className='rounded h-12' />
         ) : (
           certificates.length > 0 && (
             <ul className='divide-y rounded-md border'>
