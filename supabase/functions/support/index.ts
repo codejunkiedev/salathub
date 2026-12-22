@@ -2,20 +2,23 @@
  * Support requests between masjids and our team.
  *
  *   POST /support  { action: 'create', topic, message, screenshot_path? }  masjid admins
+ *   POST /support  { action: 'follow_up', request_id, message, screenshot_path? }  masjid admins
  *   POST /support  { action: 'reply', request_id, message }                platform admins
  *   header: Authorization: Bearer <the caller's access token>
  *   → { request, emailed }
  *
  * The database functions run as the caller and check who may do what. A new
- * request emails the platform admins; a reply emails the masjid's admins. The
- * request or reply stands even if its email fails.
+ * request or follow-up emails the platform admins; a reply emails the masjid's
+ * admins. The message stands even if its email fails.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { sendEmail } from '../_shared/email.ts';
 import { adminEmails, getMasjidMembers } from '../_shared/masjid-admins.ts';
-import { newRequestEmail, replyEmail } from '../_shared/support-emails.ts';
+import { followUpEmail, newRequestEmail, replyEmail } from '../_shared/support-emails.ts';
 
 const STATUS_BY_CODE: Record<string, number> = { P0002: 404, '42501': 403 };
+
+const ACTIONS = ['create', 'follow_up', 'reply'];
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -54,25 +57,33 @@ Deno.serve(async req => {
     return json({ error: 'Invalid request body' }, 400);
   }
 
-  const { action } = payload;
-  if (action !== 'create' && action !== 'reply') return json({ error: 'Unknown action' }, 400);
+  const action = text(payload.action);
+  if (!ACTIONS.includes(action)) return json({ error: 'Unknown action' }, 400);
   const message = text(payload.message);
   if (!message) return json({ error: 'Write a message first' }, 400);
 
   const asCaller = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
     global: { headers: { Authorization: authHeader } },
   });
+  const screenshotPath = text(payload.screenshot_path) || null;
+  const requestId = text(payload.request_id);
   const { data: request, error } =
     action === 'create'
       ? await asCaller.rpc('create_support_request', {
           p_topic: text(payload.topic),
           p_message: message,
-          p_screenshot_path: text(payload.screenshot_path) || null,
+          p_screenshot_path: screenshotPath,
         })
-      : await asCaller.rpc('reply_to_support_request', {
-          p_request_id: text(payload.request_id),
-          p_message: message,
-        });
+      : action === 'follow_up'
+        ? await asCaller.rpc('follow_up_support_request', {
+            p_request_id: requestId,
+            p_message: message,
+            p_screenshot_path: screenshotPath,
+          })
+        : await asCaller.rpc('reply_to_support_request', {
+            p_request_id: requestId,
+            p_message: message,
+          });
   if (error) return json({ error: error.message }, STATUS_BY_CODE[error.code] ?? 400);
 
   let emailed = false;
@@ -85,7 +96,9 @@ Deno.serve(async req => {
     const name = profile?.name ?? 'Your masjid';
 
     let to: string[];
-    if (action === 'create') {
+    if (action === 'reply') {
+      to = adminEmails(await getMasjidMembers(admin, request.masjid_id));
+    } else {
       const { data: team, error: teamError } = await admin
         .from('platform_admins')
         .select('user_id');
@@ -94,12 +107,14 @@ Deno.serve(async req => {
         (team ?? []).map(member => admin.auth.admin.getUserById(member.user_id))
       );
       to = users.map(({ data }) => data.user?.email).filter((email): email is string => !!email);
-    } else {
-      to = adminEmails(await getMasjidMembers(admin, request.masjid_id));
     }
 
     await sendEmail(
-      action === 'create' ? newRequestEmail(to, name, request) : replyEmail(to, name, message)
+      action === 'create'
+        ? newRequestEmail(to, name, request)
+        : action === 'follow_up'
+          ? followUpEmail(to, name, request.id, message, caller.email)
+          : replyEmail(to, name, request.id, message)
     );
     emailed = to.length > 0;
   } catch (e) {
