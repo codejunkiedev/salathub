@@ -1,6 +1,7 @@
 import {
   SupabaseBuckets,
   SupabaseTables,
+  type BillingSummary,
   type MasjidBilling,
   type PlanRules,
   type TaxExemptionCertificate,
@@ -41,6 +42,17 @@ export async function countMasjidScreens(): Promise<number> {
 
   if (error) throw error;
   return count ?? 0;
+}
+
+export async function getBillingSummary(): Promise<BillingSummary> {
+  const { data, error } = await supabase.functions.invoke('billing', {
+    body: { action: 'summary' },
+  });
+  if (error) {
+    captureSupabaseError(error, { source: 'supabase.functions', operation: 'billing_summary' });
+    throw error;
+  }
+  return data as BillingSummary;
 }
 
 /** Stripe checkout for an upgrade, or the billing portal to manage a subscription. */

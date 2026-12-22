@@ -1,15 +1,18 @@
 /**
- * Starts Stripe checkout or opens the billing portal for the caller's masjid.
+ * Starts Stripe checkout, opens the billing portal, or reads what the masjid pays,
+ * for the caller's masjid.
  *
  *   POST /billing  { action: 'checkout' | 'portal' }
  *   header: Authorization: Bearer <masjid admin's access token>
  *   → { url }
+ *   POST /billing  { action: 'summary' }  → BillingSummary, see _shared/billing-summary.ts
  *
  * Only the masjid's admin can call it, and only for their own masjid. Checkout
  * charges in the masjid's currency, with the screen count adjustable from the
  * 5 included upwards.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { getBillingSummary } from '../_shared/billing-summary.ts';
 import { getStripe, PRO_PRICE_LOOKUP_KEY } from '../_shared/stripe.ts';
 import { syncTaxExemption } from '../_shared/tax-exemption.ts';
 
@@ -59,24 +62,30 @@ Deno.serve(async req => {
   } catch {
     return json({ error: 'Invalid request body' }, 400);
   }
-  if (payload.action !== 'checkout' && payload.action !== 'portal') {
+  const { action } = payload;
+  if (action !== 'checkout' && action !== 'portal' && action !== 'summary') {
     return json({ error: 'Unknown action' }, 400);
+  }
+
+  const { data: billing, error: billingError } = await admin
+    .from('masjid_billing')
+    .select('plan, status, currency, stripe_customer_id, stripe_subscription_id')
+    .eq('masjid_id', masjidId)
+    .single();
+  if (billingError) throw billingError;
+
+  if (action === 'summary') {
+    if (!billing.stripe_customer_id) return json({ price: null, payment: null, invoices: [] });
+    return json(await getBillingSummary(getStripe(), billing));
   }
 
   const consoleUrl = Deno.env.get('CONSOLE_URL');
   if (!consoleUrl) throw new Error('CONSOLE_URL must be set');
   const returnUrl = consoleUrl + BILLING_PATH;
 
-  const { data: billing, error: billingError } = await admin
-    .from('masjid_billing')
-    .select('plan, status, currency, stripe_customer_id')
-    .eq('masjid_id', masjidId)
-    .single();
-  if (billingError) throw billingError;
-
   const stripe = getStripe();
 
-  if (payload.action === 'portal') {
+  if (action === 'portal') {
     if (!billing.stripe_customer_id) return json({ error: 'No billing account yet' }, 409);
     const session = await stripe.billingPortal.sessions.create({
       customer: billing.stripe_customer_id,

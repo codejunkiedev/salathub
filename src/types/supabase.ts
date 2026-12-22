@@ -137,6 +137,24 @@ export interface MasjidBilling {
   stripe_customer_id: string | null;
 }
 
+export interface BillingInvoice {
+  id: string;
+  number: string | null;
+  date: string;
+  amount: number;
+  currency: MasjidBilling['currency'];
+  status: 'paid' | 'open' | 'uncollectible';
+  url: string | null;
+}
+
+/** Read live from Stripe. price and payment are null without a subscription. */
+export interface BillingSummary {
+  price: { pro: number; extraScreen: number } | null;
+  /** The renewal, or what is overdue after a failed payment. */
+  payment: { amount: number; tax: number } | null;
+  invoices: BillingInvoice[];
+}
+
 export type TaxExemptionStatus = 'pending' | 'approved' | 'rejected';
 
 export interface TaxExemptionCertificate {
