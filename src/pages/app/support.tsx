@@ -31,7 +31,7 @@ import {
   sendSupportRequest,
   SUPPORT_SCREENSHOT_TYPES,
 } from '@/lib/supabase';
-import { useTrigger } from '@/hooks';
+import { useSupportRefresh, useTrigger } from '@/hooks';
 import { SUPPORT_MESSAGE_MAX, SUPPORT_TOPIC_LABELS } from '@/constants';
 import type { SupportRequest, SupportTopic } from '@/types';
 
@@ -275,6 +275,7 @@ export default function Support() {
   const [selectedId, setSelectedId] = useState(searchParams.get('request'));
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [trigger, reload] = useTrigger();
+  const refreshKey = useSupportRefresh();
   const [requests, setRequests] = useState<SupportRequest[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -293,7 +294,7 @@ export default function Support() {
     return () => {
       cancelled = true;
     };
-  }, [trigger]);
+  }, [trigger, refreshKey]);
 
   const selected = requests?.find(request => request.id === selectedId);
 
@@ -316,7 +317,7 @@ export default function Support() {
           <CardTitle>Your requests</CardTitle>
         </CardHeader>
         <CardContent>
-          {failed ? (
+          {failed && !requests ? (
             <p className='text-sm text-destructive'>
               Couldn't load your requests. Refresh the page to try again.
             </p>

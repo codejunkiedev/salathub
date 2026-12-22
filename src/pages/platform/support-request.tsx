@@ -21,7 +21,7 @@ import {
 import { ErrorAlert, SupportConversation } from '@/components/common';
 import { MasjidCell } from '@/components/platform';
 import { getSupportRequest, replyToSupportRequest, setSupportRequestStatus } from '@/lib/supabase';
-import { useTrigger } from '@/hooks';
+import { useSupportRefresh, useTrigger } from '@/hooks';
 import {
   PlatformRoutes,
   SUPPORT_MESSAGE_MAX,
@@ -35,6 +35,7 @@ const STATUSES = Object.keys(SUPPORT_STATUS_LABELS) as SupportStatus[];
 export default function PlatformSupportRequestDetail() {
   const { id = '' } = useParams();
   const [trigger, reload] = useTrigger();
+  const refreshKey = useSupportRefresh(id);
   const [request, setRequest] = useState<PlatformSupportRequest | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +60,7 @@ export default function PlatformSupportRequestDetail() {
     return () => {
       cancelled = true;
     };
-  }, [id, trigger]);
+  }, [id, trigger, refreshKey]);
 
   const handleReply = async (e: FormEvent) => {
     e.preventDefault();

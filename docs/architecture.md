@@ -74,6 +74,8 @@ Because Realtime evaluates the **subscriber's** RLS before delivering a row, tho
 
 It is the only table `anon` can still read, and **its value is never used** — the beacon is purely a signal to refetch. Both display hooks subscribe filtered by `masjid_id` and debounce 250 ms, so a burst such as a drag-reorder coalesces into one refetch.
 
+`support_requests` is published too, so open support pages on both sides refetch when a message arrives (`useSupportRefresh`).
+
 **Heartbeats** are deliberately separate: stamped on mount and every 15 minutes, failures ignored. `screen_heartbeats` is kept out of the realtime publication and off `display_screens` so frequent writes neither wake every live screen nor rewrite the `custom_theme` blob.
 
 ## External APIs
