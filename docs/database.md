@@ -32,6 +32,7 @@ Thirty-one tables in `public`. [`supabase/migrations/`](../supabase/migrations/)
 | `stripe_events`                                               | Stripe webhook events already handled, so a redelivery is skipped. No client role can reach it |
 | `masjid_billing_grants`                                       | Free Pro grants and trial extensions by our team, with who (`granted_by_email`), when and why. Platform admins read; written only by the functions below |
 | `tax_exemption_certificates`                                  | Nonprofit sales tax certificates per US state: status, rejection reason, expiry. Masjid admins add and read their own; platform admins decide through `tax-exemptions` |
+| `support_requests`, `support_replies`                         | Requests from masjid admins to our team, and our replies. Masjid admins read their own; platform admins read all; written only through functions |
 
 On `prayer_times` and `settings`, `user_id` is nullable and `ON DELETE SET NULL` — it records who last saved the row, not who owns it, so deleting an account does not delete a masjid's prayer configuration. Both are keyed `UNIQUE(masjid_id)`; the earlier per-user keying is gone.
 
@@ -73,6 +74,6 @@ Every `SECURITY DEFINER` function now pins `search_path`.
 
 Update and delete carry a legacy fallback matching on object ownership, because objects predating the scoping rule use older path shapes; the `WITH CHECK` still demands the new prefix, so touching an old object migrates it.
 
-`verification-documents` is private: only the masjid's admins and platform admins can read it, and admins can add or remove files only before submitting or after a rejection. `tax-exemption-certificates` is private the same way; admins can add files but only remove one that never got its table row.
+`verification-documents` is private: only the masjid's admins and platform admins can read it, and admins can add or remove files only before submitting or after a rejection. `tax-exemption-certificates` is private the same way; admins can add files but only remove one that never got its table row. `support-screenshots` is private in the same way, and a file can only be deleted while no request uses it.
 
 Public **listing** now requires authentication, but public **downloads** still bypass RLS entirely, which is why displays render every image without a key.

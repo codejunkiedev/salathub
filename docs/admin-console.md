@@ -56,6 +56,10 @@ Logos upload to `masjid-logos/<masjid_id>/<timestamp>` so storage RLS can scope 
 
 `/admin/settings/billing`, admin-only. Shows the plan, status, trial-end or renewal date and screens in use against the plan. **Upgrade to Pro** opens Stripe Checkout and **Manage billing** opens the Stripe billing portal, both through the `billing` function. Checkout requires a billing address and has Stripe Tax add sales tax only where the company is registered (registrations live in Stripe); the subscription keeps automatic tax on for renewals and extra screens. US masjids can upload a nonprofit tax-exemption certificate per state here; once our team approves it, `syncTaxExemption` marks the Stripe customer tax exempt (receipts show "Tax exempt") while its billing address is in that state. Expired certificates are taken out by `billing-jobs`, which also warns admins 30 days before. Back from checkout, the page polls until the webhook has made the masjid Pro. A banner (`trial-banner.tsx`) counts down the trial for admins; `billing-jobs` emails them 7 days and 1 day before it ends, and 30 and 7 days before free Pro from our team ends.
 
+## Support
+
+`/admin/support`, admin-only. A topic, a message and an optional screenshot go to our team through the `support` Edge Function, which emails every platform admin. The masjid's earlier requests show below with their status and our replies; a reply is also emailed to the masjid's admins.
+
 ## Platform area
 
 `/platform`, for the SalatHub team only: users in `platform_admins`, added by hand with `INSERT INTO platform_admins (user_id) VALUES ('<auth user id>');`. Masjid users are sent back to the console. A platform admin with no masjid lands here after signing in; one who also runs a masjid gets a Platform link in the sidebar.
@@ -63,6 +67,7 @@ Logos upload to `masjid-logos/<masjid_id>/<timestamp>` so storage RLS can scope 
 - **Review queue**: pending submissions, longest waiting first.
 - **Masjids**: every masjid with its verification, app status and plan. A masjid's page shows its documents, its admins' names and emails, its reports, and the verify, reject, remove verification, grace period, suspend and restore actions, which work whatever the current status and whether or not documents were submitted. Each can carry a note for our team, and a History card lists every change. Several unverified masjids can be selected in the list and verified together. The page also has a Billing card to give free Pro until a date or extend a trial, with every change logged. A Tax exemption card opens, approves (with an optional expiry date) or rejects the masjid's certificates; pending ones are also listed on the review queue.
 - **Reports**: what app users reported, with the reported item, and a Resolve button.
+- **Support**: every masjid's requests. Opening one shows the conversation, a reply box and its status (open, answered, closed); replying marks it answered. A masjid's page lists its own.
 
 Actions go through the `review-masjid` Edge Function, which checks `platform_admins`, makes the change as the caller so the decision records who made it, and emails the masjid's admins when verified or rejected. A failed email doesn't undo the decision; the reviewer is told.
 
