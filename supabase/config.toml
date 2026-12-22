@@ -420,6 +420,10 @@ verify_jwt = false
 [functions.tax-exemptions]
 verify_jwt = false
 
+# Checks the caller itself: masjid admins send requests, platform admins reply.
+[functions.support]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

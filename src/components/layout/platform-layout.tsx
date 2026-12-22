@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { label: 'Review queue', path: PlatformRoutes.Queue, end: true },
   { label: 'Masjids', path: PlatformRoutes.Masjids, end: false },
   { label: 'Reports', path: PlatformRoutes.Reports, end: true },
+  { label: 'Support', path: PlatformRoutes.Support, end: false },
 ];
 
 /** The SalatHub team's own area. Masjid users never reach it. */

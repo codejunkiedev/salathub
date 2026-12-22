@@ -19,6 +19,8 @@ export enum PlatformRoutes {
   Masjids = '/platform/masjids',
   Masjid = '/platform/masjids/:id',
   Reports = '/platform/reports',
+  Support = '/platform/support',
+  SupportRequest = '/platform/support/:id',
 }
 
 export enum AppRoutes {

@@ -15,3 +15,4 @@ export * from './publishing';
 export * from './verification';
 export * from './platform';
 export * from './billing';
+export * from './support';

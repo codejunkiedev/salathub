@@ -22,7 +22,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui';
-import { ErrorAlert, MasjidAppStatusCard, PageHeader } from '@/components/common';
+import {
+  ErrorAlert,
+  MasjidAppStatusCard,
+  PageHeader,
+  SupportStatusBadge,
+} from '@/components/common';
 import {
   BillingGrantDialog,
   BillingStatusBadge,
@@ -45,6 +50,7 @@ import {
   grantMasjidPro,
   getMasjidDocuments,
   getMasjidReports,
+  getMasjidSupportRequests,
   getPlatformMasjid,
   getVerificationDocumentUrl,
   getVerificationEvents,
@@ -56,7 +62,7 @@ import {
 } from '@/lib/supabase';
 import type { AppStatusFix } from '@/lib/app-status';
 import { useTrigger } from '@/hooks';
-import { PlatformRoutes } from '@/constants';
+import { PlatformRoutes, SUPPORT_TOPIC_LABELS } from '@/constants';
 import type {
   BillingGrant,
   MasjidAppStatus,
@@ -65,6 +71,7 @@ import type {
   MasjidProfile,
   MasjidReport,
   MasjidVerification,
+  SupportRequest,
   VerificationDocument,
   VerificationDocumentKind,
   VerificationEvent,
@@ -173,6 +180,7 @@ export default function PlatformMasjidDetail() {
   const [documents, setDocuments] = useState<DocumentWithUrl[]>([]);
   const [members, setMembers] = useState<MasjidMemberContact[] | null>(null);
   const [reports, setReports] = useState<MasjidReport[]>([]);
+  const [supportRequests, setSupportRequests] = useState<SupportRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<ReviewAction | null>(null);
@@ -198,6 +206,7 @@ export default function PlatformMasjidDetail() {
           masjidCertificates,
           masjidEvents,
           masjidAppStatus,
+          masjidSupportRequests,
         ] = await Promise.all([
           getPlatformMasjid(id),
           getMasjidDocuments(id),
@@ -206,6 +215,7 @@ export default function PlatformMasjidDetail() {
           getMasjidTaxExemptions(id),
           getVerificationEvents(id),
           getMasjidAppStatus(id),
+          getMasjidSupportRequests(id),
         ]);
         const withUrls = await Promise.all(
           docs.map(async doc => ({
@@ -223,6 +233,7 @@ export default function PlatformMasjidDetail() {
         setCertificates(masjidCertificates);
         setEvents(masjidEvents);
         setAppStatus(masjidAppStatus);
+        setSupportRequests(masjidSupportRequests);
         if (!masjid) setError('Masjid not found');
       } catch (err) {
         console.error(err);
@@ -345,7 +356,7 @@ export default function PlatformMasjidDetail() {
         actions={<VerificationStatusBadge verification={verification} />}
       />
 
-      <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
+      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
         <div className='space-y-6'>
           {appStatus && <MasjidAppStatusCard status={appStatus} renderFix={renderFix} />}
 
@@ -374,6 +385,38 @@ export default function PlatformMasjidDetail() {
                   </div>
                 );
               })}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Support requests</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {supportRequests.length === 0 ? (
+                <p className='text-sm text-muted-foreground'>No support requests.</p>
+              ) : (
+                <ul className='divide-y'>
+                  {supportRequests.map(request => (
+                    <li key={request.id}>
+                      <Link
+                        to={PlatformRoutes.SupportRequest.replace(':id', request.id)}
+                        className='group flex items-center gap-3 py-3 text-sm'
+                      >
+                        <div className='min-w-0 flex-1 space-y-0.5'>
+                          <p className='truncate font-medium group-hover:underline underline-offset-2'>
+                            {request.message}
+                          </p>
+                          <p className='text-muted-foreground'>
+                            {SUPPORT_TOPIC_LABELS[request.topic]} · {formatDate(request.created_at)}
+                          </p>
+                        </div>
+                        <SupportStatusBadge status={request.status} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </CardContent>
           </Card>
 
