@@ -310,7 +310,7 @@ export default function Support() {
         description='Ask a question, report a problem or suggest something. We reply here and by email.'
         showAddButton={false}
       />
-      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
+      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'>
         <RequestForm onSent={reload} />
 
         <Card>
