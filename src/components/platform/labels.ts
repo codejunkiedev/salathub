@@ -3,6 +3,7 @@ import type {
   ReportResolution,
   ReportTargetKind,
   VerificationDocumentKind,
+  VerificationEventAction,
 } from '@/types';
 
 export const DOCUMENT_KIND_LABELS: Record<VerificationDocumentKind, string> = {
@@ -32,4 +33,15 @@ export const REPORT_RESOLUTION_LABELS: Record<ReportResolution, string> = {
   dismissed: 'Dismissed',
   removed: 'Removed from the app',
   suspended: 'Masjid suspended',
+};
+
+export const VERIFICATION_EVENT_LABELS: Record<VerificationEventAction, string> = {
+  submitted: 'Submitted for review',
+  verified: 'Verified',
+  verification_removed: 'Verification removed',
+  rejected: 'Rejected',
+  grace_given: 'Grace period given',
+  grace_ended: 'Grace period ended',
+  suspended: 'Suspended',
+  restored: 'Restored',
 };

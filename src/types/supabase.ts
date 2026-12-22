@@ -18,6 +18,7 @@ export enum SupabaseTables {
   MasjidNotifications = 'masjid_notifications',
   MasjidContentNotificationSettings = 'masjid_content_notification_settings',
   MasjidVerifications = 'masjid_verifications',
+  MasjidVerificationEvents = 'masjid_verification_events',
   VerificationDocuments = 'verification_documents',
   MasjidReports = 'masjid_reports',
   MasjidBilling = 'masjid_billing',
@@ -65,6 +66,29 @@ export interface MasjidVerification {
   grace_until: string | null;
   suspended_at: string | null;
   suspension_reason: string | null;
+}
+
+export type VerificationEventAction =
+  | 'submitted'
+  | 'verified'
+  | 'verification_removed'
+  | 'rejected'
+  | 'grace_given'
+  | 'grace_ended'
+  | 'suspended'
+  | 'restored';
+
+/** reason is shown to the masjid's admins, note only to our team. actor_email is null for automatic changes. */
+export interface VerificationEvent {
+  id: string;
+  masjid_id: string;
+  action: VerificationEventAction;
+  grace_until: string | null;
+  reason: string | null;
+  note: string | null;
+  actor_id: string | null;
+  actor_email: string | null;
+  created_at: string;
 }
 
 export type BillingPlan = 'free' | 'pro';

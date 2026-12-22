@@ -61,10 +61,10 @@ Logos upload to `masjid-logos/<masjid_id>/<timestamp>` so storage RLS can scope 
 `/platform`, for the SalatHub team only: users in `platform_admins`, added by hand with `INSERT INTO platform_admins (user_id) VALUES ('<auth user id>');`. Masjid users are sent back to the console. A platform admin with no masjid lands here after signing in; one who also runs a masjid gets a Platform link in the sidebar.
 
 - **Review queue**: pending submissions, longest waiting first.
-- **Masjids**: every masjid with its verification, app status and plan. A masjid's page shows its documents, its admins' names and emails, its reports, the approve, reject, suspend and restore actions, and a Billing card to give free Pro until a date or extend a trial, with every change logged. A Tax exemption card opens, approves (with an optional expiry date) or rejects the masjid's certificates; pending ones are also listed on the review queue.
+- **Masjids**: every masjid with its verification, app status and plan. A masjid's page shows its documents, its admins' names and emails, its reports, and the verify, reject, remove verification, grace period, suspend and restore actions, which work whatever the current status and whether or not documents were submitted. Each can carry a note for our team, and a History card lists every change. Several unverified masjids can be selected in the list and verified together. The page also has a Billing card to give free Pro until a date or extend a trial, with every change logged. A Tax exemption card opens, approves (with an optional expiry date) or rejects the masjid's certificates; pending ones are also listed on the review queue.
 - **Reports**: what app users reported, with the reported item, and a Resolve button.
 
-Actions go through the `review-masjid` Edge Function, which checks `platform_admins`, makes the change as the caller so the decision records who made it, and emails the masjid's admins on approval or rejection. A failed email doesn't undo the decision; the reviewer is told.
+Actions go through the `review-masjid` Edge Function, which checks `platform_admins`, makes the change as the caller so the decision records who made it, and emails the masjid's admins when verified or rejected. A failed email doesn't undo the decision; the reviewer is told.
 
 ## Display screens
 
