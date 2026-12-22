@@ -81,8 +81,8 @@ export function PlanDetailsCard({
           <Detail label='Price'>
             {isSubscribed && proPrice}
             {status === 'none' && 'Free'}
-            {status === 'trial' && `Free during the trial, then ${proPrice}`}
-            {status === 'granted' && `Free from SalatHub, then ${proPrice}`}
+            {status === 'trial' && `Free during the trial. ${proPrice} if you upgrade.`}
+            {status === 'granted' && `Free until ${endsOn}. ${proPrice} if you upgrade.`}
           </Detail>
 
           {status === 'active' && (
@@ -105,7 +105,7 @@ export function PlanDetailsCard({
           )}
           {(status === 'trial' || status === 'granted') && (
             <>
-              <Detail label={status === 'trial' ? 'Trial ends' : 'Free until'}>{endsOn}</Detail>
+              {status === 'trial' && <Detail label='Trial ends'>{endsOn}</Detail>}
               <Detail label='Next payment'>
                 None. Moves to Free after {endsOn} unless you upgrade.
               </Detail>
