@@ -27,6 +27,8 @@ export const sendEmail = async (email: Email): Promise<void> => {
   }
 };
 
+const LOGO_URL = 'https://salathub.alkhairia.org/email-logo.png';
+
 const escapeHtml = (value: string): string =>
   value
     .replaceAll('&', '&amp;')
@@ -44,12 +46,15 @@ export const composeEmail = (
 ): Email => {
   const text = [...paragraphs, ...(link ? [`${link.label}: ${link.url}`] : [])].join('\n\n');
   const html = [
-    '<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#111">',
+    '<div style="background:#f6f3ea;padding:24px 12px">',
+    '<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2dccb;border-radius:18px;overflow:hidden">',
+    `<div style="background:#2d6260;padding:18px 24px"><img src="${LOGO_URL}" width="150" height="36" alt="SalatHub" style="display:block;border:0;color:#ffffff;font:800 21px Manrope,system-ui,sans-serif"></div>`,
+    '<div style="padding:12px 24px 20px;font-family:Manrope,system-ui,sans-serif;font-size:15px;line-height:1.6;color:#163d59">',
     ...paragraphs.map(p => `<p>${escapeHtml(p)}</p>`),
     link
-      ? `<p><a href="${escapeHtml(link.url)}" style="display:inline-block;padding:10px 16px;background:#111;color:#fff;border-radius:6px;text-decoration:none">${escapeHtml(link.label)}</a></p>`
+      ? `<p><a href="${escapeHtml(link.url)}" style="display:inline-block;padding:12px 22px;background:#2d6260;color:#ffffff;border-radius:999px;font-weight:800;text-decoration:none">${escapeHtml(link.label)}</a></p>`
       : '',
-    '</div>',
+    '</div></div></div>',
   ].join('');
   return { to, subject, text, html };
 };
