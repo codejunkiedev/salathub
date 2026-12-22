@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { ChevronDown, ImagePlus, X } from 'lucide-react';
@@ -20,6 +21,8 @@ import {
 import { PageHeader, SupportConversation, SupportStatusBadge } from '@/components/common';
 import {
   checkSupportScreenshot,
+  closeSupportRequest,
+  followUpSupportRequest,
   getMasjidSupportRequests,
   sendSupportRequest,
   SUPPORT_SCREENSHOT_TYPES,
@@ -30,24 +33,66 @@ import type { SupportRequest, SupportTopic } from '@/types';
 
 const TOPICS = Object.keys(SUPPORT_TOPIC_LABELS) as SupportTopic[];
 
-function RequestForm({ onSent }: { onSent: () => void }) {
+function ScreenshotField({
+  file,
+  onChange,
+}: {
+  file: File | null;
+  onChange: (file: File | null) => void;
+}) {
   const fileRef = useRef<HTMLInputElement>(null);
-  const [topic, setTopic] = useState<SupportTopic>('question');
-  const [message, setMessage] = useState('');
-  const [screenshot, setScreenshot] = useState<File | null>(null);
-  const [isSending, setIsSending] = useState(false);
 
   const handleFile = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const picked = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
+    if (!picked) return;
     try {
-      checkSupportScreenshot(file);
-      setScreenshot(file);
+      checkSupportScreenshot(picked);
+      onChange(picked);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Couldn't attach the file");
     }
   };
+
+  return (
+    <div className='space-y-2'>
+      <input
+        ref={fileRef}
+        type='file'
+        accept={SUPPORT_SCREENSHOT_TYPES.join(',')}
+        className='hidden'
+        onChange={handleFile}
+      />
+      {file ? (
+        <div className='flex w-fit max-w-full items-center gap-1 rounded-md border py-1 pl-3 pr-1 text-sm'>
+          <span className='truncate'>{file.name}</span>
+          <Button
+            type='button'
+            variant='ghost'
+            size='icon'
+            className='h-7 w-7 shrink-0'
+            aria-label='Remove screenshot'
+            onClick={() => onChange(null)}
+          >
+            <X className='h-4 w-4' />
+          </Button>
+        </div>
+      ) : (
+        <Button type='button' variant='outline' size='sm' onClick={() => fileRef.current?.click()}>
+          <ImagePlus className='h-4 w-4' />
+          Add a screenshot
+        </Button>
+      )}
+      <p className='text-xs text-muted-foreground'>Optional. JPG, PNG or WebP, up to 5 MB.</p>
+    </div>
+  );
+}
+
+function RequestForm({ onSent }: { onSent: () => void }) {
+  const [topic, setTopic] = useState<SupportTopic>('question');
+  const [message, setMessage] = useState('');
+  const [screenshot, setScreenshot] = useState<File | null>(null);
+  const [isSending, setIsSending] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -99,41 +144,7 @@ function RequestForm({ onSent }: { onSent: () => void }) {
               className='min-h-32'
             />
           </div>
-          <div className='space-y-2'>
-            <input
-              ref={fileRef}
-              type='file'
-              accept={SUPPORT_SCREENSHOT_TYPES.join(',')}
-              className='hidden'
-              onChange={handleFile}
-            />
-            {screenshot ? (
-              <div className='flex w-fit max-w-full items-center gap-1 rounded-md border py-1 pl-3 pr-1 text-sm'>
-                <span className='truncate'>{screenshot.name}</span>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='icon'
-                  className='h-7 w-7 shrink-0'
-                  aria-label='Remove screenshot'
-                  onClick={() => setScreenshot(null)}
-                >
-                  <X className='h-4 w-4' />
-                </Button>
-              </div>
-            ) : (
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                onClick={() => fileRef.current?.click()}
-              >
-                <ImagePlus className='h-4 w-4' />
-                Add a screenshot
-              </Button>
-            )}
-            <p className='text-xs text-muted-foreground'>Optional. JPG, PNG or WebP, up to 5 MB.</p>
-          </div>
+          <ScreenshotField file={screenshot} onChange={setScreenshot} />
           <Button type='submit' disabled={isSending || !message.trim()}>
             {isSending ? 'Sending…' : 'Send request'}
           </Button>
@@ -143,7 +154,116 @@ function RequestForm({ onSent }: { onSent: () => void }) {
   );
 }
 
+function ReplyForm({ request, onChanged }: { request: SupportRequest; onChanged: () => void }) {
+  const [message, setMessage] = useState('');
+  const [screenshot, setScreenshot] = useState<File | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const isClosed = request.status === 'closed';
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      setIsSaving(true);
+      await followUpSupportRequest(request.id, message.trim(), screenshot);
+      toast.success("Reply sent. We'll email you when we answer.");
+      setMessage('');
+      setScreenshot(null);
+      onChanged();
+    } catch (error) {
+      console.error('Error replying to support request:', error);
+      toast.error(error instanceof Error ? error.message : "Couldn't send your reply");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleClose = async () => {
+    try {
+      setIsSaving(true);
+      await closeSupportRequest(request.id);
+      toast.success('Marked as solved');
+      onChanged();
+    } catch (error) {
+      console.error('Error closing support request:', error);
+      toast.error("Couldn't mark the request as solved");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const fieldId = `support-reply-${request.id}`;
+  return (
+    <form onSubmit={handleSubmit} className='max-w-2xl space-y-4 border-t pt-4'>
+      <div className='space-y-2'>
+        <Label htmlFor={fieldId}>Reply</Label>
+        <Textarea
+          id={fieldId}
+          value={message}
+          onChange={e => setMessage(e.target.value)}
+          maxLength={SUPPORT_MESSAGE_MAX}
+        />
+        {isClosed && (
+          <p className='text-xs text-muted-foreground'>
+            This request is closed. Replying opens it again.
+          </p>
+        )}
+      </div>
+      <ScreenshotField file={screenshot} onChange={setScreenshot} />
+      <div className='flex flex-wrap gap-2'>
+        <Button type='submit' disabled={isSaving || !message.trim()}>
+          Send reply
+        </Button>
+        {!isClosed && (
+          <Button type='button' variant='outline' disabled={isSaving} onClick={handleClose}>
+            Mark as solved
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function RequestItem({
+  request,
+  isLinked,
+  onChanged,
+}: {
+  request: SupportRequest;
+  isLinked: boolean;
+  onChanged: () => void;
+}) {
+  const ref = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    if (!isLinked || !ref.current) return;
+    ref.current.open = true;
+    ref.current.scrollIntoView();
+  }, [isLinked]);
+
+  return (
+    <details ref={ref} className='group scroll-mt-20'>
+      <summary className='flex cursor-pointer list-none items-center gap-3 py-3 text-sm [&::-webkit-details-marker]:hidden'>
+        <div className='min-w-0 flex-1'>
+          <p className='truncate font-medium'>{request.message}</p>
+          <p className='text-xs text-muted-foreground'>
+            {SUPPORT_TOPIC_LABELS[request.topic]} ·{' '}
+            {format(new Date(request.last_message_at), 'd MMM yyyy')}
+          </p>
+        </div>
+        <SupportStatusBadge status={request.status} />
+        <ChevronDown className='h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180' />
+      </summary>
+      <div className='space-y-4 pb-4'>
+        <SupportConversation request={request} />
+        <ReplyForm request={request} onChanged={onChanged} />
+      </div>
+    </details>
+  );
+}
+
 export default function Support() {
+  const [searchParams] = useSearchParams();
+  const linkedId = searchParams.get('request');
   const [trigger, reload] = useTrigger();
   const [requests, setRequests] = useState<SupportRequest[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -192,22 +312,12 @@ export default function Support() {
           ) : (
             <div className='divide-y'>
               {requests.map(request => (
-                <details key={request.id} className='group'>
-                  <summary className='flex cursor-pointer list-none items-center gap-3 py-3 text-sm [&::-webkit-details-marker]:hidden'>
-                    <div className='min-w-0 flex-1'>
-                      <p className='truncate font-medium'>{request.message}</p>
-                      <p className='text-xs text-muted-foreground'>
-                        {SUPPORT_TOPIC_LABELS[request.topic]} ·{' '}
-                        {format(new Date(request.created_at), 'd MMM yyyy')}
-                      </p>
-                    </div>
-                    <SupportStatusBadge status={request.status} />
-                    <ChevronDown className='h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180' />
-                  </summary>
-                  <div className='pb-4'>
-                    <SupportConversation request={request} />
-                  </div>
-                </details>
+                <RequestItem
+                  key={request.id}
+                  request={request}
+                  isLinked={request.id === linkedId}
+                  onChanged={reload}
+                />
               ))}
             </div>
           )}
