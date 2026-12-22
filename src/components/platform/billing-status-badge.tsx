@@ -12,23 +12,23 @@ const STYLES: Record<MasjidBilling['status'], { label: string; className: string
   none: { label: 'Free', className: 'bg-muted text-muted-foreground' },
   trial: {
     label: 'Pro trial',
-    className: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
+    className: 'bg-notice text-notice-foreground',
   },
   active: {
     label: 'Pro',
-    className: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
+    className: 'bg-secondary text-secondary-foreground',
   },
   cancelled: {
     label: 'Pro, not renewing',
-    className: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
+    className: 'bg-notice text-notice-foreground',
   },
   payment_failed: {
     label: 'Payment failed',
-    className: 'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200',
+    className: 'bg-destructive/10 text-destructive',
   },
   granted: {
     label: 'Free Pro',
-    className: 'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200',
+    className: 'bg-gold-pale text-on-gold',
   },
 };
 

@@ -72,7 +72,10 @@ export function DateTimePicker({ date, setDate, disabled }: DateTimePickerProps)
       <PopoverTrigger asChild>
         <Button
           variant={'outline'}
-          className={cn('w-full pl-3 text-left font-normal', !date && 'text-muted-foreground')}
+          className={cn(
+            'h-11 w-full rounded-md pl-3.5 text-left font-medium',
+            !date && 'text-muted-foreground'
+          )}
           disabled={disabled}
         >
           {date ? formatDateTimePickerDate(date) : <span>MM/DD/YYYY hh:mm AA</span>}

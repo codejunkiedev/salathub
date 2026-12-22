@@ -39,7 +39,7 @@ export function FollowQrDisplay({
   return (
     <div
       className='h-screen w-full overflow-hidden text-white'
-      style={{ background: 'linear-gradient(135deg, #064e3b, #022c22)' }}
+      style={{ background: 'linear-gradient(135deg, #2d6260, #12302f)' }}
     >
       <div
         dir={getDir(lang)}
@@ -56,7 +56,7 @@ export function FollowQrDisplay({
         >
           {masjidName && (
             <div
-              className={`font-semibold text-emerald-200 ${isPortrait ? 'text-[5vw]' : 'text-[2.6vw]'}`}
+              className={`font-semibold text-gold-pale ${isPortrait ? 'text-[5vw]' : 'text-[2.6vw]'}`}
             >
               {masjidName}
             </div>

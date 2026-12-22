@@ -36,7 +36,7 @@ export function ImageTile({ image, selected, onSelect, onDelete }: ImageTileProp
           type='button'
           onClick={onDelete}
           aria-label='Delete image'
-          className='absolute top-1 left-1 z-10 rounded-full bg-black/60 p-1 text-white opacity-0 transition group-hover:opacity-100 hover:bg-destructive focus-visible:opacity-100'
+          className='absolute top-1 left-1 z-10 rounded-full bg-black/60 p-1 text-white opacity-0 transition group-hover:opacity-100 hover:bg-destructive hover:text-destructive-foreground focus-visible:opacity-100'
         >
           <Trash2 className='h-3.5 w-3.5' />
         </button>

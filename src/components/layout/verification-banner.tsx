@@ -74,7 +74,7 @@ export default function VerificationBanner() {
         'relative mb-4 flex flex-col gap-3 rounded-lg border px-4 py-3 text-sm sm:flex-row sm:items-center sm:pr-11',
         tone === 'danger'
           ? 'border-destructive/40 bg-destructive/10 text-destructive'
-          : 'border-amber-400/60 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200'
+          : 'border-gold/50 bg-notice text-foreground'
       )}
     >
       <div className='flex flex-1 items-start gap-3 pr-7 sm:items-center sm:pr-0'>

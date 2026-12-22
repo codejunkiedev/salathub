@@ -21,7 +21,6 @@ export default function Home() {
           description='Add your masjid name, area, and location so you can start managing content.'
           icon={<User className='h-10 w-10 text-primary' />}
           path={AppRoutes.SettingsProfile}
-          color='bg-emerald-50 dark:bg-emerald-950/30'
         />
       </div>
     );
@@ -35,7 +34,6 @@ export default function Home() {
             description: 'Manage prayer times for your masjid',
             icon: <Clock className='h-10 w-10 text-primary' />,
             path: AppRoutes.PrayerTimings,
-            color: 'bg-red-50 dark:bg-red-950/30',
           },
         ]
       : []),
@@ -44,7 +42,6 @@ export default function Home() {
       description: 'Create and manage masjid announcements for your community',
       icon: <Bell className='h-10 w-10 text-primary' />,
       path: AppRoutes.Announcements,
-      color: 'bg-green-50 dark:bg-green-950/30',
     },
   ];
 
@@ -94,7 +91,6 @@ export default function Home() {
             description={module.description}
             icon={module.icon}
             path={module.path}
-            color={module.color}
           />
         ))}
       </div>

@@ -11,7 +11,7 @@ import {
   Gift,
   Sparkles,
 } from 'lucide-react';
-import { Button, Card, CardHeader, CardTitle } from '@/components/ui';
+import { Button, Card, CardHeader, CardTitle, Skeleton } from '@/components/ui';
 import { PageHeader } from '@/components/common';
 import { InvoicesCard, PlanDetailsCard, TaxExemptionCard } from '@/components/settings';
 import { countMasjidScreens, getBillingSummary, getBillingUrl, getPlanRules } from '@/lib/supabase';
@@ -35,7 +35,10 @@ function StatusCard({ billing }: { billing: MasjidBilling }) {
     case 'trial': {
       const days = trialDaysLeft(billing.trial_ends_at);
       return (
-        <StatusLayout icon={<Sparkles className='h-6 w-6 text-amber-600' />} title='Pro trial'>
+        <StatusLayout
+          icon={<Sparkles className='h-6 w-6 text-notice-foreground' />}
+          title='Pro trial'
+        >
           <p>
             {days === 1 ? '1 day' : `${days} days`} left. The trial ends on{' '}
             {date(billing.trial_ends_at)}.
@@ -50,7 +53,7 @@ function StatusCard({ billing }: { billing: MasjidBilling }) {
     case 'granted':
       return (
         <StatusLayout
-          icon={<Gift className='h-6 w-6 text-emerald-600' />}
+          icon={<Gift className='h-6 w-6 text-primary' />}
           title='Pro, free from SalatHub'
         >
           <p>The masjid has Pro at no cost until {date(billing.granted_until)}.</p>
@@ -62,14 +65,14 @@ function StatusCard({ billing }: { billing: MasjidBilling }) {
       );
     case 'active':
       return (
-        <StatusLayout icon={<CircleCheck className='h-6 w-6 text-emerald-600' />} title='Pro'>
+        <StatusLayout icon={<CircleCheck className='h-6 w-6 text-primary' />} title='Pro'>
           <p>Renews on {date(billing.renews_at)}.</p>
         </StatusLayout>
       );
     case 'cancelled':
       return (
         <StatusLayout
-          icon={<CalendarClock className='h-6 w-6 text-amber-600' />}
+          icon={<CalendarClock className='h-6 w-6 text-notice-foreground' />}
           title='Pro, not renewing'
         >
           <p>
@@ -237,7 +240,7 @@ export default function Billing() {
       <PageHeader title='Billing' description="The masjid's SalatHub plan and payments." />
 
       {!billing || !planRules || screensUsed === null ? (
-        <div className='animate-pulse bg-muted rounded-lg h-72'></div>
+        <Skeleton className='rounded-lg h-72' />
       ) : (
         <>
           {awaitingPayment ? (

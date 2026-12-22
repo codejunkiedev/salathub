@@ -13,6 +13,7 @@ import {
   CardContent,
   ErrorBox,
   PasswordStrengthMeter,
+  Skeleton,
 } from '@/components/ui';
 import {
   changeEmailSchema,
@@ -140,7 +141,7 @@ export default function Account() {
       <PageHeader title='Account Settings' description='Manage your email address and password' />
 
       {isLoading ? (
-        <div className='animate-pulse bg-muted rounded-lg h-96'></div>
+        <Skeleton className='rounded-lg h-96' />
       ) : (
         <>
           <Card>
@@ -162,10 +163,10 @@ export default function Account() {
                     type='email'
                     {...registerEmail('email')}
                     placeholder='Enter new email address'
-                    className={emailErrors.email ? 'border-red-500' : ''}
+                    className={emailErrors.email ? 'border-destructive' : ''}
                   />
                   {emailErrors.email && (
-                    <p className='text-red-500 text-sm mt-1'>{emailErrors.email.message}</p>
+                    <p className='text-destructive text-sm mt-1'>{emailErrors.email.message}</p>
                   )}
                 </div>
                 <Button type='submit' loading={isEmailSaving} disabled={isEmailSaving}>
@@ -193,7 +194,7 @@ export default function Account() {
                       <Input
                         id='oldPassword'
                         type={showPassword.old ? 'text' : 'password'}
-                        className={cn(passwordErrors.oldPassword && 'border-red-500')}
+                        className={cn(passwordErrors.oldPassword && 'border-destructive')}
                         {...registerPassword('oldPassword', {
                           onChange: handlePasswordInputChange,
                         })}
@@ -210,7 +211,7 @@ export default function Account() {
                       </Button>
                     </div>
                     {passwordErrors.oldPassword && (
-                      <p className='text-red-500 text-sm mt-1'>
+                      <p className='text-destructive text-sm mt-1'>
                         {passwordErrors.oldPassword.message}
                       </p>
                     )}
@@ -222,7 +223,7 @@ export default function Account() {
                       <Input
                         id='password'
                         type={showPassword.new ? 'text' : 'password'}
-                        className={cn(passwordErrors.password && 'border-red-500')}
+                        className={cn(passwordErrors.password && 'border-destructive')}
                         {...registerPassword('password', {
                           onChange: handlePasswordInputChange,
                         })}
@@ -240,7 +241,9 @@ export default function Account() {
                     </div>
                     {password && <PasswordStrengthMeter password={password} />}
                     {passwordErrors.password && (
-                      <p className='text-red-500 text-sm mt-1'>{passwordErrors.password.message}</p>
+                      <p className='text-destructive text-sm mt-1'>
+                        {passwordErrors.password.message}
+                      </p>
                     )}
                   </div>
 
@@ -250,7 +253,7 @@ export default function Account() {
                       <Input
                         id='confirmPassword'
                         type={showPassword.confirm ? 'text' : 'password'}
-                        className={cn(passwordErrors.confirmPassword && 'border-red-500')}
+                        className={cn(passwordErrors.confirmPassword && 'border-destructive')}
                         {...registerPassword('confirmPassword', {
                           onChange: handlePasswordInputChange,
                         })}
@@ -269,7 +272,7 @@ export default function Account() {
                       </Button>
                     </div>
                     {passwordErrors.confirmPassword && (
-                      <p className='text-red-500 text-sm mt-1'>
+                      <p className='text-destructive text-sm mt-1'>
                         {passwordErrors.confirmPassword.message}
                       </p>
                     )}

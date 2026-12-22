@@ -32,7 +32,7 @@ export function ContentStatus({
     <div className='flex items-center gap-2'>
       {published ? (
         <StatusIcon label='Published'>
-          <CircleCheck className='h-4 w-4 text-emerald-500' />
+          <CircleCheck className='h-4 w-4 text-primary' />
         </StatusIcon>
       ) : (
         <StatusIcon label='Draft'>

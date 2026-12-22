@@ -11,7 +11,6 @@ const settingsModules = [
     description: 'Manage masjid profile, logo, and location',
     icon: UserRound,
     route: AppRoutes.SettingsProfile,
-    color: 'text-orange-600',
     requiresMasjid: false,
   },
   {
@@ -19,7 +18,6 @@ const settingsModules = [
     description: 'Send the documents our team needs to verify the masjid',
     icon: BadgeCheck,
     route: AppRoutes.SettingsVerification,
-    color: 'text-sky-600',
     requiresMasjid: true,
   },
   {
@@ -27,7 +25,6 @@ const settingsModules = [
     description: "See the masjid's plan, upgrade to Pro and manage payments",
     icon: CreditCard,
     route: AppRoutes.SettingsBilling,
-    color: 'text-violet-600',
     requiresMasjid: true,
   },
   {
@@ -35,7 +32,6 @@ const settingsModules = [
     description: 'List the masjid in the mobile app and get its follow QR',
     icon: Smartphone,
     route: AppRoutes.SettingsAlkhairiaApp,
-    color: 'text-emerald-600',
     requiresMasjid: true,
   },
   {
@@ -43,7 +39,6 @@ const settingsModules = [
     description: 'Manage your email address and password',
     icon: Shield,
     route: AppRoutes.SettingsAccount,
-    color: 'text-red-600',
     requiresMasjid: false,
   },
 ];
@@ -69,7 +64,7 @@ export default function Settings() {
               <Card className='h-full hover:shadow-md transition-shadow cursor-pointer gap-4'>
                 <CardHeader>
                   <div className='flex items-center gap-3'>
-                    <Icon className={`h-8 w-8 ${module.color}`} />
+                    <Icon className='h-8 w-8 text-primary' />
                     <div>
                       <CardTitle className='text-lg'>{module.title}</CardTitle>
                     </div>

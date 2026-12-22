@@ -6,17 +6,17 @@ const STYLES = {
   not_submitted: { label: 'Not submitted', className: 'bg-muted text-muted-foreground' },
   pending: {
     label: 'Pending',
-    className: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
+    className: 'bg-notice text-notice-foreground',
   },
   verified: {
     label: 'Verified',
-    className: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
+    className: 'bg-secondary text-secondary-foreground',
   },
   rejected: {
     label: 'Rejected',
-    className: 'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200',
+    className: 'bg-destructive/10 text-destructive',
   },
-  suspended: { label: 'Suspended', className: 'bg-destructive text-white' },
+  suspended: { label: 'Suspended', className: 'bg-destructive text-destructive-foreground' },
 };
 
 export function VerificationStatusBadge({

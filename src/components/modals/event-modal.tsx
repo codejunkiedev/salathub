@@ -180,7 +180,7 @@ export function EventModal({ isOpen, onClose, onSuccess, initialData, timeZone }
           )}
 
           <div className='space-y-4'>
-            <h3 className='text-sm font-medium text-gray-500'>Basic Information</h3>
+            <h3 className='text-sm font-medium text-muted-foreground'>Basic Information</h3>
 
             <div className='space-y-2'>
               <Label htmlFor='title'>Title</Label>
@@ -260,10 +260,10 @@ export function EventModal({ isOpen, onClose, onSuccess, initialData, timeZone }
             </div>
           </div>
 
-          <div className='border-t border-gray-200'></div>
+          <div className='border-t border-border'></div>
 
           <div className='space-y-4'>
-            <h3 className='text-sm font-medium text-gray-500'>Participants</h3>
+            <h3 className='text-sm font-medium text-muted-foreground'>Participants</h3>
 
             <div className='grid md:grid-cols-2 gap-4'>
               <div className='space-y-2'>

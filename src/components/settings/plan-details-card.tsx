@@ -23,7 +23,7 @@ function Features({ title, items }: { title: string; items: string[] }) {
       <ul className='grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2'>
         {items.map(item => (
           <li key={item} className='flex items-start gap-2'>
-            <Check className='mt-0.5 h-4 w-4 shrink-0 text-emerald-600' />
+            <Check className='mt-0.5 h-4 w-4 shrink-0 text-primary' />
             {item}
           </li>
         ))}
@@ -130,7 +130,7 @@ export function PlanDetailsCard({
         ) : (
           <>
             <Features title='Included in Free' items={PLAN_FEATURES.free} />
-            <div className='space-y-4 rounded-lg border border-violet-300/60 bg-violet-50 p-4 dark:bg-violet-950/40'>
+            <div className='space-y-4 rounded-lg border border-gold/50 bg-notice p-4'>
               <div className='space-y-1'>
                 <p className='font-medium'>
                   Pro: {formatPrice(PLAN_PRICES[currency].pro, currency)} per year

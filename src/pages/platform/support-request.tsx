@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
   Textarea,
+  Skeleton,
 } from '@/components/ui';
 import { ErrorAlert, SupportConversation } from '@/components/common';
 import { MasjidCell } from '@/components/platform';
@@ -90,7 +91,7 @@ export default function PlatformSupportRequestDetail() {
     }
   };
 
-  if (isLoading) return <div className='h-96 animate-pulse rounded-lg bg-muted' />;
+  if (isLoading) return <Skeleton className='h-96 rounded-lg' />;
 
   return (
     <div className='space-y-6'>

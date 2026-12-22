@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
   Textarea,
+  Skeleton,
 } from '@/components/ui';
 import { PageHeader, SupportConversation, SupportStatusBadge } from '@/components/common';
 import {
@@ -183,7 +184,7 @@ export default function Support() {
               Couldn't load your requests. Refresh the page to try again.
             </p>
           ) : requests === null ? (
-            <div className='h-20 animate-pulse rounded-lg bg-muted' />
+            <Skeleton className='h-20 rounded-lg' />
           ) : requests.length === 0 ? (
             <p className='text-sm text-muted-foreground'>
               Requests your masjid sends will show here with our replies.

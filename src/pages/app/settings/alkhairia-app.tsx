@@ -10,6 +10,7 @@ import {
   CardDescription,
   CardContent,
   Switch,
+  Skeleton,
 } from '@/components/ui';
 import { canBeListed, isCleared, type AppStatusFix } from '@/lib/app-status';
 import { getMasjidAppStatus, getMasjidProfile, setMasjidListed } from '@/lib/supabase';
@@ -112,7 +113,7 @@ export default function AlkhairiaApp() {
       />
 
       {isLoading ? (
-        <div className='animate-pulse bg-muted rounded-lg h-64'></div>
+        <Skeleton className='rounded-lg h-64' />
       ) : (
         <>
           {status && <MasjidAppStatusCard status={status} renderFix={renderFix} linkPro />}

@@ -315,7 +315,7 @@ function EventCard({ event, timeZone }: { event: Event; timeZone: string | null 
   return (
     <div className='flex gap-4'>
       <div className='flex w-14 shrink-0 flex-col items-center rounded-lg border bg-muted/40 py-2 text-center'>
-        <span className='text-[11px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400'>
+        <span className='text-[11px] font-semibold uppercase tracking-wide text-primary'>
           {at({ month: 'short' })}
         </span>
         <span className='text-2xl font-semibold leading-tight tabular-nums'>

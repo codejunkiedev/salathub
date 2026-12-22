@@ -11,7 +11,7 @@ interface EmailSentNoticeProps {
 export function EmailSentNotice({ intro, email, help }: EmailSentNoticeProps) {
   return (
     <div role='status' className='flex flex-col items-center gap-4 text-center'>
-      <div className='flex size-14 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-600 dark:text-emerald-400'>
+      <div className='flex size-14 items-center justify-center rounded-full bg-secondary text-primary'>
         <MailCheck className='size-7' aria-hidden='true' />
       </div>
       <div className='w-full space-y-1'>

@@ -30,7 +30,7 @@ export function LegalLayout({ title, lastUpdated, children }: LegalLayoutProps) 
             [&_p]:my-3
             [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1
             [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1
-            [&_a]:text-emerald-600 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-emerald-700
+            [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:no-underline
             [&_strong]:font-semibold [&_strong]:text-foreground'
         >
           {children}

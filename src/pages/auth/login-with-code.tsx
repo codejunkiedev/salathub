@@ -75,7 +75,7 @@ export default function LoginWithCode() {
     return (
       <AuthLayout title='Connecting your screen…'>
         <div role='status' className='flex justify-center'>
-          <Loader2 className='size-8 animate-spin text-emerald-600' aria-hidden='true' />
+          <Loader2 className='size-8 animate-spin text-primary' aria-hidden='true' />
           <span className='sr-only'>Connecting</span>
         </div>
       </AuthLayout>

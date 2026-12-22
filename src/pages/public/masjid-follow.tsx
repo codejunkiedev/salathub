@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { StoreBadges } from '@/components/common/store-badges';
-import { buttonVariants } from '@/components/ui';
+import { buttonVariants, Skeleton } from '@/components/ui';
 import { getPublicMasjid, type PublicMasjid } from '@/lib/supabase';
 import { ALKHAIRIA_APP_STORE_URL, devicePlatform, masjidAppUrl } from '@/helpers';
 
@@ -48,8 +48,8 @@ export default function MasjidFollow() {
 
   return (
     <div className='flex min-h-screen items-center justify-center bg-background px-4 py-10'>
-      <div className='w-full max-w-sm space-y-6 rounded-xl border bg-card p-6 text-center shadow-sm'>
-        {status === 'loading' && <div className='h-40 animate-pulse rounded-lg bg-muted' />}
+      <div className='w-full max-w-sm space-y-6 rounded-xl border bg-card p-6 text-center'>
+        {status === 'loading' && <Skeleton className='h-40 rounded-lg' />}
 
         {status === 'unavailable' && (
           <div className='space-y-2'>

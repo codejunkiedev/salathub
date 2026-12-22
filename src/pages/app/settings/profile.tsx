@@ -11,6 +11,7 @@ import {
   CardDescription,
   CardContent,
   TimezonePicker,
+  Skeleton,
 } from '@/components/ui';
 import {
   masjidProfileSchema,
@@ -210,7 +211,7 @@ export default function Profile() {
       />
 
       {isLoading ? (
-        <div className='animate-pulse bg-muted rounded-lg h-96'></div>
+        <Skeleton className='rounded-lg h-96' />
       ) : (
         <Card>
           <CardHeader>
@@ -230,10 +231,10 @@ export default function Profile() {
                     id='name'
                     {...register('name')}
                     placeholder='Enter masjid name'
-                    className={errors.name ? 'border-red-500' : ''}
+                    className={errors.name ? 'border-destructive' : ''}
                   />
                   {errors.name && (
-                    <p className='text-red-500 text-sm mt-1'>{errors.name.message}</p>
+                    <p className='text-destructive text-sm mt-1'>{errors.name.message}</p>
                   )}
                 </div>
 
@@ -277,10 +278,10 @@ export default function Profile() {
                     id='area'
                     {...register('area')}
                     placeholder='e.g. Gulshan-e-Iqbal, Karachi'
-                    className={errors.area ? 'border-red-500' : ''}
+                    className={errors.area ? 'border-destructive' : ''}
                   />
                   {errors.area && (
-                    <p className='text-red-500 text-sm mt-1'>{errors.area.message}</p>
+                    <p className='text-destructive text-sm mt-1'>{errors.area.message}</p>
                   )}
                 </div>
 
@@ -343,7 +344,7 @@ export default function Profile() {
                     </Button>
                   </div>
                   {(errors.latitude || errors.longitude) && (
-                    <p className='text-red-500 text-sm mt-1'>Masjid location is required</p>
+                    <p className='text-destructive text-sm mt-1'>Masjid location is required</p>
                   )}
                 </div>
 
@@ -358,7 +359,7 @@ export default function Profile() {
                     invalid={!!errors.timezone}
                   />
                   {errors.timezone && (
-                    <p className='text-red-500 text-sm mt-1'>{errors.timezone.message}</p>
+                    <p className='text-destructive text-sm mt-1'>{errors.timezone.message}</p>
                   )}
                 </div>
               </div>
@@ -383,10 +384,10 @@ export default function Profile() {
                     type='tel'
                     {...register('contact_number')}
                     placeholder='e.g. +92 300 1234567'
-                    className={errors.contact_number ? 'border-red-500' : ''}
+                    className={errors.contact_number ? 'border-destructive' : ''}
                   />
                   {errors.contact_number && (
-                    <p className='text-red-500 text-sm mt-1'>{errors.contact_number.message}</p>
+                    <p className='text-destructive text-sm mt-1'>{errors.contact_number.message}</p>
                   )}
                 </div>
 
@@ -403,10 +404,10 @@ export default function Profile() {
                     type='email'
                     {...register('contact_email')}
                     placeholder='e.g. info@masjid.org'
-                    className={errors.contact_email ? 'border-red-500' : ''}
+                    className={errors.contact_email ? 'border-destructive' : ''}
                   />
                   {errors.contact_email && (
-                    <p className='text-red-500 text-sm mt-1'>{errors.contact_email.message}</p>
+                    <p className='text-destructive text-sm mt-1'>{errors.contact_email.message}</p>
                   )}
                 </div>
 
@@ -420,10 +421,10 @@ export default function Profile() {
                     type='url'
                     {...register('website')}
                     placeholder='e.g. https://masjid.org'
-                    className={errors.website ? 'border-red-500' : ''}
+                    className={errors.website ? 'border-destructive' : ''}
                   />
                   {errors.website && (
-                    <p className='text-red-500 text-sm mt-1'>{errors.website.message}</p>
+                    <p className='text-destructive text-sm mt-1'>{errors.website.message}</p>
                   )}
                 </div>
               </div>

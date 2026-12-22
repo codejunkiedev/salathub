@@ -75,8 +75,8 @@ export function ImageUpload({
           isDragActive
             ? 'border-primary bg-primary/5'
             : error || fileRejectionError
-              ? 'border-red-500'
-              : 'border-gray-300 hover:border-primary',
+              ? 'border-destructive'
+              : 'border-input hover:border-primary',
           disabled && 'opacity-50 cursor-not-allowed'
         )}
         {...props}
@@ -99,7 +99,7 @@ export function ImageUpload({
               <button
                 type='button'
                 onClick={handleRemove}
-                className='absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600'
+                className='absolute top-2 right-2 bg-destructive text-destructive-foreground rounded-full p-1 hover:bg-destructive/90'
                 aria-label='Remove image'
               >
                 <X size={16} />
@@ -109,13 +109,13 @@ export function ImageUpload({
         ) : (
           <div className='py-4'>
             <div className='flex justify-center mb-2'>
-              <Image size={24} className='text-gray-400' />
+              <Image size={24} className='text-muted-foreground' />
             </div>
-            <p className='text-sm text-gray-600 mb-1'>
+            <p className='text-sm text-muted-foreground mb-1'>
               {isDragActive ? 'Drop the image here' : 'Drag & drop an image here'}
             </p>
-            <p className='text-xs text-gray-500'>or click to select</p>
-            <p className='text-xs text-gray-400 mt-1'>
+            <p className='text-xs text-muted-foreground'>or click to select</p>
+            <p className='text-xs text-muted-foreground mt-1'>
               {orientation === 'portrait' ? '9:16 portrait' : '16:9 landscape'} · full-screen
               display
             </p>
@@ -124,7 +124,7 @@ export function ImageUpload({
       </div>
 
       {(error || fileRejectionError) && (
-        <p className='text-red-500 text-sm mt-1'>{error || fileRejectionError}</p>
+        <p className='text-destructive text-sm mt-1'>{error || fileRejectionError}</p>
       )}
     </div>
   );

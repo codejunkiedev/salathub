@@ -8,16 +8,15 @@ export type ModuleCardProps = {
   description: string;
   icon: ReactNode;
   path: string;
-  color: string;
 };
 
 /**
  * Module card component displaying a clickable card for navigating to different modules
- * @param props Component props containing title, description, icon, navigation path, and color
+ * @param props Component props containing title, description, icon, and navigation path
  */
-export function ModuleCard({ title, description, icon, path, color }: ModuleCardProps) {
+export function ModuleCard({ title, description, icon, path }: ModuleCardProps) {
   return (
-    <Card className={`overflow-hidden border h-full flex flex-col ${color}`}>
+    <Card className='overflow-hidden border h-full flex flex-col'>
       <CardHeader className='px-6 py-4 flex-grow'>
         <div className='flex items-start gap-4'>
           <div className='flex-shrink-0 pt-1'>{icon}</div>

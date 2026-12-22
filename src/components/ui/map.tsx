@@ -23,7 +23,7 @@ const LocationMarker: React.FC<LocationMarkerProps> = ({ onPositionChange, posit
 
   const customMarkerIcon = L.divIcon({
     html: renderToStaticMarkup(
-      <MapPin size={32} color='#0f766e' fill='#14b8a6' fillOpacity={0.3} />
+      <MapPin size={32} color='#2d6260' fill='#2d6260' fillOpacity={0.3} />
     ),
     className: 'custom-marker-icon',
     iconSize: [32, 32],
@@ -46,7 +46,7 @@ const CoordinatesDisplay: React.FC<CoordinatesDisplayProps> = ({ position }) => 
 
   return (
     <div
-      className='absolute top-4 right-4 bg-white/80 backdrop-blur-sm px-3 py-2 rounded text-xs text-gray-700 font-mono shadow-sm'
+      className='absolute top-4 right-4 bg-white/80 backdrop-blur-sm px-3 py-2 rounded text-xs text-navy font-mono shadow-sm'
       style={{ zIndex: 1000 }}
     >
       {position.lat.toFixed(3)}, {position.lng.toFixed(3)}
@@ -66,7 +66,7 @@ interface LocateMeButtonProps {
  * Button component for triggering geolocation with status indicators
  */
 const LocateMeButton: React.FC<LocateMeButtonProps> = ({ onLocate, status, errorMessage }) => {
-  let buttonColor = 'text-gray-700';
+  let buttonColor = 'text-navy';
   let ButtonIcon = Locate;
   let title = 'Locate me';
 
@@ -75,11 +75,11 @@ const LocateMeButton: React.FC<LocateMeButtonProps> = ({ onLocate, status, error
     title = 'Getting your location...';
   } else if (status === 'located') {
     ButtonIcon = Check;
-    buttonColor = 'text-emerald-600';
+    buttonColor = 'text-brand';
     title = 'Location found';
   } else if (status === 'error') {
     ButtonIcon = AlertCircle;
-    buttonColor = 'text-red-500';
+    buttonColor = 'text-[#b3261e]';
     title = errorMessage || 'Location error';
   }
 
@@ -139,19 +139,19 @@ const LocationSearch: React.FC<LocationSearchProps> = ({ onSelect }) => {
       <div className='relative'>
         <Search
           size={14}
-          className='absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none'
+          className='absolute left-2.5 top-1/2 -translate-y-1/2 text-[#56616b] pointer-events-none'
         />
         <input
           type='text'
           value={query}
           onChange={e => handleQueryChange(e.target.value)}
           placeholder='Search area...'
-          className='w-full pl-8 pr-8 py-2 text-xs bg-white/80 backdrop-blur-sm rounded shadow-sm border-none outline-none focus:bg-white focus:ring-1 focus:ring-teal-500 transition-colors'
+          className='w-full pl-8 pr-8 py-2 text-xs bg-white/80 backdrop-blur-sm rounded shadow-sm border-none outline-none focus:bg-white focus:ring-1 focus:ring-brand transition-colors'
         />
         {(query || isSearching) && (
           <button
             onClick={clearSearch}
-            className='absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600'
+            className='absolute right-2 top-1/2 -translate-y-1/2 text-[#56616b] hover:text-[#56616b]'
           >
             {isSearching ? <Loader2 size={14} className='animate-spin' /> : <X size={14} />}
           </button>
@@ -166,12 +166,12 @@ const LocationSearch: React.FC<LocationSearchProps> = ({ onSelect }) => {
                 onClick={() =>
                   handleSelect(feature.geometry.coordinates[1], feature.geometry.coordinates[0])
                 }
-                className='w-full text-left px-3 py-2 text-xs hover:bg-teal-50 transition-colors cursor-pointer'
+                className='w-full text-left px-3 py-2 text-xs hover:bg-[#eaf1ef] transition-colors cursor-pointer'
               >
-                <span className='font-medium text-gray-800 block truncate'>
+                <span className='font-medium text-navy block truncate'>
                   {feature.properties.address_line1}
                 </span>
-                <span className='text-gray-500 block truncate'>
+                <span className='text-[#56616b] block truncate'>
                   {feature.properties.address_line2}
                 </span>
               </button>

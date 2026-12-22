@@ -168,8 +168,8 @@ export default function AyatAndHadithPage() {
           <Badge
             className={
               type === 'ayat'
-                ? 'bg-emerald-600 text-white border-transparent'
-                : 'bg-indigo-600 text-white border-transparent'
+                ? 'bg-brand text-white border-transparent'
+                : 'bg-navy text-white border-transparent'
             }
           >
             {type === 'ayat' ? 'Ayat' : 'Hadith'}

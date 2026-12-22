@@ -62,10 +62,10 @@ function PhonePreview({
   body: string;
 }) {
   return (
-    <div className='rounded-[2rem] bg-gradient-to-b from-slate-700 to-slate-900 p-4 pt-10 pb-16'>
-      <div className='rounded-2xl bg-white/90 dark:bg-slate-100/90 p-3 shadow-lg text-slate-900'>
-        <div className='flex items-center gap-2 text-[11px] text-slate-500'>
-          <span className='flex h-5 w-5 items-center justify-center rounded-md bg-teal-600 text-white'>
+    <div className='rounded-[2rem] bg-gradient-to-b from-brand to-brand-deep p-4 pt-10 pb-16'>
+      <div className='rounded-2xl bg-white/90 p-3 shadow-lg text-navy'>
+        <div className='flex items-center gap-2 text-[11px] text-[#56616b]'>
+          <span className='flex h-5 w-5 items-center justify-center rounded-md bg-brand text-white'>
             <Smartphone className='h-3 w-3' />
           </span>
           <span className='font-medium'>Alkhairia</span>

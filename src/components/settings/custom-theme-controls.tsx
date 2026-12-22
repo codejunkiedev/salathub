@@ -437,7 +437,7 @@ export function CustomThemeControls({
                   </div>
                 </div>
               ) : (
-                <p className='text-[10px] text-amber-600 dark:text-amber-500'>
+                <p className='text-[10px] text-notice-foreground'>
                   No contact details saved yet. Add a contact number, email or website in{' '}
                   <Link
                     to={AppRoutes.SettingsProfile}

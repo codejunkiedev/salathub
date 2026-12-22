@@ -9,7 +9,7 @@ import {
   type ScreenContentWithDetails,
 } from '@/lib/supabase';
 import type { DisplayScreen } from '@/types';
-import { Badge, Button, Card, CardHeader, CardTitle, CardContent } from '@/components/ui';
+import { Badge, Button, Card, CardHeader, CardTitle, CardContent, Skeleton } from '@/components/ui';
 import {
   PageHeader,
   ErrorAlert,
@@ -26,11 +26,11 @@ import { useTrigger } from '@/hooks';
 import { toast } from 'sonner';
 
 const CONTENT_TYPE_CONFIG: Record<string, { label: string; color: string }> = {
-  announcements: { label: 'Announcement', color: 'bg-amber-600 text-white' },
-  events: { label: 'Event', color: 'bg-emerald-600 text-white' },
-  posts: { label: 'Post', color: 'bg-purple-600 text-white' },
-  youtube_videos: { label: 'YouTube Video', color: 'bg-red-600 text-white' },
-  ayat_and_hadith: { label: 'Ayat / Hadith', color: 'bg-sky-600 text-white' },
+  announcements: { label: 'Announcement', color: 'bg-gold-ink text-white' },
+  events: { label: 'Event', color: 'bg-brand text-white' },
+  posts: { label: 'Post', color: 'bg-navy text-white' },
+  youtube_videos: { label: 'YouTube Video', color: 'bg-[#b3261e] text-white' },
+  ayat_and_hadith: { label: 'Ayat / Hadith', color: 'bg-[#5e6970] text-white' },
 };
 
 export default function ScreenDetail() {
@@ -181,9 +181,9 @@ export default function ScreenDetail() {
   if (loading) {
     return (
       <div className='container mx-auto pb-2 md:pb-8 space-y-6'>
-        <div className='animate-pulse bg-muted rounded-lg h-12 w-48' />
-        <div className='animate-pulse bg-muted rounded-lg h-32' />
-        <div className='animate-pulse bg-muted rounded-lg h-64' />
+        <Skeleton className='rounded-lg h-12 w-48' />
+        <Skeleton className='rounded-lg h-32' />
+        <Skeleton className='rounded-lg h-64' />
       </div>
     );
   }
@@ -249,7 +249,7 @@ export default function ScreenDetail() {
                   onClick={handleCopyCode}
                   title='Copy code'
                 >
-                  {copiedCode ? <Check size={14} className='text-green-500' /> : <Copy size={14} />}
+                  {copiedCode ? <Check size={14} className='text-primary' /> : <Copy size={14} />}
                 </Button>
               </div>
             </div>

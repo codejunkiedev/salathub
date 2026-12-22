@@ -33,14 +33,14 @@ export default function Header({ onMenuClick, isScrolled = false }: HeaderProps)
     <header
       className={cn(
         'bg-background h-16 flex items-center px-4 sticky top-0 z-30 transition-all duration-200 border-b',
-        isScrolled ? 'shadow-md' : 'shadow-sm'
+        isScrolled && 'shadow-sm'
       )}
     >
       <Button variant='ghost' size='icon' className='md:hidden mr-2' onClick={onMenuClick}>
         <Menu size={20} />
       </Button>
 
-      <h1 className='text-xl font-semibold md:ml-1 text-foreground'>SalatHub</h1>
+      <h1 className='text-xl font-bold tracking-[-0.02em] md:ml-1 text-foreground'>SalatHub</h1>
 
       <div className='ml-auto flex items-center space-x-2'>
         <ThemeToggle />
@@ -50,7 +50,7 @@ export default function Header({ onMenuClick, isScrolled = false }: HeaderProps)
           onClick={openSignOutDialog}
           aria-label='Sign out'
           title='Sign out'
-          className='text-muted-foreground hover:text-red-600'
+          className='text-muted-foreground hover:text-destructive'
         >
           <LogOut size={20} />
         </Button>

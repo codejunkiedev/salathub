@@ -251,7 +251,7 @@ export default function CustomThemeEditor() {
             </div>
           </div>
           <div
-            className={`w-full overflow-hidden rounded-lg border bg-muted ${
+            className={`screen-content w-full overflow-hidden rounded-lg border ${
               isPortrait ? 'max-w-[420px] aspect-[9/16]' : 'max-w-full aspect-video'
             }`}
           >

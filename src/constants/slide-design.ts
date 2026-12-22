@@ -1,6 +1,6 @@
 import type { ScreenOrientation } from '@/types';
 
-export const DEFAULT_CUSTOM_COLOR = '#064e3b';
+export const DEFAULT_CUSTOM_COLOR = '#2d6260';
 export const DEFAULT_GRADIENT_FROM = '#f97316';
 export const DEFAULT_GRADIENT_TO = '#dc2626';
 export const DEFAULT_GRADIENT_ANGLE = 135;

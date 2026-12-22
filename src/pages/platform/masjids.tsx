@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { Search } from 'lucide-react';
-import { Button, Card, CardContent, Checkbox, Input } from '@/components/ui';
+import { Button, Card, CardContent, Checkbox, Input, Skeleton } from '@/components/ui';
 import { DataTable, ErrorAlert, PageHeader, type Column } from '@/components/common';
 import {
   BillingStatusBadge,
@@ -230,7 +230,7 @@ export default function PlatformMasjids() {
       <Card>
         <CardContent>
           {masjids === null ? (
-            <div className='animate-pulse bg-muted rounded-lg h-48' />
+            <Skeleton className='rounded-lg h-48' />
           ) : visible.length === 0 ? (
             <p className='py-8 text-center text-sm text-muted-foreground'>No masjids match.</p>
           ) : (

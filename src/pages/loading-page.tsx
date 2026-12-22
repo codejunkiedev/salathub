@@ -30,7 +30,7 @@ export default function Loading({
       <div className='splash-inner'>
         <div className='splash-brand'>
           <div className='splash-logo'>
-            <img src='/icons/icon-192.png' alt='' />
+            <img src='/icons/logo.svg' alt='' />
           </div>
           <div className='splash-title'>SalatHub</div>
         </div>

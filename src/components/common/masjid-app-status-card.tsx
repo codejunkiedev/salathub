@@ -31,7 +31,7 @@ export function MasjidAppStatusCard({
           <Icon
             className={cn(
               'h-6 w-6 shrink-0',
-              status.in_app ? 'text-emerald-600' : 'text-muted-foreground'
+              status.in_app ? 'text-primary' : 'text-muted-foreground'
             )}
           />
           <div className='space-y-1.5'>
@@ -76,7 +76,7 @@ export function MasjidAppStatusCard({
                 className={cn(
                   'shrink-0 border-transparent',
                   feature.on
-                    ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200'
+                    ? 'bg-secondary text-secondary-foreground'
                     : 'bg-muted text-muted-foreground'
                 )}
               >

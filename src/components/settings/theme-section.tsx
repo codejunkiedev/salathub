@@ -110,7 +110,7 @@ export function ThemeSection({ screen, onScreenChange }: ThemeSectionProps) {
                       className='aspect-[8/5] w-full object-cover sm:h-20 sm:w-32'
                     />
                   ) : (
-                    <div className='aspect-[8/5] w-full sm:h-20 sm:w-32 flex items-center justify-center rounded bg-gradient-to-br from-emerald-700 to-emerald-950 text-white text-xs font-semibold'>
+                    <div className='aspect-[8/5] w-full sm:h-20 sm:w-32 flex items-center justify-center rounded bg-gradient-to-br from-brand to-brand-deep text-white text-xs font-semibold'>
                       Custom
                     </div>
                   )}

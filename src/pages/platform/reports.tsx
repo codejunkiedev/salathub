@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { format, formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import { Building2, CalendarDays, Flag, Megaphone } from 'lucide-react';
-import { Badge, Button, Card, CardContent, buttonVariants } from '@/components/ui';
+import { Badge, Button, Card, CardContent, buttonVariants, Skeleton } from '@/components/ui';
 import { EmptyState, ErrorAlert, PageHeader } from '@/components/common';
 import {
   REPORT_REASON_LABELS,
@@ -172,7 +172,7 @@ export default function PlatformReports() {
       {reports === null ? (
         <div className='space-y-3'>
           {[0, 1, 2].map(i => (
-            <div key={i} className='animate-pulse bg-muted rounded-xl h-32' />
+            <Skeleton key={i} className='rounded-xl h-32' />
           ))}
         </div>
       ) : groups.length === 0 ? (

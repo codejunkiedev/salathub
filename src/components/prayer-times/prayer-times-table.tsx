@@ -122,7 +122,7 @@ export function PrayerTimesTable({ prayerTimes, savedSettings, settings }: Praye
   const columnCount = 2 + (category === 'starts' ? solarColumns.length : 0) + columns.length - 1;
 
   return (
-    <Card className='gap-0 py-0'>
+    <Card className='gap-0 overflow-hidden py-0'>
       <CardHeader className='bg-primary/5 py-3'>
         <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
           <CardTitle className='text-base'>

@@ -28,18 +28,18 @@ export function calculatePasswordStrength(password: string): number {
 export function getPasswordStrengthLabel(score: number): { label: string; color: string } {
   switch (score) {
     case 0:
-      return { label: 'Very Weak', color: 'bg-red-500' };
+      return { label: 'Very Weak', color: 'bg-destructive' };
     case 1:
-      return { label: 'Weak', color: 'bg-red-400' };
+      return { label: 'Weak', color: 'bg-destructive' };
     case 2:
-      return { label: 'Fair', color: 'bg-yellow-500' };
+      return { label: 'Fair', color: 'bg-gold' };
     case 3:
-      return { label: 'Good', color: 'bg-yellow-400' };
+      return { label: 'Good', color: 'bg-gold' };
     case 4:
-      return { label: 'Strong', color: 'bg-green-400' };
+      return { label: 'Strong', color: 'bg-primary' };
     case 5:
-      return { label: 'Very Strong', color: 'bg-green-500' };
+      return { label: 'Very Strong', color: 'bg-primary' };
     default:
-      return { label: 'Very Weak', color: 'bg-red-500' };
+      return { label: 'Very Weak', color: 'bg-destructive' };
   }
 }
