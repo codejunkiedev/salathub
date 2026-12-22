@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import { Link } from 'react-router';
 import {
   BellRing,
@@ -73,6 +74,16 @@ const STEPS = [
   },
 ];
 
+function scrollToPricing(e: MouseEvent<HTMLAnchorElement>) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document
+    .getElementById('pricing')
+    ?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+  window.history.replaceState(window.history.state, '', '#pricing');
+}
+
 export default function Landing() {
   const signedIn = useAuthStore(s => s.role !== null);
 
@@ -86,6 +97,7 @@ export default function Landing() {
           <nav className='flex items-center gap-1 sm:gap-2'>
             <a
               href='#pricing'
+              onClick={scrollToPricing}
               className={buttonVariants({ variant: 'ghost', className: 'max-sm:px-2' })}
             >
               Pricing
