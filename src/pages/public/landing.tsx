@@ -131,7 +131,7 @@ export default function Landing() {
       <header className='sticky top-0 z-10 border-b bg-background/80 backdrop-blur'>
         <div className='mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6'>
           <Link to={PublicRoutes.Landing}>
-            <Logo nameClassName='max-[389px]:sr-only' />
+            <Logo nameClassName='max-[429px]:sr-only' />
           </Link>
           <nav className='flex items-center gap-1 sm:gap-2'>
             <a

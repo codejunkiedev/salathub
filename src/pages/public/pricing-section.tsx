@@ -106,7 +106,10 @@ export function PricingSection({ signedIn }: { signedIn: boolean }) {
             <h3 className='text-lg font-semibold'>Pro</h3>
             <p className='mt-2 text-4xl font-bold tracking-tight'>
               {formatPrice(price.pro, currency)}
-              <span className='text-base font-normal text-muted-foreground'> per year</span>
+              <span className='text-base font-normal tracking-normal text-muted-foreground'>
+                {' '}
+                per year
+              </span>
             </p>
             <p className='mt-1 text-sm text-muted-foreground'>
               5 screens included. Extra screens are {formatPrice(price.extraScreen, currency)} each
