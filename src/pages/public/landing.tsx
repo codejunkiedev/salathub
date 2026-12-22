@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 // Direct imports, not barrels: this page is pre-rendered in Node and the ui barrel pulls in Leaflet.
 import { buttonVariants } from '@/components/ui/button-variants';
+import { Logo } from '@/components/common/logo';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { AppRoutes, AuthRoutes, PublicRoutes } from '@/constants/routes';
 import { StoreBadges } from '@/components/common/store-badges';
@@ -82,16 +83,16 @@ const PRAYERS = [
 function DisplayPreview() {
   return (
     <div className='relative mx-auto w-full max-w-xl'>
-      <div className='rounded-2xl border-[10px] border-neutral-900 bg-neutral-900 shadow-2xl dark:border-neutral-800'>
-        <div className='overflow-hidden rounded-md bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 p-4 text-white sm:p-6'>
+      <div className='rounded-2xl border-[10px] border-on-gold bg-on-gold shadow-2xl'>
+        <div className='overflow-hidden rounded-md bg-gradient-to-br from-brand-deep to-brand p-4 text-white sm:p-6'>
           <div className='flex items-start justify-between gap-4'>
             <div>
-              <p className='text-[10px] uppercase tracking-widest text-emerald-200 sm:text-xs'>
+              <p className='text-[10px] uppercase tracking-widest text-gold-pale sm:text-xs'>
                 Your Masjid
               </p>
               <p className='text-2xl font-semibold tabular-nums sm:text-4xl'>12:06</p>
             </div>
-            <div className='text-right text-[10px] text-emerald-100 sm:text-xs'>
+            <div className='text-right text-[10px] text-[#d5e6e2] sm:text-xs'>
               <p>Wednesday</p>
               <p>20 Jumada al-Ula 1448</p>
             </div>
@@ -102,7 +103,7 @@ function DisplayPreview() {
               <div
                 key={p.name}
                 className={`rounded-lg px-1 py-2 text-center sm:py-3 ${
-                  p.next ? 'bg-amber-400 text-emerald-950' : 'bg-white/10'
+                  p.next ? 'bg-gold-soft text-on-gold' : 'bg-white/10'
                 }`}
               >
                 <p className='text-[9px] font-medium sm:text-xs'>{p.name}</p>
@@ -112,12 +113,12 @@ function DisplayPreview() {
             ))}
           </div>
 
-          <p className='mt-3 text-center text-[10px] text-emerald-100 sm:mt-4 sm:text-xs'>
+          <p className='mt-3 text-center text-[10px] text-[#d5e6e2] sm:mt-4 sm:text-xs'>
             Dhuhr iqamah in 1h 24m
           </p>
         </div>
       </div>
-      <div className='mx-auto h-4 w-24 rounded-b-lg bg-neutral-800' />
+      <div className='mx-auto h-4 w-24 rounded-b-lg bg-on-gold' />
     </div>
   );
 }
@@ -129,9 +130,8 @@ export default function Landing() {
     <div className='min-h-screen bg-background text-foreground'>
       <header className='sticky top-0 z-10 border-b bg-background/80 backdrop-blur'>
         <div className='mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6'>
-          <Link to={PublicRoutes.Landing} className='flex items-center gap-2'>
-            <img src='/icons/icon-192.png' alt='' className='h-8 w-8' />
-            <span className='text-lg font-semibold max-[389px]:sr-only'>SalatHub</span>
+          <Link to={PublicRoutes.Landing}>
+            <Logo nameClassName='max-[389px]:sr-only' />
           </Link>
           <nav className='flex items-center gap-1 sm:gap-2'>
             <a
@@ -169,7 +169,7 @@ export default function Landing() {
         <section className='mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24'>
           <div className='space-y-6 text-center lg:text-left'>
             <span className='inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs text-muted-foreground'>
-              <Tv size={14} className='text-emerald-600' />
+              <Tv size={14} className='text-primary' />
               Digital screens for your masjid
             </span>
             <h1 className='text-4xl font-bold tracking-tight sm:text-5xl'>
@@ -205,8 +205,8 @@ export default function Landing() {
             </div>
             <div className='mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3'>
               {FEATURES.map(({ icon: Icon, title, body }) => (
-                <div key={title} className='rounded-xl border bg-card p-6 shadow-sm'>
-                  <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-600'>
+                <div key={title} className='rounded-xl border bg-card p-6'>
+                  <div className='mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-primary'>
                     <Icon size={20} />
                   </div>
                   <h3 className='font-semibold'>{title}</h3>
@@ -273,7 +273,7 @@ export default function Landing() {
                 },
               ].map(({ icon: Icon, title, body }) => (
                 <li key={title} className='rounded-xl border bg-card p-5'>
-                  <Icon size={20} className='text-emerald-600' />
+                  <Icon size={20} className='text-primary' />
                   <h3 className='mt-3 font-semibold'>{title}</h3>
                   <p className='mt-1 text-sm text-muted-foreground'>{body}</p>
                 </li>

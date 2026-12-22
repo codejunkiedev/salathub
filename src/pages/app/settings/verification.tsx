@@ -99,7 +99,10 @@ function StatusCard({ verification }: { verification: MasjidVerification }) {
   switch (verification.status) {
     case 'pending':
       return (
-        <StatusLayout icon={<Clock className='h-6 w-6 text-amber-600' />} title='Under review'>
+        <StatusLayout
+          icon={<Clock className='h-6 w-6 text-notice-foreground' />}
+          title='Under review'
+        >
           <p>
             Submitted {date(verification.submitted_at)}. We'll email the masjid admin when it's
             decided. Documents can't be changed during the review.
@@ -108,7 +111,7 @@ function StatusCard({ verification }: { verification: MasjidVerification }) {
       );
     case 'verified':
       return (
-        <StatusLayout icon={<BadgeCheck className='h-6 w-6 text-emerald-600' />} title='Verified'>
+        <StatusLayout icon={<BadgeCheck className='h-6 w-6 text-primary' />} title='Verified'>
           <p>
             The masjid can be listed in the Alkhairia app. Manage that in{' '}
             <Link

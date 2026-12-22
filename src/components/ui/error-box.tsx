@@ -15,7 +15,7 @@ export const ErrorBox: React.FC<ErrorBoxProps> = ({ message, className }) => {
     <div
       role='alert'
       className={cn(
-        'bg-destructive/10 border border-destructive/30 text-destructive px-3 py-2 sm:px-4 sm:py-3 rounded text-sm',
+        'bg-destructive/10 border border-destructive/30 text-destructive px-3 py-2 sm:px-4 sm:py-3 rounded-md text-sm',
         className
       )}
     >

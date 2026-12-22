@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { LogOut } from 'lucide-react';
 import { Button, buttonVariants, ThemeToggle } from '@/components/ui';
+import { Logo } from '@/components/common/logo';
 import { SignOutModal } from '@/components/modals';
 import { AppRoutes, PlatformRoutes } from '@/constants';
 import { useAuthStore } from '@/store';
@@ -23,7 +24,12 @@ export default function PlatformLayout() {
     <div className='min-h-screen bg-background'>
       <header className='sticky top-0 z-30 border-b bg-background'>
         <div className='max-w-7xl mx-auto flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3'>
-          <h1 className='text-lg font-semibold'>SalatHub Platform</h1>
+          <h1 className='flex items-center gap-2.5'>
+            <Logo />
+            <span className='rounded-full bg-gold-pale px-2.5 py-0.5 text-xs font-semibold text-on-gold'>
+              Platform
+            </span>
+          </h1>
           <nav className='flex flex-wrap gap-1'>
             {NAV_ITEMS.map(item => (
               <NavLink
@@ -32,7 +38,7 @@ export default function PlatformLayout() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'rounded-md px-3 py-1.5 text-sm transition-colors',
+                    'rounded-full px-3.5 py-1.5 text-sm transition-colors',
                     isActive
                       ? 'bg-accent text-accent-foreground font-medium'
                       : 'text-muted-foreground hover:text-foreground'

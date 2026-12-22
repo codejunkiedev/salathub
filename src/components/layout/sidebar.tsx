@@ -164,12 +164,12 @@ export default function Sidebar({ onClose, isMobile = false }: SidebarProps) {
       {/* Main Sidebar */}
       <aside
         className={cn(
-          'h-full bg-gradient-to-b from-slate-800 to-slate-900 text-white transition-width duration-300 ease-in-out flex flex-col border-r border-slate-700/50 shadow-lg z-10 overflow-hidden',
+          'h-full bg-brand text-white dark:bg-brand-deep transition-width duration-300 ease-in-out flex flex-col border-r border-white/10 z-10 overflow-hidden',
           collapsed && !isMobile ? 'w-16' : 'w-64'
         )}
       >
         {/* Header */}
-        <div className='p-4 flex items-center justify-between border-b border-slate-700/50'>
+        <div className='p-4 flex items-center justify-between border-b border-white/15'>
           <div
             className={cn(
               'flex items-center',
@@ -179,7 +179,7 @@ export default function Sidebar({ onClose, isMobile = false }: SidebarProps) {
             title={collapsed && !isMobile ? 'Expand Sidebar' : undefined}
           >
             <img
-              src='/icons/icon-192.png'
+              src='/icons/logo.svg'
               alt=''
               className={cn(
                 'w-8 h-8 min-w-[32px] transition-transform duration-200',
@@ -192,7 +192,7 @@ export default function Sidebar({ onClose, isMobile = false }: SidebarProps) {
                 collapsed && !isMobile ? 'w-0 opacity-0 ml-0' : 'w-auto opacity-100'
               )}
             >
-              <h1 className='text-xl font-semibold whitespace-nowrap'>SalatHub</h1>
+              <h1 className='text-xl font-bold tracking-[-0.02em] whitespace-nowrap'>SalatHub</h1>
             </div>
           </div>
 
@@ -200,7 +200,7 @@ export default function Sidebar({ onClose, isMobile = false }: SidebarProps) {
             <Button
               variant='ghost'
               size='icon'
-              className='text-white hover:bg-slate-700/50'
+              className='text-white hover:bg-white/10 hover:text-white dark:hover:bg-white/10'
               onClick={onClose}
             >
               <X size={20} />
@@ -210,11 +210,11 @@ export default function Sidebar({ onClose, isMobile = false }: SidebarProps) {
               <Button
                 variant='ghost'
                 size='icon'
-                className='text-white hover:bg-slate-700/50'
+                className='text-white hover:bg-white/10 hover:text-white dark:hover:bg-white/10'
                 onClick={toggleSidebar}
                 aria-label='Collapse sidebar'
               >
-                <ChevronLeft size={18} className='text-emerald-400' />
+                <ChevronLeft size={18} />
               </Button>
             )
           )}
@@ -233,8 +233,8 @@ export default function Sidebar({ onClose, isMobile = false }: SidebarProps) {
                     className={cn(
                       'flex items-center rounded-md px-3 py-2.5 transition-all',
                       isActive
-                        ? 'bg-slate-700/70 text-white shadow-sm'
-                        : 'text-slate-300 hover:bg-slate-700/40 hover:text-white',
+                        ? 'bg-white/15 text-white'
+                        : 'text-[#d5e6e2] hover:bg-white/10 hover:text-white',
                       collapsed && !isMobile ? 'justify-center px-2' : 'space-x-3'
                     )}
                     onClick={isMobile ? onClose : undefined}
@@ -243,7 +243,7 @@ export default function Sidebar({ onClose, isMobile = false }: SidebarProps) {
                     <span
                       className={cn(
                         'transition-transform duration-200 flex-shrink-0',
-                        isActive ? 'text-emerald-400 scale-110' : '',
+                        isActive ? 'text-gold-soft scale-110' : '',
                         collapsed && !isMobile && isActive ? 'scale-125' : ''
                       )}
                     >

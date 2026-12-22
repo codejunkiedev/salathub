@@ -48,7 +48,10 @@ export function TimePicker({ time, setTime, disabled, minuteInterval = 5 }: Time
       <PopoverTrigger asChild>
         <Button
           variant={'outline'}
-          className={cn('w-full pl-3 text-left font-normal', !time && 'text-muted-foreground')}
+          className={cn(
+            'h-11 w-full rounded-md pl-3.5 text-left font-medium',
+            !time && 'text-muted-foreground'
+          )}
           disabled={disabled}
         >
           {time ? formatTimePickerTime(time) : <span>hh:mm AA</span>}

@@ -132,10 +132,7 @@ export default function Screens() {
         <span className='flex flex-wrap items-center gap-2'>
           <span className='font-medium'>{value as string}</span>
           {item.paused_at && (
-            <Badge
-              variant='outline'
-              className='border-amber-400 text-amber-700 dark:text-amber-300'
-            >
+            <Badge variant='outline' className='border-gold text-notice-foreground'>
               Paused
             </Badge>
           )}
@@ -160,7 +157,7 @@ export default function Screens() {
             title='Copy code'
           >
             {copiedCode === value ? (
-              <Check size={14} className='text-green-500' />
+              <Check size={14} className='text-primary' />
             ) : (
               <Copy size={14} />
             )}

@@ -49,7 +49,7 @@ export function AppThemeSection() {
               <Button
                 key={option.value}
                 variant={isSelected ? 'default' : 'outline'}
-                className='justify-start h-auto p-4 text-left'
+                className='justify-start h-auto rounded-xl p-4 text-left'
                 onClick={() => setTheme(option.value)}
               >
                 <div className='flex items-center gap-3'>

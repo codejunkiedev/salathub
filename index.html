@@ -51,35 +51,35 @@
     -->
     <style>
       html {
-        background: #fff;
+        background: #f6f3ea;
       }
       html.dark {
-        background: #0a0a0a;
+        background: #0e2233;
       }
       #prerender ~ #root {
         display: none;
       }
 
       .splash {
-        --splash-fg: #0a0a0a;
-        --splash-muted: #737373;
-        --splash-track: #e5e5e5;
-        --splash-accent: #059669;
+        --splash-fg: #163d59;
+        --splash-muted: #56616b;
+        --splash-track: #e2dccb;
+        --splash-accent: #2d6260;
         display: flex;
         align-items: center;
         justify-content: center;
         min-height: 100vh;
         min-height: 100dvh;
-        background: #fff;
+        background: #f6f3ea;
         color: var(--splash-fg);
-        font-family: Poppins, ui-sans-serif, system-ui, sans-serif;
+        font-family: Manrope, ui-sans-serif, system-ui, sans-serif;
       }
       html.dark .splash {
-        --splash-fg: #fafafa;
-        --splash-muted: #a1a1a1;
-        --splash-track: #262626;
-        --splash-accent: #10b981;
-        background: #0a0a0a;
+        --splash-fg: #e9eef3;
+        --splash-muted: #a9b8c9;
+        --splash-track: #284562;
+        --splash-accent: #d9c27e;
+        background: #0e2233;
       }
       /* Spaced with gap: the base-style fallback for old TV browsers resets margin and padding with higher specificity. */
       .splash-inner {
@@ -111,7 +111,7 @@
         position: absolute;
         inset: -1.75rem;
         border-radius: 9999px;
-        background: radial-gradient(closest-side, rgb(16 185 129 / 0.22), transparent);
+        background: radial-gradient(closest-side, rgb(217 194 126 / 0.4), transparent);
         animation: splash-breathe 2.4s ease-in-out infinite;
       }
       .splash-logo img {
@@ -123,8 +123,8 @@
       .splash-title {
         font-size: 1.5rem;
         line-height: 2rem;
-        font-weight: 600;
-        letter-spacing: -0.01em;
+        font-weight: 800;
+        letter-spacing: -0.02em;
       }
       .splash-track {
         position: relative;
@@ -245,15 +245,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-    <!-- Poppins -->
+    <!-- Manrope for SalatHub itself, Poppins for the masjid's display themes. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Noto+Nastaliq+Urdu:wght@400..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
       rel="stylesheet"
     />
 
@@ -265,7 +259,7 @@
       <div class="splash">
         <div class="splash-inner">
           <div class="splash-brand">
-            <div class="splash-logo"><img src="/icons/icon-192.png" alt="" /></div>
+            <div class="splash-logo"><img src="/icons/logo.svg" alt="" /></div>
             <div class="splash-title">SalatHub</div>
           </div>
           <div class="splash-progress">

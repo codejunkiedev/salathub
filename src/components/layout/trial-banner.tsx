@@ -47,7 +47,7 @@ export default function TrialBanner() {
   };
 
   return (
-    <div className='relative mb-4 flex flex-col gap-3 rounded-lg border border-amber-400/60 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:pr-11 dark:bg-amber-950/40 dark:text-amber-200'>
+    <div className='relative mb-4 flex flex-col gap-3 rounded-lg border border-gold/50 bg-notice px-4 py-3 text-sm text-foreground sm:flex-row sm:items-center sm:pr-11'>
       <div className='flex flex-1 items-start gap-3 pr-7 sm:items-center sm:pr-0'>
         <Sparkles className='mt-0.5 h-4 w-4 shrink-0 sm:mt-0' />
         <p>{message}</p>

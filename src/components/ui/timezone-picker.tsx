@@ -63,7 +63,7 @@ export function TimezonePicker({ value, onChange, disabled, invalid }: TimezoneP
         onChange={event => onChange(event.target.value)}
         placeholder='e.g. Asia/Karachi'
         disabled={disabled}
-        className={invalid ? 'border-red-500' : ''}
+        className={invalid ? 'border-destructive' : ''}
       />
     );
   }
@@ -84,9 +84,9 @@ export function TimezonePicker({ value, onChange, disabled, invalid }: TimezoneP
           aria-expanded={open}
           disabled={disabled}
           className={cn(
-            'w-full justify-between font-normal',
+            'h-11 w-full justify-between rounded-md px-3.5 font-medium',
             !value && 'text-muted-foreground',
-            invalid && 'border-red-500'
+            invalid && 'border-destructive'
           )}
         >
           <span className='flex items-center gap-2 truncate'>

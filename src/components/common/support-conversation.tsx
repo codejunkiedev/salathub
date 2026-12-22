@@ -7,8 +7,8 @@ import type { SupportRequest, SupportStatus } from '@/types';
 import { cn } from '@/utils';
 
 const STATUS_STYLES: Record<SupportStatus, string> = {
-  open: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
-  answered: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
+  open: 'bg-notice text-notice-foreground',
+  answered: 'bg-secondary text-secondary-foreground',
   closed: 'bg-muted text-muted-foreground',
 };
 

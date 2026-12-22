@@ -30,10 +30,8 @@ export function ValidationFeedback({
   }
 
   const baseClasses = 'p-3 rounded-md text-sm';
-  const validClasses =
-    'bg-green-500/10 border border-green-500/20 text-green-600 dark:text-green-400';
-  const invalidClasses =
-    'bg-yellow-500/10 border border-yellow-500/20 text-yellow-600 dark:text-yellow-400';
+  const validClasses = 'bg-secondary border border-primary/20 text-secondary-foreground';
+  const invalidClasses = 'bg-notice border border-gold/50 text-notice-foreground';
 
   return (
     <div className={cn(baseClasses, isValid ? validClasses : invalidClasses, className)}>
@@ -56,7 +54,7 @@ export function ValidationFeedback({
 function ValidationSuccessContent({ dimensions }: { dimensions?: string }) {
   return (
     <div className='flex items-start space-x-2'>
-      <CheckCircle className='w-4 h-4 mt-0.5 text-green-600 dark:text-green-400' />
+      <CheckCircle className='w-4 h-4 mt-0.5 text-secondary-foreground' />
       <div>
         <p className='font-medium'>Image validated for full-screen display</p>
         {dimensions && <p className='text-xs mt-1 opacity-80'>Dimensions: {dimensions}</p>}
@@ -79,7 +77,7 @@ function ValidationWarningContent({
 }) {
   return (
     <div className='flex items-start space-x-2'>
-      <AlertTriangle className='w-4 h-4 mt-0.5 shrink-0 text-yellow-600 dark:text-yellow-400' />
+      <AlertTriangle className='w-4 h-4 mt-0.5 shrink-0 text-notice-foreground' />
       <div>
         <p className='font-medium'>{error ?? 'Image may not display optimally'}</p>
         {dimensions && <p className='text-xs mt-1 opacity-80'>Detected: {dimensions}</p>}

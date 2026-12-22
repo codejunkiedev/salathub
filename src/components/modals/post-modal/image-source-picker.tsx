@@ -21,7 +21,7 @@ export function ImageSourcePicker({ onSelect, onBack, error }: ImageSourcePicker
         <Button
           type='button'
           variant='outline'
-          className='h-auto min-h-20 py-4 px-4 text-left justify-start items-center gap-4 whitespace-normal'
+          className='h-auto min-h-20 rounded-xl py-4 px-4 text-left justify-start items-center gap-4 whitespace-normal'
           onClick={() => onSelect('predesigned')}
         >
           <div className='flex-shrink-0'>
@@ -38,7 +38,7 @@ export function ImageSourcePicker({ onSelect, onBack, error }: ImageSourcePicker
         <Button
           type='button'
           variant='outline'
-          className='h-auto min-h-20 py-4 px-4 text-left justify-start items-center gap-4 whitespace-normal'
+          className='h-auto min-h-20 rounded-xl py-4 px-4 text-left justify-start items-center gap-4 whitespace-normal'
           onClick={() => onSelect('upload')}
         >
           <div className='flex-shrink-0'>

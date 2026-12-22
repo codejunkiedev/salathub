@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { Logo } from '@/components/common/logo';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { PublicRoutes } from '@/constants/routes';
 
@@ -16,7 +17,7 @@ function StarPattern() {
   return (
     <svg
       aria-hidden='true'
-      className='pointer-events-none absolute inset-0 -z-10 size-full fill-none stroke-emerald-600/25 [mask-image:radial-gradient(circle_at_center,black_20%,transparent_85%)] dark:stroke-emerald-500/35'
+      className='pointer-events-none absolute inset-0 -z-10 size-full fill-none stroke-brand/20 [mask-image:radial-gradient(circle_at_center,black_20%,transparent_85%)] dark:stroke-gold-soft/20'
     >
       <defs>
         <pattern id={id} width='80' height='80' patternUnits='userSpaceOnUse'>
@@ -35,17 +36,16 @@ export function AuthLayout({ title, description, children }: AuthLayoutProps) {
       <StarPattern />
 
       <header className='flex items-center justify-between gap-3 px-4 py-4 sm:px-8'>
-        <Link to={PublicRoutes.Landing} className='flex items-center gap-2'>
-          <img src='/icons/icon-192.png' alt='' className='h-8 w-8' />
-          <span className='text-lg font-semibold'>SalatHub</span>
+        <Link to={PublicRoutes.Landing}>
+          <Logo />
         </Link>
         <ThemeToggle />
       </header>
 
       <main className='flex flex-1 flex-col items-center justify-center px-4 py-8'>
-        <div className='w-full max-w-md space-y-6 rounded-2xl border bg-card p-6 shadow-xl sm:p-9'>
+        <div className='w-full max-w-md space-y-6 rounded-2xl border bg-card p-6 sm:p-9'>
           <div className='space-y-2 text-center'>
-            <h1 className='text-2xl font-semibold tracking-tight'>{title}</h1>
+            <h1 className='text-2xl font-bold tracking-tight'>{title}</h1>
             {description && (
               <p className='text-sm text-balance text-muted-foreground'>{description}</p>
             )}

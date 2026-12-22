@@ -15,7 +15,7 @@ export function PausedDisplay({ orientation = 'landscape' }: { orientation?: Scr
   return (
     <div
       dir={getDir(lang)}
-      className={`flex h-screen w-full flex-col items-center justify-center gap-[3vh] overflow-hidden bg-neutral-950 px-[8vw] text-center text-white ${getFontClass(lang)}`}
+      className={`flex h-screen w-full flex-col items-center justify-center gap-[3vh] overflow-hidden bg-brand-deep px-[8vw] text-center text-white ${getFontClass(lang)}`}
     >
       <MonitorOff className={isPortrait ? 'h-[10vw] w-[10vw]' : 'h-[9vh] w-[9vh]'} />
       <p className={`font-semibold leading-snug ${isPortrait ? 'text-[6vw]' : 'text-[5vh]'}`}>

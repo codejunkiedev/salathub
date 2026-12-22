@@ -186,7 +186,7 @@ export function ScreenModal({ isOpen, onClose, onSuccess, initialData }: ScreenM
                   className='absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8'
                   title='Copy screen code'
                 >
-                  <Copy size={16} className={isCopied ? 'text-green-500' : ''} />
+                  <Copy size={16} className={isCopied ? 'text-primary' : ''} />
                 </Button>
               </div>
               <p className='text-xs text-muted-foreground'>

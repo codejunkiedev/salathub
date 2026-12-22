@@ -48,7 +48,7 @@ export default function MasjidFollow() {
 
   return (
     <div className='flex min-h-screen items-center justify-center bg-background px-4 py-10'>
-      <div className='w-full max-w-sm space-y-6 rounded-xl border bg-card p-6 text-center shadow-sm'>
+      <div className='w-full max-w-sm space-y-6 rounded-xl border bg-card p-6 text-center'>
         {status === 'loading' && <div className='h-40 animate-pulse rounded-lg bg-muted' />}
 
         {status === 'unavailable' && (

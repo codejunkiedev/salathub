@@ -71,7 +71,7 @@ export function FollowQrPoster({ masjidId, masjidName }: FollowQrPosterProps) {
     const centre = POSTER_WIDTH / 2;
     let y = 120;
 
-    context.fillStyle = '#064e3b';
+    context.fillStyle = '#2d6260';
     context.font = 'bold 76px sans-serif';
     for (const line of wrapText(context, masjidName).slice(0, 2)) {
       context.fillText(line, centre, y);
@@ -79,7 +79,7 @@ export function FollowQrPoster({ masjidId, masjidName }: FollowQrPosterProps) {
     }
 
     y += 24;
-    context.fillStyle = '#111827';
+    context.fillStyle = '#163d59';
     context.font = '48px sans-serif';
     context.fillText('Follow us in the Alkhairia app', centre, y);
     y += 110;
@@ -90,7 +90,7 @@ export function FollowQrPoster({ masjidId, masjidName }: FollowQrPosterProps) {
     context.font = '40px sans-serif';
     context.fillText('Scan with your phone camera or the Alkhairia app', centre, y);
     y += 64;
-    context.fillStyle = '#6b7280';
+    context.fillStyle = '#56616b';
     context.font = '34px sans-serif';
     context.fillText('for our prayer times and alerts when they change', centre, y);
 

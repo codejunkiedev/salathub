@@ -14,7 +14,7 @@ export function ProBadge({ className, link = true }: { className?: string; link?
   const badge = (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-950 dark:text-violet-200',
+        'inline-flex items-center gap-1 rounded-full bg-gold-pale px-2 py-0.5 text-[11px] font-semibold text-on-gold',
         className
       )}
     >
@@ -37,7 +37,7 @@ export function ProBadge({ className, link = true }: { className?: string; link?
 export function ProFeatureNotice({ children }: { children: React.ReactNode }) {
   const isAdmin = useAuthStore(s => s.role) === 'admin';
   return (
-    <div className='@container rounded-lg border border-violet-300/60 bg-violet-50 px-4 py-3 text-sm text-violet-900 dark:bg-violet-950/40 dark:text-violet-100'>
+    <div className='@container rounded-lg border border-gold/50 bg-notice px-4 py-3 text-sm text-foreground'>
       <div className='flex flex-col gap-3 @lg:flex-row @lg:items-center'>
         <div className='flex flex-1 items-start gap-3'>
           <Sparkles className='mt-0.5 h-4 w-4 shrink-0' />

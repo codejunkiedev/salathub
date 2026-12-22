@@ -289,7 +289,7 @@ export default function Display() {
   });
 
   return (
-    <div className='h-screen w-full overflow-hidden'>
+    <div className='screen-content h-screen w-full overflow-hidden'>
       <Swiper
         onSwiper={swiper => {
           swiperRef.current = swiper;

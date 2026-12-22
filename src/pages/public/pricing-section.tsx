@@ -42,7 +42,7 @@ function FeatureList({ items }: { items: string[] }) {
     <ul className='space-y-2.5 text-sm'>
       {items.map(item => (
         <li key={item} className='flex items-start gap-2'>
-          <Check size={16} className='mt-0.5 shrink-0 text-emerald-600' />
+          <Check size={16} className='mt-0.5 shrink-0 text-primary' />
           {item}
         </li>
       ))}
@@ -66,7 +66,7 @@ export function PricingSection({ signedIn }: { signedIn: boolean }) {
         <div
           role='group'
           aria-label='Currency'
-          className='inline-flex rounded-lg border bg-muted/40 p-1'
+          className='inline-flex rounded-full border bg-muted p-1'
         >
           {CURRENCIES.map(option => (
             <button
@@ -75,8 +75,8 @@ export function PricingSection({ signedIn }: { signedIn: boolean }) {
               aria-pressed={option === currency}
               onClick={() => setCurrency(option)}
               className={cn(
-                'rounded-md px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
-                option === currency && 'bg-background text-foreground shadow-sm'
+                'rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground',
+                option === currency && 'bg-card text-foreground shadow-sm'
               )}
             >
               {option.toUpperCase()}
@@ -86,7 +86,7 @@ export function PricingSection({ signedIn }: { signedIn: boolean }) {
       </div>
 
       <div className='mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-2'>
-        <div className='flex flex-col gap-6 rounded-xl border bg-card p-6 shadow-sm sm:p-8'>
+        <div className='flex flex-col gap-6 rounded-xl border bg-card p-6 sm:p-8'>
           <div>
             <h3 className='text-lg font-semibold'>Free</h3>
             <p className='mt-2 text-4xl font-bold tracking-tight'>{formatPrice(0, currency)}</p>
@@ -101,7 +101,7 @@ export function PricingSection({ signedIn }: { signedIn: boolean }) {
           </Link>
         </div>
 
-        <div className='flex flex-col gap-6 rounded-xl border-2 border-emerald-600 bg-card p-6 shadow-sm sm:p-8'>
+        <div className='flex flex-col gap-6 rounded-xl border-2 border-primary bg-card p-6 sm:p-8'>
           <div>
             <h3 className='text-lg font-semibold'>Pro</h3>
             <p className='mt-2 text-4xl font-bold tracking-tight'>

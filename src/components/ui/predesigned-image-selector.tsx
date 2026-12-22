@@ -65,7 +65,7 @@ export function PredesignedImageSelector({
       <div className='space-y-4'>
         <div className='grid grid-cols-2 md:grid-cols-3 gap-4'>
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className='aspect-video bg-gray-200 rounded-lg animate-pulse' />
+            <div key={i} className='aspect-video bg-muted rounded-lg animate-pulse' />
           ))}
         </div>
       </div>
@@ -100,13 +100,13 @@ export function PredesignedImageSelector({
             className={`relative cursor-pointer border-2 rounded-lg overflow-hidden transition-all ${
               selectedImage === image.src
                 ? 'border-primary ring-2 ring-primary/20'
-                : 'border-gray-200 hover:border-gray-300'
+                : 'border-border hover:border-input'
             }`}
             onClick={() => onImageSelect(image.src)}
           >
             <RemoteImage src={image.src} alt={image.alt} containerClassName='aspect-video' />
             {selectedImage === image.src && (
-              <div className='absolute top-2 right-2 bg-primary text-white rounded-full p-1'>
+              <div className='absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1'>
                 <CheckCircle className='w-4 h-4' />
               </div>
             )}
