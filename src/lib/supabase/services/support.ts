@@ -151,6 +151,17 @@ export async function setSupportRequestStatus(
   if (error) throw error;
 }
 
+export async function markSupportRequestSeen(requestId: string): Promise<void> {
+  const { error } = await supabase.rpc('mark_support_request_seen', { p_request_id: requestId });
+  if (error) throw error;
+}
+
+export async function countUnseenSupportReplies(): Promise<number> {
+  const { data, error } = await supabase.rpc('count_unseen_support_replies');
+  if (error) throw error;
+  return data ?? 0;
+}
+
 /** A short-lived link, since the bucket is private. */
 export async function getSupportScreenshotUrl(path: string): Promise<string> {
   const { data, error } = await supabase.storage

@@ -22,12 +22,18 @@ import {
   Textarea,
   Skeleton,
 } from '@/components/ui';
-import { PageHeader, SupportConversation, SupportStatusBadge } from '@/components/common';
+import {
+  PageHeader,
+  SupportConversation,
+  SupportStatusBadge,
+  UnseenCount,
+} from '@/components/common';
 import {
   checkSupportScreenshot,
   closeSupportRequest,
   followUpSupportRequest,
   getMasjidSupportRequests,
+  markSupportRequestSeen,
   sendSupportRequest,
   SUPPORT_SCREENSHOT_TYPES,
 } from '@/lib/supabase';
@@ -36,6 +42,11 @@ import { SUPPORT_MESSAGE_MAX, SUPPORT_TOPIC_LABELS } from '@/constants';
 import type { SupportRequest, SupportTopic } from '@/types';
 
 const TOPICS = Object.keys(SUPPORT_TOPIC_LABELS) as SupportTopic[];
+
+const countUnseen = (request: SupportRequest) =>
+  request.replies.filter(
+    reply => reply.from_team && new Date(reply.created_at) > new Date(request.masjid_seen_at)
+  ).length;
 
 function ScreenshotField({
   file,
@@ -183,6 +194,14 @@ function SupportChat({
   useEffect(() => {
     endRef.current?.scrollIntoView();
   }, [request.replies.length, isClosed]);
+
+  // Runs again after each refresh, so replies that arrive in an open chat count as seen.
+  useEffect(() => {
+    if (!open || document.visibilityState !== 'visible' || countUnseen(request) === 0) return;
+    markSupportRequestSeen(request.id).catch(error =>
+      console.error('Error marking support request seen:', error)
+    );
+  }, [open, request]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -356,6 +375,7 @@ export default function Support() {
                       </p>
                     </div>
                     <SupportStatusBadge status={request.status} />
+                    <UnseenCount count={countUnseen(request)} />
                     <ChevronRight className='h-4 w-4 shrink-0 text-muted-foreground' />
                   </button>
                 ))}

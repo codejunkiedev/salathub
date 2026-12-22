@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { SupabaseTables } from '@/types';
 import { useRealtimeRefresh } from './useRealtimeRefresh';
 
@@ -7,9 +7,14 @@ import { useRealtimeRefresh } from './useRealtimeRefresh';
  * or only the given one. Also goes up when the user returns to the tab, since
  * phones drop the live connection in the background.
  */
-export function useSupportRefresh(requestId?: string): number {
+export function useSupportRefresh({
+  requestId,
+  enabled = true,
+}: { requestId?: string; enabled?: boolean } = {}): number {
+  // The sidebar and the page can both listen at once, so each needs its own channel.
+  const channelId = useId();
   const [returns, setReturns] = useState(0);
-  const changes = useRealtimeRefresh(`support-${requestId ?? 'all'}`, [
+  const changes = useRealtimeRefresh(enabled ? `support-${channelId}` : null, [
     {
       table: SupabaseTables.SupportRequests,
       filter: requestId ? `id=eq.${requestId}` : undefined,

@@ -181,6 +181,8 @@ export interface SupportRequest {
   created_by_email: string | null;
   created_at: string;
   last_message_at: string;
+  /** Replies from our team after this are new to the masjid. */
+  masjid_seen_at: string;
   /** Oldest first. */
   replies: SupportReply[];
 }

@@ -35,7 +35,7 @@ const STATUSES = Object.keys(SUPPORT_STATUS_LABELS) as SupportStatus[];
 export default function PlatformSupportRequestDetail() {
   const { id = '' } = useParams();
   const [trigger, reload] = useTrigger();
-  const refreshKey = useSupportRefresh(id);
+  const refreshKey = useSupportRefresh({ requestId: id });
   const [request, setRequest] = useState<PlatformSupportRequest | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
