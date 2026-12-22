@@ -63,7 +63,8 @@ const sendGraceWarnings = async (
 ): Promise<{ warned: number; failed: number }> => {
   const { data, error } = await admin
     .from('masjid_verifications')
-    .select('masjid_id, grace_until, masjid_profiles(name)')
+    .select('masjid_id, grace_until, masjid_profiles!inner(name)')
+    .eq('masjid_profiles.in_app', true)
     .in('status', ['not_submitted', 'rejected'])
     .gt('grace_until', new Date().toISOString())
     .is('grace_warned_at', null)

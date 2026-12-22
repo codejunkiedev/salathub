@@ -11,7 +11,7 @@ const verificationLink = () => {
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
-export const approvedEmail = (to: string[], masjidName: string): Email =>
+export const verifiedEmail = (to: string[], masjidName: string): Email =>
   composeEmail(
     to,
     `${masjidName} is verified`,
@@ -27,9 +27,9 @@ export const rejectedEmail = (to: string[], masjidName: string, reason: string):
     to,
     `${masjidName}: verification not approved`,
     [
-      `Assalamu alaikum. We couldn't verify ${masjidName} from the documents submitted.`,
+      `Assalamu alaikum. We couldn't verify ${masjidName}.`,
       `Reason: ${reason}`,
-      "Please update the documents and submit them again. The masjid's screens keep working in the meantime.",
+      "Please upload or update the documents and submit them for review. The masjid's screens keep working in the meantime.",
     ],
     verificationLink()
   );
