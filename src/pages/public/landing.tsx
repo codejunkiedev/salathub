@@ -20,6 +20,7 @@ import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { AppRoutes, AuthRoutes, PublicRoutes } from '@/constants/routes';
 import { StoreBadges } from '@/components/common/store-badges';
 import { useAuthStore } from '@/store/auth-store';
+import { HeroSlider } from './hero-slider';
 import { PricingSection } from './pricing-section';
 
 type Feature = { icon: LucideIcon; title: string; body: string };
@@ -72,57 +73,6 @@ const STEPS = [
   },
 ];
 
-const PRAYERS = [
-  { name: 'Fajr', adhan: '5:12', iqamah: '5:45' },
-  { name: 'Dhuhr', adhan: '12:24', iqamah: '1:30', next: true },
-  { name: 'Asr', adhan: '3:18', iqamah: '3:45' },
-  { name: 'Maghrib', adhan: '5:41', iqamah: '5:46' },
-  { name: 'Isha', adhan: '7:02', iqamah: '7:45' },
-];
-
-function DisplayPreview() {
-  return (
-    <div className='relative mx-auto w-full max-w-xl'>
-      <div className='rounded-2xl border-[10px] border-on-gold bg-on-gold shadow-2xl'>
-        <div className='overflow-hidden rounded-md bg-gradient-to-br from-brand-deep to-brand p-4 text-white sm:p-6'>
-          <div className='flex items-start justify-between gap-4'>
-            <div>
-              <p className='text-[10px] uppercase tracking-widest text-gold-pale sm:text-xs'>
-                Your Masjid
-              </p>
-              <p className='text-2xl font-semibold tabular-nums sm:text-4xl'>12:06</p>
-            </div>
-            <div className='text-right text-[10px] text-[#d5e6e2] sm:text-xs'>
-              <p>Wednesday</p>
-              <p>20 Jumada al-Ula 1448</p>
-            </div>
-          </div>
-
-          <div className='mt-4 grid grid-cols-5 gap-1.5 sm:mt-6 sm:gap-2'>
-            {PRAYERS.map(p => (
-              <div
-                key={p.name}
-                className={`rounded-lg px-1 py-2 text-center sm:py-3 ${
-                  p.next ? 'bg-gold-soft text-on-gold' : 'bg-white/10'
-                }`}
-              >
-                <p className='text-[9px] font-medium sm:text-xs'>{p.name}</p>
-                <p className='text-sm font-semibold tabular-nums sm:text-lg'>{p.iqamah}</p>
-                <p className='text-[8px] tabular-nums opacity-70 sm:text-[10px]'>{p.adhan}</p>
-              </div>
-            ))}
-          </div>
-
-          <p className='mt-3 text-center text-[10px] text-[#d5e6e2] sm:mt-4 sm:text-xs'>
-            Dhuhr iqamah in 1h 24m
-          </p>
-        </div>
-      </div>
-      <div className='mx-auto h-4 w-24 rounded-b-lg bg-on-gold' />
-    </div>
-  );
-}
-
 export default function Landing() {
   const signedIn = useAuthStore(s => s.role !== null);
 
@@ -167,7 +117,7 @@ export default function Landing() {
 
       <main>
         <section className='mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24'>
-          <div className='space-y-6 text-center lg:text-left'>
+          <div className='min-w-0 space-y-6 text-center lg:text-left'>
             <span className='inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs text-muted-foreground'>
               <Tv size={14} className='text-primary' />
               Digital screens for your masjid
@@ -191,7 +141,7 @@ export default function Landing() {
               </Link>
             </div>
           </div>
-          <DisplayPreview />
+          <HeroSlider />
         </section>
 
         <section className='border-y bg-muted/40'>
