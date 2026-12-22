@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import type { ReactNode } from 'react';
-import { Button } from '@/components/ui';
+import { buttonVariants } from '@/components/ui';
+import { cn } from '@/utils';
 
 export type QuickActionButtonProps = {
   title: string;
@@ -15,19 +16,18 @@ export type QuickActionButtonProps = {
  */
 export function QuickActionButton({ title, description, icon, path }: QuickActionButtonProps) {
   return (
-    <Link to={path} className='block'>
-      <Button
-        variant='outline'
-        className='w-full h-auto p-0 overflow-hidden rounded-xl whitespace-normal'
-      >
-        <div className='flex w-full p-4'>
-          {icon && <span className='mr-3 pt-2 flex-shrink-0'>{icon}</span>}
-          <div className='text-left min-w-0 flex-1'>
-            <div className='font-medium truncate'>{title}</div>
-            <div className='text-sm text-muted-foreground pr-4'>{description}</div>
-          </div>
-        </div>
-      </Button>
+    <Link
+      to={path}
+      className={cn(
+        buttonVariants({ variant: 'outline' }),
+        'h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-xl p-4 text-left'
+      )}
+    >
+      {icon && <span className='shrink-0 pt-2'>{icon}</span>}
+      <div className='min-w-0 flex-1'>
+        <div className='truncate font-medium'>{title}</div>
+        <div className='text-sm text-muted-foreground'>{description}</div>
+      </div>
     </Link>
   );
 }
