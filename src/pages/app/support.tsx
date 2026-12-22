@@ -180,7 +180,7 @@ function SupportChat({
 
   useEffect(() => {
     endRef.current?.scrollIntoView();
-  }, [request.replies.length]);
+  }, [request.replies.length, isClosed]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -243,27 +243,28 @@ function SupportChat({
           <div ref={endRef} />
         </div>
 
-        <form onSubmit={handleSubmit} className='space-y-3 border-t p-4'>
-          {isClosed && (
-            <p className='text-xs text-muted-foreground'>
-              This request is closed. Replying opens it again.
-            </p>
-          )}
-          <Textarea
-            aria-label='Reply'
-            placeholder='Write a reply'
-            value={draft}
-            onChange={e => onDraftChange(e.target.value)}
-            maxLength={SUPPORT_MESSAGE_MAX}
-            className='max-h-40'
-          />
-          <div className='flex items-center justify-between gap-2'>
-            <ScreenshotField file={screenshot} onChange={setScreenshot} />
-            <Button type='submit' size='sm' disabled={isSaving || !draft.trim()}>
-              {isSaving ? 'Sending…' : 'Send'}
-            </Button>
-          </div>
-        </form>
+        {isClosed ? (
+          <p className='border-t p-4 text-sm text-muted-foreground'>
+            This request is closed. If you need anything else, send a new request.
+          </p>
+        ) : (
+          <form onSubmit={handleSubmit} className='space-y-3 border-t p-4'>
+            <Textarea
+              aria-label='Reply'
+              placeholder='Write a reply'
+              value={draft}
+              onChange={e => onDraftChange(e.target.value)}
+              maxLength={SUPPORT_MESSAGE_MAX}
+              className='max-h-40'
+            />
+            <div className='flex items-center justify-between gap-2'>
+              <ScreenshotField file={screenshot} onChange={setScreenshot} />
+              <Button type='submit' size='sm' disabled={isSaving || !draft.trim()}>
+                {isSaving ? 'Sending…' : 'Send'}
+              </Button>
+            </div>
+          </form>
+        )}
       </DialogContent>
     </Dialog>
   );
