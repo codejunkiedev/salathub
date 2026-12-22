@@ -34,7 +34,7 @@ export default defineConfig(({ mode }) => {
           // with no service-worker caching, so a network blip on a kiosk
           // leaves a permanently broken (gray) background until reload.
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,webp,woff,woff2}'],
-          globIgnores: ['og-image.png'],
+          globIgnores: ['og-image.png', 'email-logo.png'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [
             /^\/admin(\/|$)/,
@@ -116,8 +116,8 @@ export default defineConfig(({ mode }) => {
           name: 'SalatHub',
           short_name: 'SalatHub',
           description: 'Mosque display screens for prayer times, announcements, and content.',
-          theme_color: '#000000',
-          background_color: '#000000',
+          theme_color: '#2D6260',
+          background_color: '#2D6260',
           display: 'standalone',
           start_url: '/display',
           icons: [
