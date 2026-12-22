@@ -121,7 +121,7 @@ function RequestForm({ onSent }: { onSent: () => void }) {
         <CardTitle>New request</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className='max-w-2xl space-y-4'>
+        <form onSubmit={handleSubmit} className='space-y-4'>
           <div className='space-y-2'>
             <Label htmlFor='support-topic'>Topic</Label>
             <Select value={topic} onValueChange={value => setTopic(value as SupportTopic)}>
@@ -310,50 +310,52 @@ export default function Support() {
         description='Ask a question, report a problem or suggest something. We reply here and by email.'
         showAddButton={false}
       />
-      <RequestForm onSent={reload} />
+      <div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
+        <RequestForm onSent={reload} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Your requests</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {failed && !requests ? (
-            <p className='text-sm text-destructive'>
-              Couldn't load your requests. Refresh the page to try again.
-            </p>
-          ) : requests === null ? (
-            <Skeleton className='h-20 rounded-lg' />
-          ) : requests.length === 0 ? (
-            <p className='text-sm text-muted-foreground'>
-              Requests your masjid sends will show here with our replies.
-            </p>
-          ) : (
-            <div className='divide-y'>
-              {requests.map(request => (
-                <button
-                  key={request.id}
-                  type='button'
-                  aria-haspopup='dialog'
-                  onClick={() => openRequest(request.id)}
-                  className='group flex w-full cursor-pointer items-center gap-3 py-3 text-left text-sm'
-                >
-                  <div className='min-w-0 flex-1'>
-                    <p className='truncate font-medium group-hover:underline underline-offset-2'>
-                      {request.message}
-                    </p>
-                    <p className='text-xs text-muted-foreground'>
-                      {SUPPORT_TOPIC_LABELS[request.topic]} ·{' '}
-                      {format(new Date(request.last_message_at), 'd MMM yyyy')}
-                    </p>
-                  </div>
-                  <SupportStatusBadge status={request.status} />
-                  <ChevronRight className='h-4 w-4 shrink-0 text-muted-foreground' />
-                </button>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Your requests</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {failed && !requests ? (
+              <p className='text-sm text-destructive'>
+                Couldn't load your requests. Refresh the page to try again.
+              </p>
+            ) : requests === null ? (
+              <Skeleton className='h-20 rounded-lg' />
+            ) : requests.length === 0 ? (
+              <p className='text-sm text-muted-foreground'>
+                Requests your masjid sends will show here with our replies.
+              </p>
+            ) : (
+              <div className='divide-y'>
+                {requests.map(request => (
+                  <button
+                    key={request.id}
+                    type='button'
+                    aria-haspopup='dialog'
+                    onClick={() => openRequest(request.id)}
+                    className='group flex w-full cursor-pointer items-center gap-3 py-3 text-left text-sm'
+                  >
+                    <div className='min-w-0 flex-1'>
+                      <p className='truncate font-medium group-hover:underline underline-offset-2'>
+                        {request.message}
+                      </p>
+                      <p className='text-xs text-muted-foreground'>
+                        {SUPPORT_TOPIC_LABELS[request.topic]} ·{' '}
+                        {format(new Date(request.last_message_at), 'd MMM yyyy')}
+                      </p>
+                    </div>
+                    <SupportStatusBadge status={request.status} />
+                    <ChevronRight className='h-4 w-4 shrink-0 text-muted-foreground' />
+                  </button>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
       {selected && (
         <SupportChat
