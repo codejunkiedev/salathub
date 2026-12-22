@@ -48,39 +48,68 @@ function Screenshot({ path }: { path: string }) {
   );
 }
 
-function Message({ from, date, children }: { from: string; date: string; children: string }) {
+function Message({
+  from,
+  date,
+  screenshotPath,
+  isOwn,
+  children,
+}: {
+  from: string;
+  date: string;
+  screenshotPath: string | null;
+  isOwn: boolean;
+  children: string;
+}) {
   return (
-    <div className='space-y-1'>
-      <p className='text-xs text-muted-foreground'>
+    <div
+      className={cn('flex max-w-[85%] flex-col gap-1', isOwn ? 'ml-auto items-end' : 'items-start')}
+    >
+      <p className={cn('text-xs text-muted-foreground wrap-anywhere', isOwn && 'text-right')}>
         <span className='font-medium text-foreground'>{from}</span> ·{' '}
         {format(new Date(date), 'd MMM yyyy, h:mm a')}
       </p>
-      <p className='whitespace-pre-wrap wrap-anywhere'>{children}</p>
+      <p
+        className={cn(
+          'whitespace-pre-wrap rounded-2xl px-3.5 py-2 wrap-anywhere',
+          isOwn ? 'rounded-br-sm bg-accent text-accent-foreground' : 'rounded-bl-sm bg-muted'
+        )}
+      >
+        {children}
+      </p>
+      {screenshotPath && <Screenshot path={screenshotPath} />}
     </div>
   );
 }
 
-/** A request and the replies from both sides, oldest first. */
-export function SupportConversation({ request }: { request: SupportRequest }) {
+/** A request and the replies from both sides, oldest first, with the viewer's side on the right. */
+export function SupportConversation({
+  request,
+  viewer,
+}: {
+  request: SupportRequest;
+  viewer: 'masjid' | 'team';
+}) {
   return (
     <div className='space-y-4 text-sm'>
-      <Message from={request.created_by_email ?? 'Masjid admin'} date={request.created_at}>
+      <Message
+        from={request.created_by_email ?? 'Masjid admin'}
+        date={request.created_at}
+        screenshotPath={request.screenshot_path}
+        isOwn={viewer === 'masjid'}
+      >
         {request.message}
       </Message>
-      {request.screenshot_path && <Screenshot path={request.screenshot_path} />}
       {request.replies.map(reply => (
-        <div
+        <Message
           key={reply.id}
-          className={cn('space-y-4', reply.from_team && 'rounded-md bg-muted p-3')}
+          from={reply.from_team ? 'SalatHub team' : (reply.created_by_email ?? 'Masjid admin')}
+          date={reply.created_at}
+          screenshotPath={reply.screenshot_path}
+          isOwn={reply.from_team === (viewer === 'team')}
         >
-          <Message
-            from={reply.from_team ? 'SalatHub team' : (reply.created_by_email ?? 'Masjid admin')}
-            date={reply.created_at}
-          >
-            {reply.message}
-          </Message>
-          {reply.screenshot_path && <Screenshot path={reply.screenshot_path} />}
-        </div>
+          {reply.message}
+        </Message>
       ))}
     </div>
   );

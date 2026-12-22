@@ -111,7 +111,7 @@ export default function PlatformSupportRequestDetail() {
               <CardTitle>{SUPPORT_TOPIC_LABELS[request.topic]}</CardTitle>
             </CardHeader>
             <CardContent className='space-y-6'>
-              <SupportConversation request={request} />
+              <SupportConversation request={request} viewer='team' />
               <form onSubmit={handleReply} className='space-y-3 border-t pt-6'>
                 <Label htmlFor='support-reply'>Reply</Label>
                 <Textarea

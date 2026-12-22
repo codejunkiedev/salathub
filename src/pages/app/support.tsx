@@ -2,13 +2,17 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { useSearchParams } from 'react-router';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import { ChevronDown, ImagePlus, X } from 'lucide-react';
+import { ChevronRight, ImagePlus, X } from 'lucide-react';
 import {
   Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
   Label,
   Select,
   SelectContent,
@@ -55,7 +59,7 @@ function ScreenshotField({
   };
 
   return (
-    <div className='space-y-2'>
+    <div className='min-w-0'>
       <input
         ref={fileRef}
         type='file'
@@ -83,7 +87,6 @@ function ScreenshotField({
           Add a screenshot
         </Button>
       )}
-      <p className='text-xs text-muted-foreground'>Optional. JPG, PNG or WebP, up to 5 MB.</p>
     </div>
   );
 }
@@ -144,7 +147,10 @@ function RequestForm({ onSent }: { onSent: () => void }) {
               className='min-h-32'
             />
           </div>
-          <ScreenshotField file={screenshot} onChange={setScreenshot} />
+          <div className='space-y-2'>
+            <ScreenshotField file={screenshot} onChange={setScreenshot} />
+            <p className='text-xs text-muted-foreground'>Optional. JPG, PNG or WebP, up to 5 MB.</p>
+          </div>
           <Button type='submit' disabled={isSending || !message.trim()}>
             {isSending ? 'Sending…' : 'Send request'}
           </Button>
@@ -154,19 +160,34 @@ function RequestForm({ onSent }: { onSent: () => void }) {
   );
 }
 
-function ReplyForm({ request, onChanged }: { request: SupportRequest; onChanged: () => void }) {
-  const [message, setMessage] = useState('');
+function SupportChat({
+  request,
+  draft,
+  onDraftChange,
+  onChanged,
+  onClose,
+}: {
+  request: SupportRequest;
+  draft: string;
+  onDraftChange: (draft: string) => void;
+  onChanged: () => void;
+  onClose: () => void;
+}) {
+  const endRef = useRef<HTMLDivElement>(null);
   const [screenshot, setScreenshot] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const isClosed = request.status === 'closed';
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView();
+  }, [request.replies.length]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     try {
       setIsSaving(true);
-      await followUpSupportRequest(request.id, message.trim(), screenshot);
-      toast.success("Reply sent. We'll email you when we answer.");
-      setMessage('');
+      await followUpSupportRequest(request.id, draft.trim(), screenshot);
+      onDraftChange('');
       setScreenshot(null);
       onChanged();
     } catch (error) {
@@ -177,11 +198,10 @@ function ReplyForm({ request, onChanged }: { request: SupportRequest; onChanged:
     }
   };
 
-  const handleClose = async () => {
+  const handleSolved = async () => {
     try {
       setIsSaving(true);
       await closeSupportRequest(request.id);
-      toast.success('Marked as solved');
       onChanged();
     } catch (error) {
       console.error('Error closing support request:', error);
@@ -191,79 +211,69 @@ function ReplyForm({ request, onChanged }: { request: SupportRequest; onChanged:
     }
   };
 
-  const fieldId = `support-reply-${request.id}`;
   return (
-    <form onSubmit={handleSubmit} className='max-w-2xl space-y-4 border-t pt-4'>
-      <div className='space-y-2'>
-        <Label htmlFor={fieldId}>Reply</Label>
-        <Textarea
-          id={fieldId}
-          value={message}
-          onChange={e => setMessage(e.target.value)}
-          maxLength={SUPPORT_MESSAGE_MAX}
-        />
-        {isClosed && (
-          <p className='text-xs text-muted-foreground'>
-            This request is closed. Replying opens it again.
-          </p>
-        )}
-      </div>
-      <ScreenshotField file={screenshot} onChange={setScreenshot} />
-      <div className='flex flex-wrap gap-2'>
-        <Button type='submit' disabled={isSaving || !message.trim()}>
-          Send reply
-        </Button>
-        {!isClosed && (
-          <Button type='button' variant='outline' disabled={isSaving} onClick={handleClose}>
-            Mark as solved
-          </Button>
-        )}
-      </div>
-    </form>
-  );
-}
-
-function RequestItem({
-  request,
-  isLinked,
-  onChanged,
-}: {
-  request: SupportRequest;
-  isLinked: boolean;
-  onChanged: () => void;
-}) {
-  const ref = useRef<HTMLDetailsElement>(null);
-
-  useEffect(() => {
-    if (!isLinked || !ref.current) return;
-    ref.current.open = true;
-    ref.current.scrollIntoView();
-  }, [isLinked]);
-
-  return (
-    <details ref={ref} className='group scroll-mt-20'>
-      <summary className='flex cursor-pointer list-none items-center gap-3 py-3 text-sm [&::-webkit-details-marker]:hidden'>
-        <div className='min-w-0 flex-1'>
-          <p className='truncate font-medium'>{request.message}</p>
-          <p className='text-xs text-muted-foreground'>
-            {SUPPORT_TOPIC_LABELS[request.topic]} ·{' '}
-            {format(new Date(request.last_message_at), 'd MMM yyyy')}
-          </p>
+    <Dialog open onOpenChange={open => !open && onClose()}>
+      <DialogContent
+        className='inset-y-0 left-auto right-0 flex max-h-none w-full max-w-md translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-y-0 border-r-0 p-0 outline-none sm:p-0'
+        // Otherwise focus lands on "Mark as solved".
+        onOpenAutoFocus={e => {
+          e.preventDefault();
+          (e.currentTarget as HTMLElement).focus();
+        }}
+      >
+        <div className='flex items-center gap-3 border-b py-4 pl-4 pr-12'>
+          <div className='min-w-0 flex-1'>
+            <div className='flex items-center gap-2'>
+              <DialogTitle className='text-base'>{SUPPORT_TOPIC_LABELS[request.topic]}</DialogTitle>
+              <SupportStatusBadge status={request.status} />
+            </div>
+            <DialogDescription className='text-xs'>
+              Sent {format(new Date(request.created_at), 'd MMM yyyy')}
+            </DialogDescription>
+          </div>
+          {!isClosed && (
+            <Button variant='outline' size='sm' disabled={isSaving} onClick={handleSolved}>
+              Mark as solved
+            </Button>
+          )}
         </div>
-        <SupportStatusBadge status={request.status} />
-        <ChevronDown className='h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180' />
-      </summary>
-      <div className='space-y-4 pb-4'>
-        <SupportConversation request={request} />
-        <ReplyForm request={request} onChanged={onChanged} />
-      </div>
-    </details>
+
+        <div className='min-h-0 flex-1 overflow-y-auto p-4'>
+          <SupportConversation request={request} viewer='masjid' />
+          <div ref={endRef} />
+        </div>
+
+        <form onSubmit={handleSubmit} className='space-y-3 border-t p-4'>
+          {isClosed && (
+            <p className='text-xs text-muted-foreground'>
+              This request is closed. Replying opens it again.
+            </p>
+          )}
+          <Textarea
+            aria-label='Reply'
+            placeholder='Write a reply'
+            value={draft}
+            onChange={e => onDraftChange(e.target.value)}
+            maxLength={SUPPORT_MESSAGE_MAX}
+            className='max-h-40'
+          />
+          <div className='flex items-center justify-between gap-2'>
+            <ScreenshotField file={screenshot} onChange={setScreenshot} />
+            <Button type='submit' size='sm' disabled={isSaving || !draft.trim()}>
+              {isSaving ? 'Sending…' : 'Send'}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 
 export default function Support() {
   const [searchParams] = useSearchParams();
-  const linkedId = searchParams.get('request');
+  // Reply emails link to their request.
+  const [selectedId, setSelectedId] = useState(searchParams.get('request'));
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [trigger, reload] = useTrigger();
   const [requests, setRequests] = useState<SupportRequest[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -284,6 +294,13 @@ export default function Support() {
       cancelled = true;
     };
   }, [trigger]);
+
+  const selected = requests?.find(request => request.id === selectedId);
+
+  const openRequest = (id: string) => {
+    setSelectedId(id);
+    reload();
+  };
 
   return (
     <div className='container mx-auto space-y-6 pb-6'>
@@ -312,17 +329,41 @@ export default function Support() {
           ) : (
             <div className='divide-y'>
               {requests.map(request => (
-                <RequestItem
+                <button
                   key={request.id}
-                  request={request}
-                  isLinked={request.id === linkedId}
-                  onChanged={reload}
-                />
+                  type='button'
+                  aria-haspopup='dialog'
+                  onClick={() => openRequest(request.id)}
+                  className='group flex w-full cursor-pointer items-center gap-3 py-3 text-left text-sm'
+                >
+                  <div className='min-w-0 flex-1'>
+                    <p className='truncate font-medium group-hover:underline underline-offset-2'>
+                      {request.message}
+                    </p>
+                    <p className='text-xs text-muted-foreground'>
+                      {SUPPORT_TOPIC_LABELS[request.topic]} ·{' '}
+                      {format(new Date(request.last_message_at), 'd MMM yyyy')}
+                    </p>
+                  </div>
+                  <SupportStatusBadge status={request.status} />
+                  <ChevronRight className='h-4 w-4 shrink-0 text-muted-foreground' />
+                </button>
               ))}
             </div>
           )}
         </CardContent>
       </Card>
+
+      {selected && (
+        <SupportChat
+          key={selected.id}
+          request={selected}
+          draft={drafts[selected.id] ?? ''}
+          onDraftChange={draft => setDrafts(prev => ({ ...prev, [selected.id]: draft }))}
+          onChanged={reload}
+          onClose={() => setSelectedId(null)}
+        />
+      )}
     </div>
   );
 }
