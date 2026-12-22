@@ -181,9 +181,9 @@ export default function ScreenDetail() {
   if (loading) {
     return (
       <div className='container mx-auto pb-2 md:pb-8 space-y-6'>
-        <div className='animate-pulse bg-muted rounded-lg h-12 w-48' />
-        <div className='animate-pulse bg-muted rounded-lg h-32' />
-        <div className='animate-pulse bg-muted rounded-lg h-64' />
+        <div className='animate-pulse bg-skeleton rounded-lg h-12 w-48' />
+        <div className='animate-pulse bg-skeleton rounded-lg h-32' />
+        <div className='animate-pulse bg-skeleton rounded-lg h-64' />
       </div>
     );
   }

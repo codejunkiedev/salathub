@@ -240,7 +240,7 @@ export default function Billing() {
       <PageHeader title='Billing' description="The masjid's SalatHub plan and payments." />
 
       {!billing || !planRules || screensUsed === null ? (
-        <div className='animate-pulse bg-muted rounded-lg h-72'></div>
+        <div className='animate-pulse bg-skeleton rounded-lg h-72'></div>
       ) : (
         <>
           {awaitingPayment ? (

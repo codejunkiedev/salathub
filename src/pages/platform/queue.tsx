@@ -101,7 +101,7 @@ export default function PlatformQueue() {
       <Card>
         <CardContent>
           {queue === null ? (
-            <div className='animate-pulse bg-muted rounded-lg h-48' />
+            <div className='animate-pulse bg-skeleton rounded-lg h-48' />
           ) : queue.length === 0 ? (
             <EmptyState
               icon={<Inbox className='h-6 w-6 text-muted-foreground' />}
@@ -129,7 +129,7 @@ export default function PlatformQueue() {
       <Card>
         <CardContent>
           {certificates === null ? (
-            <div className='animate-pulse bg-muted rounded-lg h-24' />
+            <div className='animate-pulse bg-skeleton rounded-lg h-24' />
           ) : certificates.length === 0 ? (
             <EmptyState
               icon={<Inbox className='h-6 w-6 text-muted-foreground' />}

@@ -90,7 +90,7 @@ export default function PlatformSupportRequestDetail() {
     }
   };
 
-  if (isLoading) return <div className='h-96 animate-pulse rounded-lg bg-muted' />;
+  if (isLoading) return <div className='h-96 animate-pulse rounded-lg bg-skeleton' />;
 
   return (
     <div className='space-y-6'>

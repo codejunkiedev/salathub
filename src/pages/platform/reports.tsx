@@ -172,7 +172,7 @@ export default function PlatformReports() {
       {reports === null ? (
         <div className='space-y-3'>
           {[0, 1, 2].map(i => (
-            <div key={i} className='animate-pulse bg-muted rounded-xl h-32' />
+            <div key={i} className='animate-pulse bg-skeleton rounded-xl h-32' />
           ))}
         </div>
       ) : groups.length === 0 ? (

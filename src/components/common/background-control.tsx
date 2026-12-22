@@ -233,7 +233,7 @@ function LibraryGrid({ library, selectedUrl, onSelect }: LibraryGridProps) {
     return (
       <div className={GRID}>
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className='aspect-video rounded bg-muted animate-pulse' />
+          <div key={i} className='aspect-video rounded bg-skeleton animate-pulse' />
         ))}
       </div>
     );
@@ -324,7 +324,7 @@ function UploadableImagePicker({
             />
             {loading
               ? Array.from({ length: 2 }).map((_, i) => (
-                  <div key={i} className='aspect-video rounded bg-muted animate-pulse' />
+                  <div key={i} className='aspect-video rounded bg-skeleton animate-pulse' />
                 ))
               : userImages.map(img => (
                   <ImageTile

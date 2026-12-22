@@ -2,7 +2,7 @@ import {
   Card,
   CardContent,
   CardHeader,
-  CardTitle,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -11,63 +11,38 @@ import {
   TableRow,
 } from '@/components/ui';
 
-/**
- * Displays a loading skeleton for the prayer times table while data is being fetched
- */
-export function PrayerTimesLoading() {
-  const daysInMonth = Array.from({ length: 30 }, (_, i) => i + 1);
+const COLUMNS = ['Fajr', 'Sunrise', 'Ishraq', 'Chasht', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
+/** Mirrors PrayerTimesTable while the month's times are being fetched. */
+export function PrayerTimesLoading() {
   return (
-    <Card>
-      <CardHeader className='bg-primary/5'>
-        <CardTitle className='flex justify-between items-center mt-2'>
-          <span>Fetching Prayer Times...</span>
-        </CardTitle>
+    <Card className='gap-0 overflow-hidden py-0' role='status' aria-label='Loading prayer times'>
+      <CardHeader className='bg-primary/5 py-3'>
+        <div className='flex h-11 items-center'>
+          <Skeleton className='h-5 w-48' />
+        </div>
       </CardHeader>
       <CardContent className='p-0 overflow-auto'>
-        <Table>
+        <Table className='table-fixed' style={{ minWidth: '49.5rem' }}>
           <TableHeader>
             <TableRow className='bg-muted/50'>
-              <TableHead className='w-[80px] text-center font-medium py-3'>Date</TableHead>
-              <TableHead className='text-center font-medium'>
-                <div className='flex flex-col items-center'>
-                  <span className='font-semibold'>Fajr</span>
-                </div>
-              </TableHead>
-              <TableHead className='text-center font-medium'>
-                <div className='flex flex-col items-center'>
-                  <span className='font-semibold'>Sunrise</span>
-                </div>
-              </TableHead>
-              <TableHead className='text-center font-medium'>
-                <div className='flex flex-col items-center'>
-                  <span className='font-semibold'>Dhuhr</span>
-                </div>
-              </TableHead>
-              <TableHead className='text-center font-medium'>
-                <div className='flex flex-col items-center'>
-                  <span className='font-semibold'>Asr</span>
-                </div>
-              </TableHead>
-              <TableHead className='text-center font-medium'>
-                <div className='flex flex-col items-center'>
-                  <span className='font-semibold'>Maghrib</span>
-                </div>
-              </TableHead>
-              <TableHead className='text-center font-medium'>
-                <div className='flex flex-col items-center'>
-                  <span className='font-semibold'>Isha</span>
-                </div>
-              </TableHead>
+              <TableHead className='py-3 text-center'>Date</TableHead>
+              {COLUMNS.map(name => (
+                <TableHead key={name} className='text-center font-semibold'>
+                  {name}
+                </TableHead>
+              ))}
             </TableRow>
           </TableHeader>
           <TableBody>
-            {daysInMonth.map(day => (
-              <TableRow key={day}>
-                <TableCell className='font-medium text-center'>{day}</TableCell>
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <TableCell key={i} className='text-center'>
-                    <div className='h-5 w-16 mx-auto bg-muted animate-pulse rounded'></div>
+            {Array.from({ length: 10 }, (_, row) => (
+              <TableRow key={row}>
+                <TableCell>
+                  <Skeleton className='mx-auto h-4 w-6' />
+                </TableCell>
+                {COLUMNS.map(name => (
+                  <TableCell key={name}>
+                    <Skeleton className='mx-auto h-4 w-16' />
                   </TableCell>
                 ))}
               </TableRow>

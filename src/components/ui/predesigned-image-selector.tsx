@@ -65,7 +65,7 @@ export function PredesignedImageSelector({
       <div className='space-y-4'>
         <div className='grid grid-cols-2 md:grid-cols-3 gap-4'>
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className='aspect-video bg-muted rounded-lg animate-pulse' />
+            <div key={i} className='aspect-video bg-skeleton rounded-lg animate-pulse' />
           ))}
         </div>
       </div>

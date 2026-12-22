@@ -313,7 +313,7 @@ export default function PlatformMasjidDetail() {
     }
   };
 
-  if (isLoading) return <div className='animate-pulse bg-muted rounded-lg h-96' />;
+  if (isLoading) return <div className='animate-pulse bg-skeleton rounded-lg h-96' />;
 
   const backLink = (
     <div>
@@ -657,7 +657,7 @@ export default function PlatformMasjidDetail() {
             </CardHeader>
             <CardContent>
               {members === null ? (
-                <div className='animate-pulse bg-muted rounded h-10' />
+                <div className='animate-pulse bg-skeleton rounded h-10' />
               ) : members.length === 0 ? (
                 <p className='text-sm text-muted-foreground'>No members found.</p>
               ) : (

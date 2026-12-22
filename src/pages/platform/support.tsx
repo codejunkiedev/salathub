@@ -111,7 +111,7 @@ export default function PlatformSupport() {
       </div>
 
       {requests === null ? (
-        <div className='h-64 animate-pulse rounded-lg bg-muted' />
+        <div className='h-64 animate-pulse rounded-lg bg-skeleton' />
       ) : (
         <Card>
           <CardContent>

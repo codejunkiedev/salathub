@@ -383,7 +383,7 @@ export default function Verification() {
       />
 
       {!verification || documents === null ? (
-        <div className='animate-pulse bg-muted rounded-lg h-96'></div>
+        <div className='animate-pulse bg-skeleton rounded-lg h-96'></div>
       ) : (
         <>
           <StatusCard verification={verification} />

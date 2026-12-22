@@ -183,7 +183,7 @@ export default function Support() {
               Couldn't load your requests. Refresh the page to try again.
             </p>
           ) : requests === null ? (
-            <div className='h-20 animate-pulse rounded-lg bg-muted' />
+            <div className='h-20 animate-pulse rounded-lg bg-skeleton' />
           ) : requests.length === 0 ? (
             <p className='text-sm text-muted-foreground'>
               Requests your masjid sends will show here with our replies.

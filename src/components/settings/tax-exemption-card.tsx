@@ -112,7 +112,7 @@ export function TaxExemptionCard() {
       </CardHeader>
       <CardContent className='space-y-5'>
         {certificates === null ? (
-          <div className='animate-pulse bg-muted rounded h-12' />
+          <div className='animate-pulse bg-skeleton rounded h-12' />
         ) : (
           certificates.length > 0 && (
             <ul className='divide-y rounded-md border'>

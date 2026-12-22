@@ -112,7 +112,7 @@ export default function AlkhairiaApp() {
       />
 
       {isLoading ? (
-        <div className='animate-pulse bg-muted rounded-lg h-64'></div>
+        <div className='animate-pulse bg-skeleton rounded-lg h-64'></div>
       ) : (
         <>
           {status && <MasjidAppStatusCard status={status} renderFix={renderFix} linkPro />}

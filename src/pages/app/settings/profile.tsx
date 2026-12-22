@@ -210,7 +210,7 @@ export default function Profile() {
       />
 
       {isLoading ? (
-        <div className='animate-pulse bg-muted rounded-lg h-96'></div>
+        <div className='animate-pulse bg-skeleton rounded-lg h-96'></div>
       ) : (
         <Card>
           <CardHeader>

@@ -230,7 +230,7 @@ export default function PlatformMasjids() {
       <Card>
         <CardContent>
           {masjids === null ? (
-            <div className='animate-pulse bg-muted rounded-lg h-48' />
+            <div className='animate-pulse bg-skeleton rounded-lg h-48' />
           ) : visible.length === 0 ? (
             <p className='py-8 text-center text-sm text-muted-foreground'>No masjids match.</p>
           ) : (

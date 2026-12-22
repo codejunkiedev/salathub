@@ -140,7 +140,7 @@ export default function Account() {
       <PageHeader title='Account Settings' description='Manage your email address and password' />
 
       {isLoading ? (
-        <div className='animate-pulse bg-muted rounded-lg h-96'></div>
+        <div className='animate-pulse bg-skeleton rounded-lg h-96'></div>
       ) : (
         <>
           <Card>
