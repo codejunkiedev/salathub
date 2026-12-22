@@ -1,6 +1,7 @@
 import {
   SupabaseBuckets,
   SupabaseTables,
+  type MasjidAppStatus,
   type MasjidVerification,
   type VerificationDocument,
   type VerificationDocumentKind,
@@ -125,4 +126,13 @@ export async function submitMasjidVerification(): Promise<MasjidVerification> {
   const { data, error } = await supabase.rpc('submit_masjid_verification');
   if (error) throw new Error(error.message || 'Failed to submit for review');
   return data as MasjidVerification;
+}
+
+/** What is on or off for a masjid, and why. Defaults to the signed-in member's masjid. */
+export async function getMasjidAppStatus(masjidId?: string): Promise<MasjidAppStatus | null> {
+  const { data, error } = await supabase
+    .rpc('get_masjid_app_status', { p_masjid_id: masjidId ?? null })
+    .maybeSingle();
+  if (error) throw error;
+  return data as MasjidAppStatus | null;
 }

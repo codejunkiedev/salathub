@@ -143,8 +143,8 @@ function StatusCard({ verification }: { verification: MasjidVerification }) {
           <p>Upload the documents below and submit them for review.</p>
           {verification.grace_until && (
             <p>
-              The masjid is already listed, so it stays in the app until{' '}
-              {date(verification.grace_until)}. Submit before then to stay listed.
+              The masjid can be in the app until {date(verification.grace_until)} without being
+              verified. Submit before then to stay in it.
             </p>
           )}
         </StatusLayout>

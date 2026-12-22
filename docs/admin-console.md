@@ -50,7 +50,7 @@ Logos upload to `masjid-logos/<masjid_id>/<timestamp>` so storage RLS can scope 
 
 ## Verification
 
-`/admin/settings/verification`, admin-only. A new masjid lands here (`?setup=1`, with "Submit later") right after saving its first profile. Admins upload proof of existence and a photo (required) and a representation letter (optional) to the private `verification-documents` bucket, then submit for review. Files are locked while a review is pending. A banner across the console (`verification-banner.tsx`) asks admins to act until the masjid submits, and again after a rejection or suspension. Listing in the Alkhairia app can only be switched on once the masjid is verified. See [Database](./database.md) for the status rules.
+`/admin/settings/verification`, admin-only. A new masjid lands here (`?setup=1`, with "Submit later") right after saving its first profile. Admins upload proof of existence and a photo (required) and a representation letter (optional) to the private `verification-documents` bucket, then submit for review. Files are locked while a review is pending. A banner across the console (`verification-banner.tsx`) asks admins to act until the masjid submits, and again after a rejection or suspension. Listing in the Alkhairia app can only be switched on while the masjid is verified or in its grace period, and has a location. `/admin/settings/alkhairia-app` and the masjid's page in the platform admin both show a status card (`masjid-app-status-card.tsx`): whether the masjid is in the app, every reason it isn't, and each feature with what it needs. Moderators see it and the switch, but only an admin can change the switch. See [Database](./database.md) for the status rules.
 
 ## Billing
 

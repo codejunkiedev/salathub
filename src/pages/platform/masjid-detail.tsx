@@ -22,7 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui';
-import { ErrorAlert, PageHeader } from '@/components/common';
+import { ErrorAlert, MasjidAppStatusCard, PageHeader } from '@/components/common';
 import {
   BillingGrantDialog,
   BillingStatusBadge,
@@ -38,6 +38,7 @@ import {
 } from '@/components/platform';
 import {
   extendMasjidTrial,
+  getMasjidAppStatus,
   getMasjidMembers,
   getMasjidTaxExemptions,
   getPlatformMasjidBilling,
@@ -53,10 +54,12 @@ import {
   type ReviewAction,
   type ReviewDetails,
 } from '@/lib/supabase';
+import type { AppStatusFix } from '@/lib/app-status';
 import { useTrigger } from '@/hooks';
 import { PlatformRoutes } from '@/constants';
 import type {
   BillingGrant,
+  MasjidAppStatus,
   MasjidBilling,
   TaxExemptionCertificate,
   MasjidProfile,
@@ -143,6 +146,25 @@ function DocumentTile({ document }: { document: DocumentWithUrl }) {
   );
 }
 
+const FIX_ANCHORS: Partial<Record<AppStatusFix, { href: string; label: string }>> = {
+  verification: { href: '#verification', label: 'Change verification' },
+  suspension: { href: '#app-presence', label: 'Lift the suspension' },
+};
+
+const renderFix = (fix: AppStatusFix) => {
+  const anchor = FIX_ANCHORS[fix];
+  return anchor ? (
+    <a href={anchor.href} className='underline underline-offset-2'>
+      {anchor.label}
+    </a>
+  ) : (
+    <span className='text-muted-foreground'>
+      A masjid admin sets this in{' '}
+      {fix === 'listing' ? 'Settings → Alkhairia App' : 'Settings → Profile'}.
+    </span>
+  );
+};
+
 export default function PlatformMasjidDetail() {
   const { id = '' } = useParams();
   const [trigger, reload] = useTrigger();
@@ -155,6 +177,7 @@ export default function PlatformMasjidDetail() {
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<ReviewAction | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [appStatus, setAppStatus] = useState<MasjidAppStatus | null>(null);
   const [events, setEvents] = useState<VerificationEvent[]>([]);
   const [billing, setBilling] = useState<MasjidBilling | null>(null);
   const [grants, setGrants] = useState<BillingGrant[]>([]);
@@ -167,15 +190,23 @@ export default function PlatformMasjidDetail() {
 
     const load = async () => {
       try {
-        const [masjid, docs, masjidReports, masjidBilling, masjidCertificates, masjidEvents] =
-          await Promise.all([
-            getPlatformMasjid(id),
-            getMasjidDocuments(id),
-            getMasjidReports({ masjidId: id }),
-            getPlatformMasjidBilling(id),
-            getMasjidTaxExemptions(id),
-            getVerificationEvents(id),
-          ]);
+        const [
+          masjid,
+          docs,
+          masjidReports,
+          masjidBilling,
+          masjidCertificates,
+          masjidEvents,
+          masjidAppStatus,
+        ] = await Promise.all([
+          getPlatformMasjid(id),
+          getMasjidDocuments(id),
+          getMasjidReports({ masjidId: id }),
+          getPlatformMasjidBilling(id),
+          getMasjidTaxExemptions(id),
+          getVerificationEvents(id),
+          getMasjidAppStatus(id),
+        ]);
         const withUrls = await Promise.all(
           docs.map(async doc => ({
             ...doc,
@@ -191,6 +222,7 @@ export default function PlatformMasjidDetail() {
         setGrants(masjidBilling.grants);
         setCertificates(masjidCertificates);
         setEvents(masjidEvents);
+        setAppStatus(masjidAppStatus);
         if (!masjid) setError('Masjid not found');
       } catch (err) {
         console.error(err);
@@ -315,6 +347,8 @@ export default function PlatformMasjidDetail() {
 
       <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
         <div className='space-y-6'>
+          {appStatus && <MasjidAppStatusCard status={appStatus} renderFix={renderFix} />}
+
           <Card>
             <CardHeader>
               <CardTitle>Documents</CardTitle>
@@ -386,7 +420,7 @@ export default function PlatformMasjidDetail() {
         </div>
 
         <div className='space-y-6'>
-          <Card>
+          <Card id='verification' className='scroll-mt-20'>
             <CardHeader>
               <CardTitle>Verification</CardTitle>
               <CardDescription>
@@ -421,7 +455,7 @@ export default function PlatformMasjidDetail() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card id='app-presence' className='scroll-mt-20'>
             <CardHeader>
               <CardTitle>App presence</CardTitle>
               <CardDescription>
