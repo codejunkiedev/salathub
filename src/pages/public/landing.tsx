@@ -19,6 +19,7 @@ import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { AppRoutes, AuthRoutes, PublicRoutes } from '@/constants/routes';
 import { StoreBadges } from '@/components/common/store-badges';
 import { useAuthStore } from '@/store/auth-store';
+import { PricingSection } from './pricing-section';
 
 type Feature = { icon: LucideIcon; title: string; body: string };
 
@@ -130,9 +131,15 @@ export default function Landing() {
         <div className='mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6'>
           <Link to={PublicRoutes.Landing} className='flex items-center gap-2'>
             <img src='/icons/icon-192.png' alt='' className='h-8 w-8' />
-            <span className='text-lg font-semibold'>SalatHub</span>
+            <span className='text-lg font-semibold max-[389px]:sr-only'>SalatHub</span>
           </Link>
-          <nav className='flex items-center gap-2'>
+          <nav className='flex items-center gap-1 sm:gap-2'>
+            <a
+              href='#pricing'
+              className={buttonVariants({ variant: 'ghost', className: 'max-sm:px-2' })}
+            >
+              Pricing
+            </a>
             <ThemeToggle />
             {signedIn ? (
               <Link to={AppRoutes.Home} className={buttonVariants()}>
@@ -144,7 +151,7 @@ export default function Landing() {
                   to={AuthRoutes.Login}
                   className={buttonVariants({
                     variant: 'ghost',
-                    className: 'hidden sm:inline-flex',
+                    className: 'max-sm:hidden',
                   })}
                 >
                   Sign in
@@ -274,6 +281,8 @@ export default function Landing() {
             </ul>
           </div>
         </section>
+
+        <PricingSection signedIn={signedIn} />
 
         <section className='mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:py-24'>
           <h2 className='text-3xl font-bold tracking-tight'>Bring your masjid’s screens to life</h2>
