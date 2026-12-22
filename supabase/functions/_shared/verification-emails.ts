@@ -72,7 +72,7 @@ export const removedItemEmail = (
     [
       `Assalamu alaikum. After reports from app users, the SalatHub team removed ${label} from ${masjidName}'s feed in the Alkhairia app.`,
       `Reason: ${reason}`,
-      "It still shows on the masjid's screens. If you think this was a mistake, contact the SalatHub team.",
+      "It still shows on the masjid's screens. If you think this was a mistake, send us a request from the Support page of the console.",
     ],
     base
       ? { label: `Open ${ITEM_PAGES[kind]}`, url: `${base}/admin/${ITEM_PAGES[kind]}` }
