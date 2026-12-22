@@ -21,6 +21,7 @@ import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { AppRoutes, AuthRoutes, PublicRoutes } from '@/constants/routes';
 import { StoreBadges } from '@/components/common/store-badges';
 import { useAuthStore } from '@/store/auth-store';
+import { cn } from '@/utils/general';
 import { HeroSlider } from './hero-slider';
 import { PricingSection } from './pricing-section';
 
@@ -74,6 +75,9 @@ const STEPS = [
   },
 ];
 
+const NAV_LINK =
+  'inline-flex h-10 items-center whitespace-nowrap rounded-full px-2 text-sm font-semibold outline-none transition-colors hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:px-4';
+
 function scrollToPricing(e: MouseEvent<HTMLAnchorElement>) {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
@@ -95,11 +99,7 @@ export default function Landing() {
             <Logo nameClassName='max-[429px]:sr-only' />
           </Link>
           <nav className='flex items-center gap-1 sm:gap-2'>
-            <a
-              href='#pricing'
-              onClick={scrollToPricing}
-              className={buttonVariants({ variant: 'ghost', className: 'max-sm:px-2' })}
-            >
+            <a href='#pricing' onClick={scrollToPricing} className={NAV_LINK}>
               Pricing
             </a>
             {signedIn ? (
@@ -108,13 +108,7 @@ export default function Landing() {
               </Link>
             ) : (
               <>
-                <Link
-                  to={AuthRoutes.Login}
-                  className={buttonVariants({
-                    variant: 'ghost',
-                    className: 'max-sm:hidden',
-                  })}
-                >
+                <Link to={AuthRoutes.Login} className={cn(NAV_LINK, 'max-sm:hidden')}>
                   Sign in
                 </Link>
                 <Link to={AuthRoutes.Register} className={buttonVariants()}>
