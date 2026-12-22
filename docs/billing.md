@@ -23,6 +23,7 @@ These live in Stripe, not in the repo, so changing them in the dashboard changes
 
 - **One tiered price, billed per screen.** Pro is a single yearly graduated price: screens 1–5 together cost a flat fee, and each screen from the 6th is added per screen. The subscription's quantity is the total number of screens. A separate "extra screen" product won't work: Stripe's portal can't change quantities on a subscription with two products.
 - **Prices are found by lookup key, never by id.** Checkout uses `salathub_pro_yearly` (`PRO_PRICE_LOOKUP_KEY` in `supabase/functions/_shared/stripe.ts`). The regular extra-screen price sits inactive under `salathub_pro_yearly_regular`; withdrawing the launch price means activating it and transferring the `salathub_pro_yearly` key to it. Masjids that bought at the launch price keep it at renewal.
+- **List prices are repeated in `src/constants/plans.ts`**, with the plan features, for showing before a masjid pays. Change them with the Stripe price and `plan_rules`. A subscribed masjid sees its own price, read from Stripe.
 - **Currencies.** Each price carries USD, CAD and PKR. A masjid's currency comes from its timezone (`billing_currency_for_timezone()`) and is fixed once it has a Stripe customer, because Stripe locks a customer's currency.
 - **Customer portal.** The default configuration allows card updates, invoices, name/email/address/tax ID, cancelling at the end of the period, and changing the screen quantity from 5 to 99 with pro-rata charges invoiced at once.
 - **Managed Payments stays off.** The account has it on by default; Checkout turns it off for each session (`managed_payments: { enabled: false }` in the `billing` function), because it rejects our Terms checkbox and auto-renewal wording and would make Stripe the seller.
@@ -34,7 +35,7 @@ These live in Stripe, not in the repo, so changing them in the dashboard changes
 
 | Function         | Called by                 | Does                                                                                           |
 | ---------------- | ------------------------- | ---------------------------------------------------------------------------------------------- |
-| `billing`        | Billing page, admins only | Creates a Checkout session (`checkout`) or a portal session (`portal`) for the caller's masjid |
+| `billing`        | Billing page, admins only | Creates a Checkout session (`checkout`) or a portal session (`portal`) for the caller's masjid, or reads its price, next payment and invoices from Stripe (`summary`) |
 | `stripe-webhook` | Stripe, signed            | Keeps `masjid_billing` in step with Stripe                                                     |
 | `billing-jobs`   | pg_cron, hourly           | Trial and free-Pro reminder emails; expires tax-exemption certificates                         |
 | `tax-exemptions` | Platform admins           | Approves or rejects a certificate, then updates the Stripe customer                            |

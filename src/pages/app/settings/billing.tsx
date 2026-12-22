@@ -11,13 +11,13 @@ import {
   Gift,
   Sparkles,
 } from 'lucide-react';
-import { Button, Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
+import { Button, Card, CardHeader, CardTitle } from '@/components/ui';
 import { PageHeader } from '@/components/common';
-import { TaxExemptionCard } from '@/components/settings';
-import { countMasjidScreens, getBillingUrl, getPlanRules } from '@/lib/supabase';
+import { InvoicesCard, PlanDetailsCard, TaxExemptionCard } from '@/components/settings';
+import { countMasjidScreens, getBillingSummary, getBillingUrl, getPlanRules } from '@/lib/supabase';
 import { useMasjidBilling } from '@/hooks';
 import { AppRoutes } from '@/constants';
-import type { MasjidBilling, PlanRules } from '@/types';
+import type { BillingSummary, MasjidBilling, PlanRules } from '@/types';
 import { trialDaysLeft } from '@/utils';
 
 const POLL_INTERVAL_MS = 3000;
@@ -55,7 +55,8 @@ function StatusCard({ billing }: { billing: MasjidBilling }) {
         >
           <p>The masjid has Pro at no cost until {date(billing.granted_until)}.</p>
           <p>
-            To keep Pro after that, upgrade before then. Upgrading starts a paid year straight away.
+            After that the masjid moves to the Free plan unless you upgrade. Nothing is deleted.
+            Upgrading starts a paid year straight away.
           </p>
         </StatusLayout>
       );
@@ -126,29 +127,13 @@ function StatusLayout({
   );
 }
 
-function Detail({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className='flex items-center justify-between gap-4 py-2 text-sm'>
-      <dt className='text-muted-foreground'>{label}</dt>
-      <dd className='font-medium text-right'>{value}</dd>
-    </div>
-  );
-}
-
-const STATUS_LABELS: Record<MasjidBilling['status'], string> = {
-  none: 'Free plan',
-  trial: 'Trial',
-  active: 'Active',
-  cancelled: 'Ends at the end of the year',
-  payment_failed: 'Payment failed',
-  granted: 'Free from SalatHub',
-};
-
 export default function Billing() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { billing, refresh } = useMasjidBilling();
   const [rules, setRules] = useState<PlanRules[] | null>(null);
   const [screensUsed, setScreensUsed] = useState<number | null>(null);
+  const [summary, setSummary] = useState<BillingSummary | null>(null);
+  const [summaryFailed, setSummaryFailed] = useState(false);
   const [opening, setOpening] = useState<'checkout' | 'portal' | null>(null);
   const [awaitingPayment, setAwaitingPayment] = useState(
     () => searchParams.get('checkout') === 'success'
@@ -165,6 +150,26 @@ export default function Billing() {
         toast.error('Failed to load billing details');
       });
   }, []);
+
+  const customerId = billing?.stripe_customer_id;
+  const billingStatus = billing?.status;
+  useEffect(() => {
+    if (!customerId) return;
+    let cancelled = false;
+    getBillingSummary()
+      .then(loaded => {
+        if (cancelled) return;
+        setSummary(loaded);
+        setSummaryFailed(false);
+      })
+      .catch(error => {
+        console.error('Error loading billing summary:', error);
+        if (!cancelled) setSummaryFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [customerId, billingStatus]);
 
   // Back from Stripe checkout: the webhook updates the plan within seconds.
   useEffect(() => {
@@ -208,12 +213,16 @@ export default function Billing() {
   };
 
   const planRules = billing && rules?.find(r => r.plan === billing.plan);
-  const includedScreens = planRules
-    ? planRules.included_screens + (billing?.plan === 'pro' ? billing.extra_screens : 0)
-    : null;
   const canUpgrade =
     billing?.status === 'none' || billing?.status === 'trial' || billing?.status === 'granted';
-  const canManage = !!billing?.stripe_customer_id;
+  const canManage = !!customerId;
+  const isFree = billing?.plan === 'free';
+
+  const upgradeButton = (
+    <Button onClick={() => open('checkout')} disabled={opening !== null}>
+      {opening === 'checkout' ? 'Opening checkout…' : 'Upgrade to Pro'}
+    </Button>
+  );
 
   return (
     <div className='container mx-auto pb-2 md:pb-8 space-y-6'>
@@ -227,7 +236,7 @@ export default function Billing() {
       </div>
       <PageHeader title='Billing' description="The masjid's SalatHub plan and payments." />
 
-      {!billing || !rules || screensUsed === null ? (
+      {!billing || !planRules || screensUsed === null ? (
         <div className='animate-pulse bg-muted rounded-lg h-72'></div>
       ) : (
         <>
@@ -242,35 +251,18 @@ export default function Billing() {
             <StatusCard billing={billing} />
           )}
 
-          <Card>
-            <CardContent>
-              <dl className='divide-y'>
-                <Detail label='Plan' value={billing.plan === 'pro' ? 'Pro' : 'Free'} />
-                <Detail label='Status' value={STATUS_LABELS[billing.status]} />
-                {billing.status === 'trial' && (
-                  <Detail label='Trial ends' value={date(billing.trial_ends_at)} />
-                )}
-                {(billing.status === 'active' || billing.status === 'payment_failed') && (
-                  <Detail label='Renews' value={date(billing.renews_at)} />
-                )}
-                {billing.status === 'granted' && (
-                  <Detail label='Free until' value={date(billing.granted_until)} />
-                )}
-                {billing.status === 'cancelled' && (
-                  <Detail label='Pro ends' value={date(billing.renews_at)} />
-                )}
-                <Detail label='Screens' value={`${screensUsed} of ${includedScreens} in use`} />
-              </dl>
-            </CardContent>
-          </Card>
+          <PlanDetailsCard
+            billing={billing}
+            rules={planRules}
+            screensUsed={screensUsed}
+            summary={summary}
+            summaryFailed={summaryFailed}
+            upgrade={canUpgrade && upgradeButton}
+          />
 
-          {(canUpgrade || canManage) && (
+          {((canUpgrade && !isFree) || canManage) && (
             <div className='flex flex-col gap-3 sm:flex-row'>
-              {canUpgrade && (
-                <Button onClick={() => open('checkout')} disabled={opening !== null}>
-                  {opening === 'checkout' ? 'Opening checkout…' : 'Upgrade to Pro'}
-                </Button>
-              )}
+              {canUpgrade && !isFree && upgradeButton}
               {canManage && (
                 <Button
                   variant={canUpgrade ? 'outline' : 'default'}
@@ -289,6 +281,8 @@ export default function Billing() {
               the number of screens or cancel.
             </p>
           )}
+
+          {canManage && summary && <InvoicesCard invoices={summary.invoices} />}
 
           {billing.currency === 'usd' && <TaxExemptionCard />}
         </>
