@@ -15,6 +15,8 @@ export * from './useWakeLock';
 export * from './useScreenHeartbeat';
 export * from './useOnlineStatus';
 export * from './useRealtimeRefresh';
+export * from './useSupportRefresh';
+export * from './useUnseenSupportReplies';
 export * from './useBackgroundImages';
 export * from './useUserBackgrounds';
 export * from './useCanvasSnapshot';

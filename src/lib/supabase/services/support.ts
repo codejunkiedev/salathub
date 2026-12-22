@@ -13,7 +13,8 @@ import { captureSupabaseError } from '@/lib/sentry';
 export const SUPPORT_SCREENSHOT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const SCREENSHOT_MAX_SIZE = 5 * 1024 * 1024;
 
-const WITH_REPLIES = '*, replies:support_replies(id, message, created_at)';
+const WITH_REPLIES =
+  '*, replies:support_replies(id, message, screenshot_path, from_team, created_by_email, created_at)';
 const WITH_MASJID = `${WITH_REPLIES}, masjid:masjid_profiles(id, name, area, logo_url)`;
 
 const invokeSupport = async (
@@ -40,13 +41,13 @@ export function checkSupportScreenshot(file: File) {
   if (file.size > SCREENSHOT_MAX_SIZE) throw new Error('Screenshots can be up to 5 MB');
 }
 
-export async function sendSupportRequest(
-  topic: SupportTopic,
-  message: string,
+/** Uploads the screenshot, if any, and removes it again when the message fails to send. */
+async function sendWithScreenshot(
+  body: Record<string, unknown>,
   screenshot: File | null
 ): Promise<void> {
   if (!screenshot) {
-    await invokeSupport({ action: 'create', topic, message });
+    await invokeSupport(body);
     return;
   }
 
@@ -66,14 +67,30 @@ export async function sendSupportRequest(
   }
 
   try {
-    await invokeSupport({ action: 'create', topic, message, screenshot_path: path });
+    await invokeSupport({ ...body, screenshot_path: path });
   } catch (err) {
     await bucket.remove([path]);
     throw err;
   }
 }
 
-/** Newest first. The signed-in admin's masjid, unless a platform admin asks for another. */
+export const sendSupportRequest = (topic: SupportTopic, message: string, screenshot: File | null) =>
+  sendWithScreenshot({ action: 'create', topic, message }, screenshot);
+
+/** The masjid's reply. Reopens the request and emails our team. */
+export const followUpSupportRequest = (
+  requestId: string,
+  message: string,
+  screenshot: File | null
+) => sendWithScreenshot({ action: 'follow_up', request_id: requestId, message }, screenshot);
+
+/** For the masjid's admins; our team uses setSupportRequestStatus. */
+export async function closeSupportRequest(requestId: string): Promise<void> {
+  const { error } = await supabase.rpc('close_support_request', { p_request_id: requestId });
+  if (error) throw error;
+}
+
+/** Latest activity first. The signed-in admin's masjid, unless a platform admin asks for another. */
 export async function getMasjidSupportRequests(masjidId?: string): Promise<SupportRequest[]> {
   const id = masjidId ?? (await getMasjidMembership()).masjid_id;
 
@@ -81,21 +98,21 @@ export async function getMasjidSupportRequests(masjidId?: string): Promise<Suppo
     .from(SupabaseTables.SupportRequests)
     .select(WITH_REPLIES)
     .eq('masjid_id', id)
-    .order('created_at', { ascending: false })
+    .order('last_message_at', { ascending: false })
     .order('created_at', { referencedTable: 'replies' });
 
   if (error) throw error;
   return (data ?? []) as SupportRequest[];
 }
 
-/** Every masjid's requests, newest first. Platform admins only. */
+/** Every masjid's requests, latest activity first. Platform admins only. */
 export async function getSupportInbox(
   status: SupportStatus | null
 ): Promise<PlatformSupportRequest[]> {
   let query = supabase
     .from(SupabaseTables.SupportRequests)
     .select(WITH_MASJID)
-    .order('created_at', { ascending: false });
+    .order('last_message_at', { ascending: false });
   if (status) query = query.eq('status', status);
 
   const { data, error } = await query;
@@ -132,6 +149,17 @@ export async function setSupportRequestStatus(
     p_status: status,
   });
   if (error) throw error;
+}
+
+export async function markSupportRequestSeen(requestId: string): Promise<void> {
+  const { error } = await supabase.rpc('mark_support_request_seen', { p_request_id: requestId });
+  if (error) throw error;
+}
+
+export async function countUnseenSupportReplies(): Promise<number> {
+  const { data, error } = await supabase.rpc('count_unseen_support_replies');
+  if (error) throw error;
+  return data ?? 0;
 }
 
 /** A short-lived link, since the bucket is private. */

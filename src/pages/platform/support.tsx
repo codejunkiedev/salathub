@@ -13,6 +13,7 @@ import {
 } from '@/components/common';
 import { MasjidCell } from '@/components/platform';
 import { getSupportInbox } from '@/lib/supabase';
+import { useSupportRefresh } from '@/hooks';
 import { PlatformRoutes, SUPPORT_STATUS_LABELS, SUPPORT_TOPIC_LABELS } from '@/constants';
 import type { PlatformSupportRequest, SupportStatus } from '@/types';
 import { cn } from '@/utils';
@@ -48,10 +49,10 @@ const COLUMNS: Column<PlatformSupportRequest>[] = [
     render: (_, item) => SUPPORT_TOPIC_LABELS[item.topic],
   },
   {
-    key: 'created_at',
-    name: 'Date',
+    key: 'last_message_at',
+    name: 'Last activity',
     width: 'w-[12%]',
-    render: (_, item) => format(new Date(item.created_at), 'd MMM yyyy'),
+    render: (_, item) => format(new Date(item.last_message_at), 'd MMM yyyy'),
   },
   {
     key: 'status',
@@ -63,6 +64,7 @@ const COLUMNS: Column<PlatformSupportRequest>[] = [
 
 export default function PlatformSupport() {
   const navigate = useNavigate();
+  const refreshKey = useSupportRefresh();
   const [filter, setFilter] = useState<SupportStatus | null>(null);
   const [requests, setRequests] = useState<PlatformSupportRequest[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -71,24 +73,26 @@ export default function PlatformSupport() {
     let cancelled = false;
     getSupportInbox(filter)
       .then(loaded => {
-        if (!cancelled) setRequests(loaded);
+        if (cancelled) return;
+        setRequests(loaded);
+        setError(null);
       })
       .catch(err => {
         console.error(err);
         if (cancelled) return;
         setError('Failed to load the support requests');
-        setRequests([]);
+        setRequests(prev => prev ?? []);
       });
     return () => {
       cancelled = true;
     };
-  }, [filter]);
+  }, [filter, refreshKey]);
 
   return (
     <div className='space-y-6'>
       <PageHeader
         title='Support'
-        description='Requests masjids sent from their console, newest first.'
+        description='Requests masjids sent from their console, latest activity first.'
         showAddButton={false}
       />
       <ErrorAlert message={error} onClose={() => setError(null)} />

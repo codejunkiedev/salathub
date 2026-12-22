@@ -18,11 +18,10 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { AppRoutes, PlatformRoutes } from '@/constants';
-import { ProBadge } from '@/components/common';
-import { usePlan } from '@/hooks';
+import { ProBadge, UnseenCount } from '@/components/common';
 import { Button } from '@/components/ui';
 import { cn } from '@/utils';
-import { useSidebarState } from '@/hooks';
+import { usePlan, useSidebarState, useUnseenSupportReplies } from '@/hooks';
 import { useAuthStore } from '@/store';
 
 interface SidebarProps {
@@ -57,6 +56,7 @@ export default function Sidebar({ onClose, isMobile = false }: SidebarProps) {
   const isAdmin = role === 'admin';
   const needsOnboarding = !masjidId;
   const { hasFeature } = usePlan();
+  const unseenReplies = useUnseenSupportReplies(isAdmin && !needsOnboarding);
 
   const contentNavItems = needsOnboarding
     ? []
@@ -141,10 +141,17 @@ export default function Sidebar({ onClose, isMobile = false }: SidebarProps) {
             label: 'Support',
             path: AppRoutes.Support,
             icon: <LifeBuoy size={20} />,
+            unseen: unseenReplies,
           },
         ];
 
-  const allNavItems: { label: string; path: string; icon: React.ReactNode; feature?: string }[] = [
+  const allNavItems: {
+    label: string;
+    path: string;
+    icon: React.ReactNode;
+    feature?: string;
+    unseen?: number;
+  }[] = [
     {
       label: 'Home',
       path: AppRoutes.Home,
@@ -231,7 +238,7 @@ export default function Sidebar({ onClose, isMobile = false }: SidebarProps) {
                   <NavLink
                     to={item.path}
                     className={cn(
-                      'flex items-center rounded-md px-3 py-2.5 transition-all',
+                      'relative flex items-center rounded-md px-3 py-2.5 transition-all',
                       isActive
                         ? 'bg-white/15 text-white'
                         : 'text-[#d5e6e2] hover:bg-white/10 hover:text-white',
@@ -249,6 +256,12 @@ export default function Sidebar({ onClose, isMobile = false }: SidebarProps) {
                     >
                       {item.icon}
                     </span>
+                    {collapsed && !isMobile && (
+                      <UnseenCount
+                        count={item.unseen ?? 0}
+                        className='absolute right-0.5 top-0.5'
+                      />
+                    )}
                     <div
                       className={cn(
                         'flex min-w-0 items-center gap-2 transition-all duration-300 overflow-hidden',
@@ -258,6 +271,9 @@ export default function Sidebar({ onClose, isMobile = false }: SidebarProps) {
                       <span className='font-medium whitespace-nowrap truncate'>{item.label}</span>
                       {item.feature && !hasFeature(item.feature) && (
                         <ProBadge link={false} className='ml-auto shrink-0' />
+                      )}
+                      {(!collapsed || isMobile) && (
+                        <UnseenCount count={item.unseen ?? 0} className='ml-auto' />
                       )}
                     </div>
                   </NavLink>

@@ -409,7 +409,8 @@ export default function PlatformMasjidDetail() {
                             {request.message}
                           </p>
                           <p className='text-muted-foreground'>
-                            {SUPPORT_TOPIC_LABELS[request.topic]} · {formatDate(request.created_at)}
+                            {SUPPORT_TOPIC_LABELS[request.topic]} ·{' '}
+                            {formatDate(request.last_message_at)}
                           </p>
                         </div>
                         <SupportStatusBadge status={request.status} />

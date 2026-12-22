@@ -22,14 +22,36 @@ export const newRequestEmail = (
     consoleLink('Open request', `/platform/support/${request.id}`)
   );
 
-export const replyEmail = (to: string[], masjidName: string, reply: string): Email =>
+export const followUpEmail = (
+  to: string[],
+  masjidName: string,
+  requestId: string,
+  message: string,
+  from?: string
+): Email =>
+  composeEmail(
+    to,
+    `${masjidName} replied to their support request`,
+    [
+      `${masjidName} replied to their support request${from ? `, from ${from}` : ''}.`,
+      ...lines(message),
+    ],
+    consoleLink('Open request', `/platform/support/${requestId}`)
+  );
+
+export const replyEmail = (
+  to: string[],
+  masjidName: string,
+  requestId: string,
+  reply: string
+): Email =>
   composeEmail(
     to,
     `SalatHub replied to ${masjidName}'s support request`,
     [
       'Assalamu alaikum. The SalatHub team replied to your support request:',
       ...lines(reply),
-      'If you need anything else, send a new request from the Support page. Replies to this email are not read.',
+      'To answer, reply from the Support page. Replies to this email are not read.',
     ],
-    consoleLink('Open Support', '/admin/support')
+    consoleLink('View and reply', `/admin/support?request=${requestId}`)
   );

@@ -21,7 +21,7 @@ import {
 import { ErrorAlert, SupportConversation } from '@/components/common';
 import { MasjidCell } from '@/components/platform';
 import { getSupportRequest, replyToSupportRequest, setSupportRequestStatus } from '@/lib/supabase';
-import { useTrigger } from '@/hooks';
+import { useSupportRefresh, useTrigger } from '@/hooks';
 import {
   PlatformRoutes,
   SUPPORT_MESSAGE_MAX,
@@ -35,6 +35,7 @@ const STATUSES = Object.keys(SUPPORT_STATUS_LABELS) as SupportStatus[];
 export default function PlatformSupportRequestDetail() {
   const { id = '' } = useParams();
   const [trigger, reload] = useTrigger();
+  const refreshKey = useSupportRefresh({ requestId: id });
   const [request, setRequest] = useState<PlatformSupportRequest | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +60,7 @@ export default function PlatformSupportRequestDetail() {
     return () => {
       cancelled = true;
     };
-  }, [id, trigger]);
+  }, [id, trigger, refreshKey]);
 
   const handleReply = async (e: FormEvent) => {
     e.preventDefault();
@@ -111,23 +112,33 @@ export default function PlatformSupportRequestDetail() {
               <CardTitle>{SUPPORT_TOPIC_LABELS[request.topic]}</CardTitle>
             </CardHeader>
             <CardContent className='space-y-6'>
-              <SupportConversation request={request} />
-              <form onSubmit={handleReply} className='space-y-3 border-t pt-6'>
-                <Label htmlFor='support-reply'>Reply</Label>
-                <Textarea
-                  id='support-reply'
-                  value={reply}
-                  onChange={e => setReply(e.target.value)}
-                  maxLength={SUPPORT_MESSAGE_MAX}
-                  className='min-h-32'
-                />
-                <p className='text-xs text-muted-foreground'>
-                  Shows on the masjid's Support page and is emailed to its admins.
+              <SupportConversation
+                request={request}
+                viewer='team'
+                masjidName={request.masjid?.name}
+              />
+              {request.status === 'closed' ? (
+                <p className='border-t pt-6 text-sm text-muted-foreground'>
+                  This request is closed. To reply, change its status to Open.
                 </p>
-                <Button type='submit' disabled={isSaving || !reply.trim()}>
-                  Send reply
-                </Button>
-              </form>
+              ) : (
+                <form onSubmit={handleReply} className='space-y-3 border-t pt-6'>
+                  <Label htmlFor='support-reply'>Reply</Label>
+                  <Textarea
+                    id='support-reply'
+                    value={reply}
+                    onChange={e => setReply(e.target.value)}
+                    maxLength={SUPPORT_MESSAGE_MAX}
+                    className='min-h-32'
+                  />
+                  <p className='text-xs text-muted-foreground'>
+                    Shows on the masjid's Support page and is emailed to its admins.
+                  </p>
+                  <Button type='submit' disabled={isSaving || !reply.trim()}>
+                    Send reply
+                  </Button>
+                </form>
+              )}
             </CardContent>
           </Card>
 
