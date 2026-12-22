@@ -34,13 +34,22 @@ export const rejectedEmail = (to: string[], masjidName: string, reason: string):
     verificationLink()
   );
 
-export const graceWarningEmail = (to: string[], masjidName: string, graceUntil: string): Email =>
+export const graceWarningEmail = (
+  to: string[],
+  masjidName: string,
+  graceUntil: string,
+  listed: boolean
+): Email =>
   composeEmail(
     to,
     `Verify ${masjidName} by ${formatDate(graceUntil)} to stay in the Alkhairia app`,
     [
       'Assalamu alaikum. The SalatHub team now verifies every masjid before it appears in the Alkhairia app, so people only follow genuine masjids.',
-      `${masjidName} is already listed and stays listed until ${formatDate(graceUntil)}. To stay listed after that, upload proof the masjid exists, a photo of the masjid and, if needed, a letter showing you represent it.`,
+      `${
+        listed
+          ? `${masjidName} is already listed and stays listed until ${formatDate(graceUntil)}.`
+          : `${masjidName} can be listed until ${formatDate(graceUntil)} without being verified. Turn listing on in Settings → Alkhairia App.`
+      } To stay listed after that, upload proof the masjid exists, a photo of the masjid and, if needed, a letter showing you represent it.`,
       "The masjid's screens are not affected and keep working as normal.",
     ],
     verificationLink()
