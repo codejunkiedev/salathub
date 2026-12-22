@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { Button, ErrorBox, PasswordStrengthMeter } from '@/components/ui';
 import { AuthField, AuthLayout, AuthLegalLinks, EmailSentNotice } from '@/components/common';
@@ -13,6 +13,8 @@ import type { AuthLocationState } from '@/types';
 
 export default function Register() {
   const state = useLocation().state as AuthLocationState | null;
+  const [searchParams] = useSearchParams();
+  const wantsPro = searchParams.get('plan') === 'pro';
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [emailTaken, setEmailTaken] = useState<boolean>(false);
@@ -78,7 +80,11 @@ export default function Register() {
   return (
     <AuthLayout
       title='Register your masjid'
-      description='Create your account, then set up your masjid.'
+      description={
+        wantsPro
+          ? 'Create your account, then set up your masjid. Pro is free for the first 30 days, with no card needed. Upgrade from Billing to keep it.'
+          : 'Create your account, then set up your masjid.'
+      }
     >
       {errorMessage && (
         <ErrorBox
