@@ -48,10 +48,10 @@ const COLUMNS: Column<PlatformSupportRequest>[] = [
     render: (_, item) => SUPPORT_TOPIC_LABELS[item.topic],
   },
   {
-    key: 'created_at',
-    name: 'Date',
+    key: 'last_message_at',
+    name: 'Last activity',
     width: 'w-[12%]',
-    render: (_, item) => format(new Date(item.created_at), 'd MMM yyyy'),
+    render: (_, item) => format(new Date(item.last_message_at), 'd MMM yyyy'),
   },
   {
     key: 'status',
@@ -88,7 +88,7 @@ export default function PlatformSupport() {
     <div className='space-y-6'>
       <PageHeader
         title='Support'
-        description='Requests masjids sent from their console, newest first.'
+        description='Requests masjids sent from their console, latest activity first.'
         showAddButton={false}
       />
       <ErrorAlert message={error} onClose={() => setError(null)} />
