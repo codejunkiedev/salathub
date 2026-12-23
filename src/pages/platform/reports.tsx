@@ -10,6 +10,9 @@ import {
   REPORT_RESOLUTION_LABELS,
   REPORT_TARGET_LABELS,
   ReasonDialog,
+  groupReports,
+  reasonCounts,
+  type ReportGroup,
   VerificationStatusBadge,
 } from '@/components/platform';
 import {
@@ -21,9 +24,9 @@ import {
   reviewMasjid,
   type ReportFilter,
 } from '@/lib/supabase';
-import { useTrigger } from '@/hooks';
+import { usePlatformRefresh, useTrigger } from '@/hooks';
 import { PLACEHOLDER_REPORT, PLACEHOLDER_REPORT_TARGET, PlatformRoutes } from '@/constants';
-import type { FeedItemKind, MasjidReport, ReportReason, ReportTarget } from '@/types';
+import type { FeedItemKind, MasjidReport, ReportTarget } from '@/types';
 import { cn } from '@/utils';
 
 const FILTERS: { value: ReportFilter; label: string }[] = [
@@ -32,41 +35,6 @@ const FILTERS: { value: ReportFilter; label: string }[] = [
   { value: 'dismissed', label: 'Dismissed' },
 ];
 
-/** Every report on one masjid or feed item, newest first. */
-interface ReportGroup {
-  key: string;
-  kind: MasjidReport['target_kind'];
-  targetId: string;
-  masjidId: string;
-  masjid: MasjidReport['masjid'];
-  reports: MasjidReport[];
-}
-
-const groupReports = (reports: MasjidReport[]): ReportGroup[] => {
-  const groups = new Map<string, ReportGroup>();
-  for (const report of reports) {
-    const key = `${report.target_kind}:${report.target_id}`;
-    const group = groups.get(key);
-    if (group) group.reports.push(report);
-    else
-      groups.set(key, {
-        key,
-        kind: report.target_kind,
-        targetId: report.target_id,
-        masjidId: report.masjid_id,
-        masjid: report.masjid,
-        reports: [report],
-      });
-  }
-  return [...groups.values()];
-};
-
-const reasonCounts = (reports: MasjidReport[]) => {
-  const counts = new Map<ReportReason, number>();
-  for (const r of reports) counts.set(r.reason, (counts.get(r.reason) ?? 0) + 1);
-  return [...counts.entries()].sort((a, b) => b[1] - a[1]);
-};
-
 const LOADING_GROUP = groupReports([PLACEHOLDER_REPORT])[0];
 const noop = () => {};
 
@@ -74,6 +42,7 @@ type Dialog = { group: ReportGroup; mode: 'remove' | 'suspend' } | null;
 
 export default function PlatformReports() {
   const [trigger, reload] = useTrigger();
+  const { refresh } = usePlatformRefresh();
   const [filter, setFilter] = useState<ReportFilter>('open');
   const [reports, setReports] = useState<MasjidReport[] | null>(null);
   const [targets, setTargets] = useState<Map<string, ReportTarget>>(new Map());
@@ -110,6 +79,7 @@ export default function PlatformReports() {
       await action();
       setDialog(null);
       reload();
+      refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Action failed');
     } finally {

@@ -56,6 +56,7 @@ import {
   AppSupport,
   MasjidFollow,
   Landing,
+  PlatformOverview,
   PlatformQueue,
   PlatformMasjids,
   PlatformMasjidDetail,
@@ -115,7 +116,7 @@ export default function Navigation() {
 
   // A platform admin who runs no masjid has nothing in the masjid console.
   const platformOnly = isPlatformAdmin && !masjidId;
-  const home = platformOnly ? PlatformRoutes.Queue : AppRoutes.Home;
+  const home = platformOnly ? PlatformRoutes.Overview : AppRoutes.Home;
   const route = isLoggedInWithEmail
     ? home
     : isLoggedInWithCode
@@ -291,6 +292,7 @@ export default function Navigation() {
               )
             }
           >
+            <Route path={PlatformRoutes.Overview} element={<PlatformOverview />} />
             <Route path={PlatformRoutes.Queue} element={<PlatformQueue />} />
             <Route path={PlatformRoutes.Masjids} element={<PlatformMasjids />} />
             <Route path={PlatformRoutes.Masjid} element={<PlatformMasjidDetail />} />
@@ -304,7 +306,7 @@ export default function Navigation() {
               !isLoggedInWithEmail ? (
                 <RedirectToLogin remember={!hasSignedOut} />
               ) : platformOnly ? (
-                <Redirect to={PlatformRoutes.Queue} />
+                <Redirect to={PlatformRoutes.Overview} />
               ) : (
                 <AppLayout />
               )

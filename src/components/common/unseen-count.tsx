@@ -1,7 +1,14 @@
 import { cn } from '@/utils';
 
-/** A small number for unseen messages. Shows nothing at zero. */
-export function UnseenCount({ count, className }: { count: number; className?: string }) {
+interface UnseenCountProps {
+  count: number;
+  /** Read out after the number. Defaults to new replies. */
+  label?: string;
+  className?: string;
+}
+
+/** A small number for things waiting to be seen. Shows nothing at zero. */
+export function UnseenCount({ count, label, className }: UnseenCountProps) {
   if (count === 0) return null;
   return (
     <span
@@ -10,8 +17,8 @@ export function UnseenCount({ count, className }: { count: number; className?: s
         className
       )}
     >
-      {count > 9 ? '9+' : count}
-      <span className='sr-only'> new {count === 1 ? 'reply' : 'replies'}</span>
+      {count > 99 ? '99+' : count}
+      <span className='sr-only'> {label ?? (count === 1 ? 'new reply' : 'new replies')}</span>
     </span>
   );
 }

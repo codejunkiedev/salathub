@@ -1,5 +1,6 @@
 import { lazyWithReload } from '@/lib/lazy';
 
+export const PlatformOverview = lazyWithReload(() => import('./overview'));
 export const PlatformQueue = lazyWithReload(() => import('./queue'));
 export const PlatformMasjids = lazyWithReload(() => import('./masjids'));
 export const PlatformMasjidDetail = lazyWithReload(() => import('./masjid-detail'));

@@ -64,10 +64,13 @@ Logos upload to `masjid-logos/<masjid_id>/<timestamp>` so storage RLS can scope 
 
 `/platform`, for the SalatHub team only: users in `platform_admins`, added by hand with `INSERT INTO platform_admins (user_id) VALUES ('<auth user id>');`. Masjid users are sent back to the console. A platform admin with no masjid lands here after signing in; one who also runs a masjid gets a Platform link in the sidebar.
 
-- **Review queue**: pending submissions, longest waiting first.
-- **Masjids**: every masjid with its verification, app status and plan. A masjid's page shows its documents, its admins' names and emails, its reports, and the verify, reject, remove verification, grace period, suspend and restore actions, which work whatever the current status and whether or not documents were submitted. Each can carry a note for our team, and a History card lists every change. Several unverified masjids can be selected in the list and verified together. The page also has a Billing card to give free Pro until a date or extend a trial, with every change logged. A Tax exemption card opens, approves (with an optional expiry date) or rejects the masjid's certificates; pending ones are also listed on the review queue.
+- **Overview** (`/platform`): what needs attention (reviews, reports, support requests, failed payments, and trials, plans or grace periods ending in the next 14 days) and the main numbers. Counted in `services/platform-overview.ts`.
+- **Reviews** (`/platform/reviews`): pending submissions, longest waiting first.
+- **Masjids**: every masjid with its verification, app status and plan. A masjid's page shows its documents, its admins' names and emails, its reports, and the verify, reject, remove verification, grace period, suspend and restore actions, which work whatever the current status and whether or not documents were submitted. Each can carry a note for our team, and a History card lists every change. Several unverified masjids can be selected in the list and verified together. The page also has a Billing card to give free Pro until a date or extend a trial, with every change logged. A Tax exemption card opens, approves (with an optional expiry date) or rejects the masjid's certificates; pending ones are also listed under Reviews.
 - **Reports**: what app users reported, with the reported item, and a Resolve button.
 - **Support**: every masjid's requests. Opening one shows the conversation, a reply box and its status (open, answered, closed); replying marks it answered. A masjid's page lists its own.
+
+The sidebar counts what is waiting. Support requests update live; the rest is checked every minute, on navigation, on returning to the tab, and when a page calls `refresh()` from `usePlatformRefresh` after an action. `ConsoleShell` and `SidebarNav` are shared with the masjid console.
 
 Actions go through the `review-masjid` Edge Function, which checks `platform_admins`, makes the change as the caller so the decision records who made it, and emails the masjid's admins when verified or rejected. A failed email doesn't undo the decision; the reviewer is told.
 

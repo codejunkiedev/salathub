@@ -14,5 +14,6 @@ export * from './notifications';
 export * from './publishing';
 export * from './verification';
 export * from './platform';
+export * from './platform-overview';
 export * from './billing';
 export * from './support';

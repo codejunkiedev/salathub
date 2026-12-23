@@ -14,7 +14,7 @@ import {
   billingDate,
 } from '@/components/platform';
 import { getPlatformMasjids, reviewMasjid, type ReviewDetails } from '@/lib/supabase';
-import { useTrigger } from '@/hooks';
+import { usePlatformRefresh, useTrigger } from '@/hooks';
 import { PlatformRoutes } from '@/constants';
 import type { PlatformMasjid } from '@/types';
 import { cn } from '@/utils';
@@ -48,6 +48,7 @@ export default function PlatformMasjids() {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [search, setSearch] = useState('');
   const [trigger, reload] = useTrigger();
+  const { refresh } = usePlatformRefresh();
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
   const [isConfirming, setIsConfirming] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -111,6 +112,7 @@ export default function PlatformMasjids() {
     setIsVerifying(false);
     setIsConfirming(false);
     reload();
+    refresh();
   };
 
   const columns: Column<PlatformMasjid>[] = [

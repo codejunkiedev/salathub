@@ -95,7 +95,7 @@ export default function PlatformQueue() {
   return (
     <div className='space-y-6'>
       <PageHeader
-        title='Review queue'
+        title='Reviews'
         description='Masjids waiting for verification and tax-exemption certificates waiting for a decision, longest waiting first'
         showAddButton={false}
       />

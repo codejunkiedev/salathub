@@ -15,7 +15,8 @@ export enum PublicRoutes {
 }
 
 export enum PlatformRoutes {
-  Queue = '/platform',
+  Overview = '/platform',
+  Queue = '/platform/reviews',
   Masjids = '/platform/masjids',
   Masjid = '/platform/masjids/:id',
   Reports = '/platform/reports',

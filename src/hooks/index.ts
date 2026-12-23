@@ -17,6 +17,7 @@ export * from './useOnlineStatus';
 export * from './useRealtimeRefresh';
 export * from './useSupportRefresh';
 export * from './useUnseenSupportReplies';
+export * from './usePlatformRefresh';
 export * from './useBackgroundImages';
 export * from './useUserBackgrounds';
 export * from './useCanvasSnapshot';

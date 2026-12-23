@@ -63,7 +63,7 @@ import {
   type ReviewDetails,
 } from '@/lib/supabase';
 import type { AppStatusFix } from '@/lib/app-status';
-import { useTrigger } from '@/hooks';
+import { usePlatformRefresh, useTrigger } from '@/hooks';
 import {
   PLACEHOLDER_APP_STATUS,
   PLACEHOLDER_BILLING,
@@ -198,7 +198,12 @@ const renderFix = (fix: AppStatusFix) => {
 
 export default function PlatformMasjidDetail() {
   const { id = '' } = useParams();
-  const [trigger, reload] = useTrigger();
+  const [trigger, reloadPage] = useTrigger();
+  const { refresh } = usePlatformRefresh();
+  const reload = () => {
+    reloadPage();
+    refresh();
+  };
   const [loadedProfile, setProfile] = useState<MasjidProfile | null>(null);
   const [loadedVerification, setVerification] = useState<MasjidVerification | null>(null);
   const [documents, setDocuments] = useState<DocumentWithUrl[]>([]);
