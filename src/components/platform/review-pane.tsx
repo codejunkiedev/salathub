@@ -17,7 +17,7 @@ import {
   type PlatformReview,
 } from '@/lib/supabase';
 import { useLoaded } from '@/hooks';
-import { MasjidCell } from './masjid-cell';
+import { MasjidCell, MasjidCellSkeleton } from './masjid-cell';
 import { masjidPath } from './masjid-path';
 import { ContactList, DocumentList, MemberList, useMasjidReview } from './masjid';
 import { TaxExemptionReview } from './tax-exemption-review';
@@ -44,6 +44,24 @@ export function ReviewPane({ review, onDecided }: ReviewPaneProps) {
           </CardDescription>
         </div>
         <TaxExemptionReview certificates={[review.certificate]} onChange={onDecided} />
+      </CardContent>
+    </Card>
+  );
+}
+
+/** The pane's frame while the list loads, before we know what is being reviewed. */
+export function ReviewPaneSkeleton() {
+  return (
+    <Card className='lg:h-full' aria-hidden>
+      <CardHeader className='border-b'>
+        <div className='min-h-9 max-w-64 text-base'>
+          <MasjidCellSkeleton />
+        </div>
+      </CardHeader>
+      <CardContent className='min-h-0 flex-1 space-y-6 overflow-hidden'>
+        <Skeleton className='h-5 w-2/3' />
+        <Skeleton className='h-10' />
+        <Skeleton className='h-72' />
       </CardContent>
     </Card>
   );

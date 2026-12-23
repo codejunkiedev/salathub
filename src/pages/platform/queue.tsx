@@ -16,6 +16,7 @@ import {
   MasjidCell,
   MasjidCellSkeleton,
   ReviewPane,
+  ReviewPaneSkeleton,
   SPLIT_QUERY,
   SplitView,
 } from '@/components/platform';
@@ -46,6 +47,8 @@ export default function PlatformQueue() {
   const reviews = data?.filter(review => !decided.has(submissionId(review))) ?? null;
   const selected = reviews?.find(review => review.key === selectedKey);
   const firstKey = reviews?.[0]?.key;
+  // Until the list is here and its first review is picked, so the pane never starts out empty.
+  const isOpening = reviews ? !selectedKey && !!firstKey : !failed;
 
   const select = (key: string | undefined, replace = false) =>
     setSearchParams(key ? { [PARAM]: key } : {}, { replace });
@@ -122,6 +125,8 @@ export default function PlatformQueue() {
 
   const detail = selected ? (
     <ReviewPane key={selected.key} review={selected} onDecided={() => handleDecided(selected)} />
+  ) : isOpening ? (
+    <ReviewPaneSkeleton />
   ) : (
     reviews && (
       <Card className='justify-center lg:h-full'>
