@@ -3,7 +3,7 @@ import { format } from 'date-fns';
 import { Check } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
 import { formatPrice, PLAN_FEATURES, PLAN_PRICES } from '@/constants';
-import type { BillingSummary, MasjidBilling, PlanRules } from '@/types';
+import type { BillingSummary, MasjidBilling } from '@/types';
 
 const date = (value: string | null) => (value ? format(new Date(value), 'd MMM yyyy') : '—');
 
@@ -34,7 +34,7 @@ function Features({ title, items }: { title: string; items: string[] }) {
 
 interface PlanDetailsCardProps {
   billing: MasjidBilling;
-  rules: PlanRules;
+  includedScreens: number;
   screensUsed: number;
   /** What Stripe charges this masjid; null while loading or for one that never paid. */
   summary: BillingSummary | null;
@@ -45,7 +45,7 @@ interface PlanDetailsCardProps {
 
 export function PlanDetailsCard({
   billing,
-  rules,
+  includedScreens,
   screensUsed,
   summary,
   summaryFailed,
@@ -112,7 +112,7 @@ export function PlanDetailsCard({
             </>
           )}
 
-          <Detail label='Screens included'>{rules.included_screens}</Detail>
+          <Detail label='Screens included'>{includedScreens}</Detail>
           {isPro && (
             <Detail label='Extra screens'>
               {isSubscribed
@@ -121,7 +121,7 @@ export function PlanDetailsCard({
             </Detail>
           )}
           <Detail label='Screens in use'>
-            {screensUsed} of {rules.included_screens + extraScreens}
+            {screensUsed} of {includedScreens + extraScreens}
           </Detail>
         </dl>
 

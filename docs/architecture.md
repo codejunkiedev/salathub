@@ -107,7 +107,7 @@ src/
 │   ├── prayer-times/   # Admin prayer-times table & states
 │   ├── modals/         # Entity modals
 │   │   └── post-modal/        #   orientation → source → form flow
-│   ├── home/ layout/ skeletons/
+│   ├── home/ layout/
 │   └── error-boundary.tsx  auto-redirect-notice.tsx
 ├── constants/          # Routes, config enums, quran/hadith/custom-theme/slide-design
 ├── helpers/            # Background, font, custom-theme & localized-field resolution

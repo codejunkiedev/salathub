@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { Search } from 'lucide-react';
-import { Button, Card, CardContent, Checkbox, Input, Skeleton } from '@/components/ui';
-import { DataTable, ErrorAlert, PageHeader, type Column } from '@/components/common';
+import { Button, Card, CardContent, Checkbox, Input } from '@/components/ui';
+import { BadgeSkeleton, DataTable, ErrorAlert, PageHeader, type Column } from '@/components/common';
 import {
   BillingStatusBadge,
   MasjidCell,
+  MasjidCellSkeleton,
   VerificationActionDialog,
   VerificationStatusBadge,
   billingDate,
@@ -116,7 +117,8 @@ export default function PlatformMasjids() {
     {
       key: 'select',
       name: '',
-      width: 'w-[4%]',
+      width: 'w-[40px]',
+      skeleton: null,
       card: 'meta',
       render: (_, item) =>
         canBulkVerify(item) && (
@@ -132,14 +134,16 @@ export default function PlatformMasjids() {
     {
       key: 'name',
       name: 'Masjid',
-      width: 'w-[24%]',
+      width: 'w-auto',
       card: 'title',
+      skeleton: <MasjidCellSkeleton />,
       render: (_, item) => <MasjidCell masjid={item} />,
     },
     {
       key: 'status',
       name: 'Verification',
       width: 'w-[14%]',
+      skeleton: <BadgeSkeleton>Verified</BadgeSkeleton>,
       render: (_, item) => <VerificationStatusBadge verification={item.verification} />,
     },
     {
@@ -152,6 +156,7 @@ export default function PlatformMasjids() {
       key: 'billing',
       name: 'Plan',
       width: 'w-[16%]',
+      skeleton: <BadgeSkeleton>Pro trial</BadgeSkeleton>,
       render: (_, item) => <BillingStatusBadge billing={item.billing} />,
     },
     {
@@ -229,14 +234,13 @@ export default function PlatformMasjids() {
       )}
       <Card>
         <CardContent>
-          {masjids === null ? (
-            <Skeleton className='rounded-lg h-48' />
-          ) : visible.length === 0 ? (
+          {masjids !== null && visible.length === 0 ? (
             <p className='py-8 text-center text-sm text-muted-foreground'>No masjids match.</p>
           ) : (
             <DataTable
               columns={columns}
               data={visible}
+              isLoading={masjids === null}
               keyField='id'
               onRowClick={item => navigate(PlatformRoutes.Masjid.replace(':id', item.id))}
             />

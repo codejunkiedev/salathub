@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { format } from 'date-fns';
 import { LifeBuoy } from 'lucide-react';
-import { Button, Card, CardContent, Skeleton } from '@/components/ui';
+import { Button, Card, CardContent, SkeletonText } from '@/components/ui';
 import {
+  BadgeSkeleton,
   DataTable,
   EmptyState,
   ErrorAlert,
@@ -11,7 +12,7 @@ import {
   SupportStatusBadge,
   type Column,
 } from '@/components/common';
-import { MasjidCell } from '@/components/platform';
+import { MasjidCell, MasjidCellSkeleton } from '@/components/platform';
 import { getSupportInbox } from '@/lib/supabase';
 import { useSupportRefresh } from '@/hooks';
 import { PlatformRoutes, SUPPORT_STATUS_LABELS, SUPPORT_TOPIC_LABELS } from '@/constants';
@@ -31,6 +32,7 @@ const COLUMNS: Column<PlatformSupportRequest>[] = [
     key: 'masjid',
     name: 'Masjid',
     width: 'w-[30%]',
+    skeleton: <MasjidCellSkeleton />,
     render: (_, item) => item.masjid && <MasjidCell masjid={item.masjid} />,
   },
   {
@@ -39,7 +41,15 @@ const COLUMNS: Column<PlatformSupportRequest>[] = [
     width: 'w-[35%]',
     card: 'body',
     render: (_, item) => (
-      <p className='line-clamp-2 whitespace-normal wrap-anywhere'>{item.message}</p>
+      <div className='flex min-h-10 items-center'>
+        <p className='line-clamp-2 whitespace-normal wrap-anywhere'>{item.message}</p>
+      </div>
+    ),
+    skeleton: (
+      <>
+        <SkeletonText className='w-full' />
+        <SkeletonText className='w-2/3' />
+      </>
     ),
   },
   {
@@ -58,6 +68,7 @@ const COLUMNS: Column<PlatformSupportRequest>[] = [
     key: 'status',
     name: 'Status',
     width: 'w-[11%]',
+    skeleton: <BadgeSkeleton>Answered</BadgeSkeleton>,
     render: (_, item) => <SupportStatusBadge status={item.status} />,
   },
 ];
@@ -114,32 +125,29 @@ export default function PlatformSupport() {
         ))}
       </div>
 
-      {requests === null ? (
-        <Skeleton className='h-64 rounded-lg' />
-      ) : (
-        <Card>
-          <CardContent>
-            {requests.length === 0 ? (
-              <EmptyState
-                icon={<LifeBuoy className='h-6 w-6' />}
-                title='No requests'
-                description={
-                  filter
-                    ? `No ${SUPPORT_STATUS_LABELS[filter].toLowerCase()} requests.`
-                    : 'Requests from masjids will show here.'
-                }
-              />
-            ) : (
-              <DataTable
-                columns={COLUMNS}
-                data={requests}
-                keyField='id'
-                onRowClick={item => navigate(PlatformRoutes.SupportRequest.replace(':id', item.id))}
-              />
-            )}
-          </CardContent>
-        </Card>
-      )}
+      <Card>
+        <CardContent>
+          {requests?.length === 0 ? (
+            <EmptyState
+              icon={<LifeBuoy className='h-6 w-6' />}
+              title='No requests'
+              description={
+                filter
+                  ? `No ${SUPPORT_STATUS_LABELS[filter].toLowerCase()} requests.`
+                  : 'Requests from masjids will show here.'
+              }
+            />
+          ) : (
+            <DataTable
+              columns={COLUMNS}
+              data={requests ?? []}
+              isLoading={requests === null}
+              keyField='id'
+              onRowClick={item => navigate(PlatformRoutes.SupportRequest.replace(':id', item.id))}
+            />
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

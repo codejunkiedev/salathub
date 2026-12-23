@@ -21,7 +21,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Skeleton,
+  SkeletonMask,
 } from '@/components/ui';
 import { PageHeader } from '@/components/common';
 import {
@@ -34,7 +34,7 @@ import {
   VERIFICATION_MAX_FILE_SIZE,
 } from '@/lib/supabase';
 import { useMasjidVerification, useTrigger } from '@/hooks';
-import { AppRoutes } from '@/constants';
+import { AppRoutes, PLACEHOLDER_VERIFICATION } from '@/constants';
 import type { MasjidVerification, VerificationDocument, VerificationDocumentKind } from '@/types';
 
 const SECTIONS: {
@@ -347,7 +347,10 @@ export default function Verification() {
     };
   }, [documentsTrigger]);
 
-  const editable = verification?.status === 'not_submitted' || verification?.status === 'rejected';
+  const isLoading = !verification || documents === null;
+  const shownVerification = verification ?? PLACEHOLDER_VERIFICATION;
+  const editable =
+    shownVerification.status === 'not_submitted' || shownVerification.status === 'rejected';
   const has = (kind: VerificationDocumentKind) => documents?.some(d => d.kind === kind) ?? false;
   const canSubmit = editable && has('existence') && has('photo');
 
@@ -383,50 +386,44 @@ export default function Verification() {
         description="Our team checks every masjid before it appears in the Alkhairia app or can notify followers. The masjid's screens work as normal in the meantime."
       />
 
-      {!verification || documents === null ? (
-        <Skeleton className='rounded-lg h-96' />
-      ) : (
-        <>
-          <StatusCard verification={verification} />
+      <SkeletonMask loading={isLoading} className='space-y-6'>
+        <StatusCard verification={shownVerification} />
 
-          {SECTIONS.map(section => (
-            <DocumentSection
-              key={section.kind}
-              {...section}
-              documents={documents.filter(d => d.kind === section.kind)}
-              editable={editable}
-              onChange={reloadDocuments}
-            />
-          ))}
+        {SECTIONS.map(section => (
+          <DocumentSection
+            key={section.kind}
+            {...section}
+            documents={(documents ?? []).filter(d => d.kind === section.kind)}
+            editable={editable}
+            onChange={reloadDocuments}
+          />
+        ))}
 
-          {!editable && isSetup && (
-            <Button onClick={() => navigate(AppRoutes.Home)}>Continue</Button>
-          )}
+        {!editable && isSetup && <Button onClick={() => navigate(AppRoutes.Home)}>Continue</Button>}
 
-          {editable && (
-            <div className='flex flex-wrap items-center gap-3'>
-              <Button onClick={handleSubmit} disabled={!canSubmit || isSubmitting}>
-                {isSubmitting ? 'Submitting…' : 'Submit for review'}
+        {editable && (
+          <div className='flex flex-wrap items-center gap-3'>
+            <Button onClick={handleSubmit} disabled={!canSubmit || isSubmitting}>
+              {isSubmitting ? 'Submitting…' : 'Submit for review'}
+            </Button>
+            {isSetup && (
+              <Button variant='ghost' onClick={() => navigate(AppRoutes.Home)}>
+                Submit later
               </Button>
-              {isSetup && (
-                <Button variant='ghost' onClick={() => navigate(AppRoutes.Home)}>
-                  Submit later
-                </Button>
-              )}
-              {!canSubmit && (
-                <p className='text-sm text-muted-foreground'>
-                  Add proof the masjid exists and a photo to submit.
-                </p>
-              )}
-            </div>
-          )}
+            )}
+            {!canSubmit && (
+              <p className='text-sm text-muted-foreground'>
+                Add proof the masjid exists and a photo to submit.
+              </p>
+            )}
+          </div>
+        )}
 
-          <p className='text-xs text-muted-foreground'>
-            Only the masjid's admins and the SalatHub team can see these documents. They're deleted
-            90 days after a decision.
-          </p>
-        </>
-      )}
+        <p className='text-xs text-muted-foreground'>
+          Only the masjid's admins and the SalatHub team can see these documents. They're deleted 90
+          days after a decision.
+        </p>
+      </SkeletonMask>
     </div>
   );
 }

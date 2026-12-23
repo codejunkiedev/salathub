@@ -40,10 +40,10 @@ function Screenshot({ path }: { path: string }) {
   }, [path]);
 
   if (failed) return <p className='italic'>Couldn't load the screenshot.</p>;
-  if (!url) return <Skeleton className='h-40 w-56' />;
+  if (!url) return <Skeleton className='h-40 w-56 rounded-xl' />;
   return (
     <a href={url} target='_blank' rel='noopener noreferrer' className='block w-fit'>
-      <img src={url} alt='Attached screenshot' className='max-h-64 max-w-full rounded-xl' />
+      <img src={url} alt='Attached screenshot' className='h-40 w-56 rounded-xl object-cover' />
     </a>
   );
 }
@@ -99,6 +99,7 @@ function Avatar({ message }: { message: Message }) {
 function Bubble({ message, isOwn }: { message: Message; isOwn: boolean }) {
   return (
     <div
+      data-slot='bubble'
       className={cn(
         'w-fit max-w-full space-y-2 rounded-2xl px-3.5 py-2',
         isOwn ? 'rounded-tr-md bg-brand text-white' : 'rounded-tl-md bg-secondary text-foreground'

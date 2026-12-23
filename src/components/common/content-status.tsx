@@ -8,7 +8,7 @@ import {
   MonitorSmartphone,
   Smartphone,
 } from 'lucide-react';
-import { SimpleTooltip } from '@/components/ui';
+import { SimpleTooltip, Skeleton } from '@/components/ui';
 
 interface ContentStatusProps {
   published: boolean;
@@ -45,6 +45,16 @@ export function ContentStatus({
           <Ban className='h-4 w-4 text-destructive' />
         </StatusIcon>
       )}
+    </div>
+  );
+}
+
+export function ContentStatusSkeleton({ icons = 1 }: { icons?: number }) {
+  return (
+    <div className='flex items-center gap-2'>
+      {Array.from({ length: icons }, (_, i) => (
+        <Skeleton key={i} className='h-4 w-4 rounded-full' />
+      ))}
     </div>
   );
 }

@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
   Textarea,
-  Skeleton,
+  SkeletonMask,
 } from '@/components/ui';
 import {
   PageHeader,
@@ -38,8 +38,17 @@ import {
   SUPPORT_SCREENSHOT_TYPES,
 } from '@/lib/supabase';
 import { useSupportRefresh, useTrigger } from '@/hooks';
-import { SUPPORT_MESSAGE_MAX, SUPPORT_TOPIC_LABELS } from '@/constants';
+import {
+  PLACEHOLDER_SUPPORT_REQUEST,
+  SUPPORT_MESSAGE_MAX,
+  SUPPORT_TOPIC_LABELS,
+} from '@/constants';
 import type { SupportRequest, SupportTopic } from '@/types';
+
+const LOADING_REQUESTS: SupportRequest[] = [1, 2, 3].map(n => ({
+  ...PLACEHOLDER_SUPPORT_REQUEST,
+  id: String(n),
+}));
 
 const TOPICS = Object.keys(SUPPORT_TOPIC_LABELS) as SupportTopic[];
 
@@ -349,15 +358,13 @@ export default function Support() {
               <p className='text-sm text-destructive'>
                 Couldn't load your requests. Refresh the page to try again.
               </p>
-            ) : requests === null ? (
-              <Skeleton className='h-20 rounded-lg' />
-            ) : requests.length === 0 ? (
+            ) : requests?.length === 0 ? (
               <p className='text-sm text-muted-foreground'>
                 Requests your masjid sends will show here with our replies.
               </p>
             ) : (
-              <div className='divide-y'>
-                {requests.map(request => (
+              <SkeletonMask loading={requests === null} className='divide-y'>
+                {(requests ?? LOADING_REQUESTS).map(request => (
                   <button
                     key={request.id}
                     type='button'
@@ -379,7 +386,7 @@ export default function Support() {
                     <ChevronRight className='h-4 w-4 shrink-0 text-muted-foreground' />
                   </button>
                 ))}
-              </div>
+              </SkeletonMask>
             )}
           </CardContent>
         </Card>

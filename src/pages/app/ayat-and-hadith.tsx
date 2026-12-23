@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router';
 import { deleteAyatAndHadith, getAyatAndHadith } from '@/lib/supabase';
 import type { AyatAndHadith } from '@/types';
 import { AppRoutes } from '@/constants';
-import { TableSkeleton } from '@/components/skeletons';
 import {
   DeleteConfirmationModal,
   OrientationPickerModal,
@@ -14,12 +13,22 @@ import {
   ErrorAlert,
   EmptyState,
   ActionButtons,
+  BadgeSkeleton,
   DataTable,
   OrientationBadge,
+  OrientationBadgeSkeleton,
   ContentStatus,
+  ContentStatusSkeleton,
   type Column,
 } from '@/components/common';
-import { Badge, Popover, PopoverContent, PopoverTrigger, RemoteImage } from '@/components/ui';
+import {
+  Badge,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  RemoteImage,
+  Skeleton,
+} from '@/components/ui';
 import { BookOpen, FileImage } from 'lucide-react';
 import { useTrigger, usePublishToggle } from '@/hooks';
 import { toast } from 'sonner';
@@ -115,10 +124,11 @@ export default function AyatAndHadithPage() {
           </div>
         ),
       width: 'w-[120px]',
+      skeleton: <Skeleton className='h-14 w-24 rounded' />,
       render: value => (
         <Popover>
           <PopoverTrigger asChild>
-            <button type='button' className='cursor-zoom-in'>
+            <button type='button' className='block cursor-zoom-in'>
               <RemoteImage
                 src={value as string}
                 alt='Slide preview'
@@ -148,20 +158,24 @@ export default function AyatAndHadithPage() {
       name: 'Reference',
       card: 'title',
       width: 'w-auto',
-      render: (_, item) => <span>{formatSlideReference(item)}</span>,
+      render: (_, item) => (
+        <div className='line-clamp-2 whitespace-normal'>{formatSlideReference(item)}</div>
+      ),
     },
     {
       key: 'orientation',
       name: 'Orientation',
       card: 'meta',
-      width: 'w-[130px]',
+      width: 'w-[120px]',
+      skeleton: <OrientationBadgeSkeleton />,
       render: value => <OrientationBadge orientation={value as AyatAndHadith['orientation']} />,
     },
     {
       key: 'type',
       name: 'Type',
       card: 'meta',
-      width: 'w-[100px]',
+      width: 'w-[80px]',
+      skeleton: <BadgeSkeleton>Hadith</BadgeSkeleton>,
       render: value => {
         const type = value as AyatAndHadith['type'];
         return (
@@ -180,7 +194,8 @@ export default function AyatAndHadithPage() {
     {
       key: 'published_at',
       name: 'Status',
-      width: 'w-[90px]',
+      width: 'w-[64px]',
+      skeleton: <ContentStatusSkeleton />,
       render: value => <ContentStatus published={value !== null} />,
     },
   ];
@@ -195,9 +210,7 @@ export default function AyatAndHadithPage() {
 
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
-      {loading ? (
-        <TableSkeleton columns={columns} showRowNumbers={true} />
-      ) : items.length === 0 ? (
+      {!loading && items.length === 0 ? (
         <EmptyState
           icon={<BookOpen className='h-6 w-6 text-muted-foreground' />}
           title='No slides yet'
@@ -210,8 +223,8 @@ export default function AyatAndHadithPage() {
           columns={columns}
           data={items}
           keyField='id'
+          isLoading={loading}
           showRowNumbers={true}
-          actionsWidth='w-[14%]'
           renderActions={item => (
             <ActionButtons
               onEdit={() => handleEdit(item)}

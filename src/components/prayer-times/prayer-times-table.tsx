@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { getDaysInMonth } from 'date-fns';
 import {
   applySingleAdjustment,
   isFriday,
+  getCurrentDate,
   getCurrentDay,
   getAdjustedPrayerTime,
   getIshraqTime,
@@ -12,6 +14,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  SkeletonText,
   Table,
   TableBody,
   TableCell,
@@ -32,7 +35,8 @@ import type {
 } from '@/types';
 
 interface PrayerTimesTableProps {
-  prayerTimes: AlAdhanPrayerTimes[];
+  /** Null while loading, which shows placeholders in the same cells. */
+  prayerTimes: AlAdhanPrayerTimes[] | null;
   savedSettings: PrayerTimes | null;
   settings: Settings | null;
 }
@@ -116,17 +120,21 @@ export function PrayerTimesTable({ prayerTimes, savedSettings, settings }: Praye
     },
   ];
 
-  const currentMonth = prayerTimes[0]?.date?.gregorian?.month?.en;
-  const currentYear = prayerTimes[0]?.date?.gregorian?.year;
+  const currentMonth = prayerTimes?.[0]?.date?.gregorian?.month?.en;
+  const currentYear = prayerTimes?.[0]?.date?.gregorian?.year;
   // Date + Fajr + the solar columns (Starts only) + the rest.
   const columnCount = 2 + (category === 'starts' ? solarColumns.length : 0) + columns.length - 1;
 
   return (
-    <Card className='gap-0 overflow-hidden py-0'>
+    <Card className='gap-0 overflow-hidden py-0' aria-busy={!prayerTimes}>
       <CardHeader className='bg-primary/5 py-3'>
         <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
           <CardTitle className='text-base'>
-            Prayer Times for {currentMonth}, {currentYear}
+            {prayerTimes ? (
+              `Prayer Times for ${currentMonth}, ${currentYear}`
+            ) : (
+              <SkeletonText className='w-56' />
+            )}
           </CardTitle>
           <Tabs value={category} onValueChange={v => setCategory(v as AdjustmentCategory)}>
             <TabsList>
@@ -160,7 +168,17 @@ export function PrayerTimesTable({ prayerTimes, savedSettings, settings }: Praye
             </TableRow>
           </TableHeader>
           <TableBody>
-            {prayerTimes.map((day, index) => {
+            {!prayerTimes &&
+              Array.from({ length: getDaysInMonth(getCurrentDate()) }, (_, row) => (
+                <TableRow key={row}>
+                  {Array.from({ length: columnCount }, (_, cell) => (
+                    <TableCell key={cell}>
+                      <SkeletonText className={cell === 0 ? 'mx-auto w-6' : 'mx-auto w-14'} />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            {prayerTimes?.map((day, index) => {
               const dateStr = `${day.date.gregorian.year}-${day.date.gregorian.month.number.toString().padStart(2, '0')}-${day.date.gregorian.day}`;
               const isJummaDay = isFriday(dateStr);
 

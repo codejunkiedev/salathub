@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { StoreBadges } from '@/components/common/store-badges';
-import { buttonVariants, Skeleton } from '@/components/ui';
+import { buttonVariants, SkeletonMask } from '@/components/ui';
+import { PLACEHOLDER_PROFILE } from '@/constants';
 import { getPublicMasjid, type PublicMasjid } from '@/lib/supabase';
 import { ALKHAIRIA_APP_STORE_URL, devicePlatform, masjidAppUrl } from '@/helpers';
 
@@ -18,6 +19,8 @@ export default function MasjidFollow() {
   const validId = UUID_PATTERN.test(id);
   const [masjid, setMasjid] = useState<PublicMasjid | null>(null);
   const [status, setStatus] = useState<Status>(validId ? 'loading' : 'unavailable');
+
+  const shown = status === 'loading' ? PLACEHOLDER_PROFILE : masjid;
 
   const platform = devicePlatform();
   const iosAppLive = !!ALKHAIRIA_APP_STORE_URL;
@@ -49,8 +52,6 @@ export default function MasjidFollow() {
   return (
     <div className='flex min-h-screen items-center justify-center bg-background px-4 py-10'>
       <div className='w-full max-w-sm space-y-6 rounded-xl border bg-card p-6 text-center'>
-        {status === 'loading' && <Skeleton className='h-40 rounded-lg' />}
-
         {status === 'unavailable' && (
           <div className='space-y-2'>
             <h1 className='text-xl font-semibold'>This masjid is not available</h1>
@@ -60,18 +61,18 @@ export default function MasjidFollow() {
           </div>
         )}
 
-        {status === 'ready' && masjid && (
-          <>
+        {status !== 'unavailable' && shown && (
+          <SkeletonMask loading={status === 'loading'} className='space-y-6'>
             <div className='space-y-3'>
-              {masjid.logo_url && (
+              {shown.logo_url && (
                 <img
-                  src={masjid.logo_url}
+                  src={shown.logo_url}
                   alt=''
                   className='mx-auto h-20 w-20 rounded-full object-cover'
                 />
               )}
-              <h1 className='text-xl font-semibold'>{masjid.name}</h1>
-              {masjid.area && <p className='text-sm text-muted-foreground'>{masjid.area}</p>}
+              <h1 className='text-xl font-semibold'>{shown.name}</h1>
+              {shown.area && <p className='text-sm text-muted-foreground'>{shown.area}</p>}
             </div>
 
             <p className='text-sm text-muted-foreground'>
@@ -82,7 +83,7 @@ export default function MasjidFollow() {
             <div className='space-y-3'>
               {canOpenApp && (
                 <a
-                  href={masjidAppUrl(masjid.id)}
+                  href={masjidAppUrl(shown.id)}
                   className={buttonVariants({ className: 'w-full' })}
                 >
                   Open in Alkhairia
@@ -96,7 +97,7 @@ export default function MasjidFollow() {
                 </p>
               )}
             </div>
-          </>
+          </SkeletonMask>
         )}
       </div>
     </div>

@@ -16,13 +16,14 @@ import {
   SelectTrigger,
   SelectValue,
   Textarea,
-  Skeleton,
+  SkeletonMask,
 } from '@/components/ui';
 import { ErrorAlert, SupportConversation } from '@/components/common';
 import { MasjidCell } from '@/components/platform';
 import { getSupportRequest, replyToSupportRequest, setSupportRequestStatus } from '@/lib/supabase';
 import { useSupportRefresh, useTrigger } from '@/hooks';
 import {
+  PLACEHOLDER_SUPPORT_REQUEST,
   PlatformRoutes,
   SUPPORT_MESSAGE_MAX,
   SUPPORT_STATUS_LABELS,
@@ -92,7 +93,7 @@ export default function PlatformSupportRequestDetail() {
     }
   };
 
-  if (isLoading) return <Skeleton className='h-96 rounded-lg' />;
+  const shown = request ?? (isLoading ? PLACEHOLDER_SUPPORT_REQUEST : null);
 
   return (
     <div className='space-y-6'>
@@ -105,19 +106,18 @@ export default function PlatformSupportRequestDetail() {
       </Link>
       <ErrorAlert message={error} />
 
-      {request && (
-        <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]'>
+      {shown && (
+        <SkeletonMask
+          loading={isLoading}
+          className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]'
+        >
           <Card>
             <CardHeader>
-              <CardTitle>{SUPPORT_TOPIC_LABELS[request.topic]}</CardTitle>
+              <CardTitle>{SUPPORT_TOPIC_LABELS[shown.topic]}</CardTitle>
             </CardHeader>
             <CardContent className='space-y-6'>
-              <SupportConversation
-                request={request}
-                viewer='team'
-                masjidName={request.masjid?.name}
-              />
-              {request.status === 'closed' ? (
+              <SupportConversation request={shown} viewer='team' masjidName={shown.masjid?.name} />
+              {shown.status === 'closed' ? (
                 <p className='border-t pt-6 text-sm text-muted-foreground'>
                   This request is closed. To reply, change its status to Open.
                 </p>
@@ -144,18 +144,18 @@ export default function PlatformSupportRequestDetail() {
 
           <Card className='h-fit'>
             <CardContent className='space-y-5'>
-              {request.masjid && (
+              {shown.masjid && (
                 <Link
-                  to={PlatformRoutes.Masjid.replace(':id', request.masjid_id)}
+                  to={PlatformRoutes.Masjid.replace(':id', shown.masjid_id)}
                   className='block hover:underline underline-offset-2'
                 >
-                  <MasjidCell masjid={request.masjid} />
+                  <MasjidCell masjid={shown.masjid} />
                 </Link>
               )}
               <div className='space-y-2'>
                 <Label htmlFor='support-status'>Status</Label>
                 <Select
-                  value={request.status}
+                  value={shown.status}
                   onValueChange={value => handleStatus(value as SupportStatus)}
                   disabled={isSaving}
                 >
@@ -173,7 +173,7 @@ export default function PlatformSupportRequestDetail() {
               </div>
             </CardContent>
           </Card>
-        </div>
+        </SkeletonMask>
       )}
     </div>
   );

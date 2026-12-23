@@ -1,4 +1,14 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui';
+import {
+  Badge,
+  Skeleton,
+  SkeletonText,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui';
 import type { ReactNode } from 'react';
 import { useRef, useCallback } from 'react';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -27,6 +37,10 @@ export type CardRole = 'media' | 'title' | 'body' | 'meta' | 'field' | 'hidden';
 export type Column<T> = {
   key: string;
   name: string;
+  /**
+   * The layout is fixed, so this alone sets the column's width: longer text is
+   * cut off. Columns given `w-auto` share what the others leave.
+   */
   width: string;
   render?: (value: unknown, item: T) => ReactNode;
   className?: string;
@@ -38,6 +52,8 @@ export type Column<T> = {
   card?: CardRole;
   /** Used instead of `render` on the phone card. */
   renderCard?: (value: unknown, item: T) => ReactNode;
+  /** Shown while loading, as tall as what `render` gives. Defaults to one line of text. */
+  skeleton?: ReactNode;
 };
 
 type DataTableProps<T> = {
@@ -48,6 +64,14 @@ type DataTableProps<T> = {
   actionsWidth?: string;
   showRowNumbers?: boolean;
   rowNumberWidth?: string;
+  /** Below this the table scrolls sideways instead of squeezing its columns. */
+  minWidth?: string;
+  /** Shows placeholder rows in place of the data, with the same cells. */
+  isLoading?: boolean;
+  /** The actions of a placeholder row. Defaults to the four of ActionButtons. */
+  actionsSkeleton?: ReactNode;
+  cardSkeleton?: ReactNode;
+  cardFooterSkeleton?: ReactNode;
   isDraggable?: boolean;
   onOrderChange?: (items: T[]) => void;
   rowClassName?: (item: T) => string;
@@ -57,6 +81,45 @@ type DataTableProps<T> = {
   /** Shown on the left of the phone card's actions footer. */
   renderCardFooter?: (item: T) => ReactNode;
 };
+
+/** Rows to show while loading when there is no earlier data to go by. */
+const SKELETON_ROWS = 5;
+
+/** Placeholder for ActionButtons, or any row of small icon buttons. */
+export function ActionsSkeleton({
+  count = 4,
+  className = 'h-9 w-10',
+}: {
+  count?: number;
+  className?: string;
+}) {
+  return (
+    <div className='flex justify-center space-x-1'>
+      {Array.from({ length: count }, (_, i) => (
+        <Skeleton key={i} className={`${className} rounded-full`} />
+      ))}
+    </div>
+  );
+}
+
+/** A real badge, greyed out, so it is as big as one with this text. */
+export function BadgeSkeleton({ children }: { children: ReactNode }) {
+  return (
+    <Badge
+      variant='outline'
+      aria-hidden
+      className='animate-pulse border-transparent bg-skeleton text-transparent'
+    >
+      {children}
+    </Badge>
+  );
+}
+
+const columnSkeleton = <T,>(column: Column<T>) =>
+  column.skeleton !== undefined ? column.skeleton : <SkeletonText />;
+
+// Text in a cell must not spill over the next one.
+const DATA_CELL = 'overflow-hidden text-ellipsis';
 
 function SortableRow<T>({
   item,
@@ -105,10 +168,8 @@ function SortableRow<T>({
       )}
       {showRowNumbers && <TableCell className='text-muted-foreground'>{index + 1}</TableCell>}
       {columns.map(column => (
-        <TableCell key={column.key}>
-          {column.render
-            ? column.render(item[column.key as keyof T], item)
-            : (item[column.key as keyof T] as ReactNode)}
+        <TableCell key={column.key} className={DATA_CELL}>
+          {renderCell(column, item)}
         </TableCell>
       ))}
       {renderActions && <TableCell>{renderActions(item)}</TableCell>}
@@ -126,7 +187,8 @@ function renderCell<T>(column: Column<T>, item: T): ReactNode {
 }
 
 type RowCardProps<T> = {
-  item: T;
+  /** Null while loading. */
+  item: T | null;
   index: number;
   columns: Column<T>[];
   renderActions?: (item: T) => ReactNode;
@@ -136,6 +198,9 @@ type RowCardProps<T> = {
   dragHandle?: ReactNode;
   renderCard?: (item: T) => ReactNode;
   renderCardFooter?: (item: T) => ReactNode;
+  actionsSkeleton?: ReactNode;
+  cardSkeleton?: ReactNode;
+  cardFooterSkeleton?: ReactNode;
 };
 
 function RowCard<T>({
@@ -149,15 +214,26 @@ function RowCard<T>({
   dragHandle,
   renderCard,
   renderCardFooter,
+  actionsSkeleton,
+  cardSkeleton,
+  cardFooterSkeleton,
 }: RowCardProps<T>) {
   const hasTitle = columns.some(c => c.card === 'title');
   const roleOf = (column: Column<T>, i: number): CardRole =>
     column.card ?? (i === 0 && !hasTitle ? 'title' : 'field');
   const byRole = (role: CardRole) => columns.filter((c, i) => roleOf(c, i) === role);
-  const cell = (column: Column<T>) =>
-    column.renderCard
+  const cell = (column: Column<T>) => {
+    if (!item) {
+      return column.card === 'media' ? (
+        <Skeleton className='aspect-video w-full rounded-none' />
+      ) : (
+        columnSkeleton(column)
+      );
+    }
+    return column.renderCard
       ? column.renderCard(item[column.key as keyof T], item)
       : renderCell(column, item);
+  };
 
   const media = byRole('media');
   const title = byRole('title');
@@ -167,8 +243,8 @@ function RowCard<T>({
 
   return (
     <div
-      className={`overflow-hidden rounded-xl border bg-card ${rowClassName ? rowClassName(item) : ''} ${onRowClick ? 'cursor-pointer hover:bg-muted/30' : ''}`}
-      onClick={() => onRowClick?.(item)}
+      className={`overflow-hidden rounded-xl border bg-card ${item && rowClassName ? rowClassName(item) : ''} ${item && onRowClick ? 'cursor-pointer hover:bg-muted/30' : ''}`}
+      onClick={() => item && onRowClick?.(item)}
     >
       {media.map(column => (
         <div key={column.key} className='border-b bg-muted'>
@@ -179,7 +255,7 @@ function RowCard<T>({
       {renderCard ? (
         <div className='flex items-start gap-2 p-4'>
           {dragHandle}
-          <div className='min-w-0 flex-1'>{renderCard(item)}</div>
+          <div className='min-w-0 flex-1'>{item ? renderCard(item) : cardSkeleton}</div>
         </div>
       ) : (
         <div className='space-y-3 p-4'>
@@ -230,8 +306,8 @@ function RowCard<T>({
           className='flex items-center justify-between gap-3 border-t bg-muted/20 px-3 py-2'
           onClick={e => e.stopPropagation()}
         >
-          <div className='min-w-0 pl-1'>{renderCardFooter?.(item)}</div>
-          {renderActions?.(item)}
+          <div className='min-w-0 pl-1'>{item ? renderCardFooter?.(item) : cardFooterSkeleton}</div>
+          {renderActions && (item ? renderActions(item) : actionsSkeleton)}
         </div>
       )}
     </div>
@@ -271,16 +347,22 @@ function SortableRowCard<T>(props: RowCardProps<T> & { id: string }) {
 }
 
 /**
- * A generic data table component with optional drag-and-drop reordering
+ * A generic data table component with optional drag-and-drop reordering. It also
+ * draws its own loading state, so the placeholder has the table's exact columns.
  */
 export function DataTable<T>({
   columns,
   data,
   keyField,
   renderActions,
-  actionsWidth = 'w-[10%]',
+  actionsWidth = 'w-[188px]',
   showRowNumbers = false,
   rowNumberWidth = 'w-[5%]',
+  minWidth,
+  isLoading = false,
+  actionsSkeleton = <ActionsSkeleton />,
+  cardSkeleton,
+  cardFooterSkeleton,
   isDraggable = false,
   onOrderChange,
   rowClassName,
@@ -319,7 +401,38 @@ export function DataTable<T>({
 
   const showTable = useMediaQuery(TABLE_QUERY);
 
+  const skeletonRows = Array.from({ length: data.length || SKELETON_ROWS }, (_, i) => i);
+
   if (!showTable) {
+    if (isLoading) {
+      return (
+        <div className='space-y-3' role='status' aria-label='Loading'>
+          {skeletonRows.map(index => (
+            <RowCard<T>
+              key={index}
+              item={null}
+              index={index}
+              columns={columns}
+              renderActions={renderActions}
+              showRowNumbers={showRowNumbers}
+              renderCard={renderCard}
+              renderCardFooter={renderCardFooter}
+              actionsSkeleton={actionsSkeleton}
+              cardSkeleton={cardSkeleton}
+              cardFooterSkeleton={cardFooterSkeleton}
+              dragHandle={
+                isDraggable && (
+                  <span className='-m-1 p-1'>
+                    <Skeleton className='h-4 w-4' />
+                  </span>
+                )
+              }
+            />
+          ))}
+        </div>
+      );
+    }
+
     const cards = data.map((item, index) =>
       isDraggable ? (
         <SortableRowCard
@@ -351,14 +464,17 @@ export function DataTable<T>({
     );
 
     return isDraggable ? (
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext
-          items={data.map(item => String(item[keyField]))}
-          strategy={verticalListSortingStrategy}
-        >
-          <div className='space-y-3'>{cards}</div>
-        </SortableContext>
-      </DndContext>
+      // Keeps DndContext's hidden helpers from adding a gap to the page's spacing.
+      <div>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <SortableContext
+            items={data.map(item => String(item[keyField]))}
+            strategy={verticalListSortingStrategy}
+          >
+            <div className='space-y-3'>{cards}</div>
+          </SortableContext>
+        </DndContext>
+      </div>
     ) : (
       <div className='space-y-3'>{cards}</div>
     );
@@ -379,6 +495,38 @@ export function DataTable<T>({
     </TableHeader>
   );
 
+  if (isLoading) {
+    return (
+      <div className='overflow-x-auto' role='status' aria-label='Loading'>
+        <Table className='table-fixed' style={{ minWidth }}>
+          {headerContent}
+          <TableBody>
+            {skeletonRows.map(index => (
+              <TableRow key={index}>
+                {isDraggable && (
+                  <TableCell>
+                    <Skeleton className='m-1 h-4 w-4' />
+                  </TableCell>
+                )}
+                {showRowNumbers && (
+                  <TableCell>
+                    <SkeletonText className='w-3' />
+                  </TableCell>
+                )}
+                {columns.map(column => (
+                  <TableCell key={column.key} className={DATA_CELL}>
+                    {columnSkeleton(column)}
+                  </TableCell>
+                ))}
+                {renderActions && <TableCell>{actionsSkeleton}</TableCell>}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    );
+  }
+
   if (isDraggable) {
     return (
       <div className='overflow-x-auto'>
@@ -387,7 +535,7 @@ export function DataTable<T>({
             items={data.map(item => String(item[keyField]))}
             strategy={verticalListSortingStrategy}
           >
-            <Table>
+            <Table className='table-fixed' style={{ minWidth }}>
               {headerContent}
               <TableBody>
                 {data.map((item, index) => (
@@ -413,7 +561,7 @@ export function DataTable<T>({
 
   return (
     <div className='overflow-x-auto'>
-      <Table>
+      <Table className='table-fixed' style={{ minWidth }}>
         {headerContent}
         <TableBody>
           {data.map((item, index) => (
@@ -426,10 +574,8 @@ export function DataTable<T>({
                 <TableCell className='text-muted-foreground'>{index + 1}</TableCell>
               )}
               {columns.map(column => (
-                <TableCell key={column.key}>
-                  {column.render
-                    ? column.render(item[column.key as keyof T], item)
-                    : (item[column.key as keyof T] as ReactNode)}
+                <TableCell key={column.key} className={DATA_CELL}>
+                  {renderCell(column, item)}
                 </TableCell>
               ))}
               {renderActions && (

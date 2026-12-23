@@ -6,16 +6,18 @@ import {
   type DisplayScreenWithHeartbeat,
 } from '@/lib/supabase';
 import type { DisplayScreen } from '@/types';
-import { Badge, Button } from '@/components/ui';
-import { TableSkeleton } from '@/components/skeletons';
+import { Badge, Button, Skeleton, SkeletonText } from '@/components/ui';
 import { ScreenModal, DeleteConfirmationModal } from '@/components/modals';
 import {
   PageHeader,
   ErrorAlert,
   EmptyState,
   ActionButtons,
+  ActionsSkeleton,
+  BadgeSkeleton,
   DataTable,
   OrientationBadge,
+  OrientationBadgeSkeleton,
   ProFeatureNotice,
   type Column,
 } from '@/components/common';
@@ -127,10 +129,12 @@ export default function Screens() {
     {
       key: 'name',
       name: 'Name',
-      width: 'w-[22%]',
+      width: 'w-auto',
       render: (value, item) => (
-        <span className='flex flex-wrap items-center gap-2'>
-          <span className='font-medium'>{value as string}</span>
+        <span className='flex items-center gap-2'>
+          <span className='truncate font-medium' title={value as string}>
+            {value as string}
+          </span>
           {item.paused_at && (
             <Badge variant='outline' className='border-gold text-notice-foreground'>
               Paused
@@ -142,7 +146,13 @@ export default function Screens() {
     {
       key: 'code',
       name: 'Code',
-      width: 'w-[16%]',
+      width: 'w-[116px] xl:w-[14%]',
+      skeleton: (
+        <div className='flex items-center gap-2'>
+          <SkeletonText className='h-5 w-16' />
+          <Skeleton className='h-6 w-6 rounded-full' />
+        </div>
+      ),
       render: value => (
         <div className='flex items-center gap-2'>
           <code className='text-sm bg-muted px-2 py-0.5 rounded'>{value as string}</code>
@@ -169,19 +179,21 @@ export default function Screens() {
       key: 'orientation',
       name: 'Orientation',
       card: 'meta',
-      width: 'w-[12%]',
+      width: 'w-[118px] xl:w-[13%]',
+      skeleton: <OrientationBadgeSkeleton />,
       render: value => <OrientationBadge orientation={value as DisplayScreen['orientation']} />,
     },
     {
       key: 'slide_interval_seconds',
       name: 'Interval',
-      width: 'w-[8%]',
+      width: 'w-[68px] xl:w-[8%]',
       render: value => <span className='text-sm'>{(value as number) ?? 5}s</span>,
     },
     {
       key: 'show_prayer_times',
       name: 'Prayer Times',
-      width: 'w-[12%]',
+      width: 'w-[104px] xl:w-[11%]',
+      skeleton: <BadgeSkeleton>Yes</BadgeSkeleton>,
       render: value => (
         <Badge variant={value ? 'default' : 'secondary'}>{value ? 'Yes' : 'No'}</Badge>
       ),
@@ -189,7 +201,8 @@ export default function Screens() {
     {
       key: 'show_weather',
       name: 'Weather',
-      width: 'w-[12%]',
+      width: 'w-[76px] xl:w-[9%]',
+      skeleton: <BadgeSkeleton>Yes</BadgeSkeleton>,
       render: value => (
         <Badge variant={value ? 'default' : 'secondary'}>{value ? 'Yes' : 'No'}</Badge>
       ),
@@ -197,7 +210,7 @@ export default function Screens() {
     {
       key: 'last_seen_at',
       name: 'Last Seen',
-      width: 'w-[14%]',
+      width: 'w-[126px] xl:w-[14%]',
       render: value =>
         value ? (
           <span className='text-sm text-muted-foreground'>
@@ -247,9 +260,7 @@ export default function Screens() {
 
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
-      {loading ? (
-        <TableSkeleton columns={columns} showRowNumbers={true} />
-      ) : screens.length === 0 ? (
+      {!loading && screens.length === 0 ? (
         <EmptyState
           icon={<Monitor className='h-6 w-6 text-muted-foreground' />}
           title='No screens found'
@@ -262,8 +273,11 @@ export default function Screens() {
           columns={columns}
           data={screens}
           keyField='id'
+          isLoading={loading}
           showRowNumbers={true}
-          actionsWidth={pausedCount > 0 ? 'w-[18%]' : 'w-[8%]'}
+          actionsWidth={pausedCount > 0 ? 'w-[210px]' : 'w-[100px]'}
+          minWidth={pausedCount > 0 ? '1100px' : '840px'}
+          actionsSkeleton={<ActionsSkeleton count={2} />}
           onRowClick={item => navigate(`/admin/screens/${item.id}`)}
           renderActions={item => (
             <div className='flex items-center justify-end gap-1'>

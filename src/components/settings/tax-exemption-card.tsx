@@ -16,7 +16,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Skeleton,
+  SkeletonMask,
 } from '@/components/ui';
 import {
   getTaxExemptionCertificates,
@@ -24,7 +24,7 @@ import {
   TAX_EXEMPTION_FILE_TYPES,
   uploadTaxExemptionCertificate,
 } from '@/lib/supabase';
-import { US_STATES, usStateName } from '@/constants';
+import { PLACEHOLDER_CERTIFICATE, US_STATES, usStateName } from '@/constants';
 import { useTrigger } from '@/hooks';
 import type { TaxExemptionCertificate } from '@/types';
 import { cn } from '@/utils';
@@ -112,12 +112,10 @@ export function TaxExemptionCard() {
         </CardDescription>
       </CardHeader>
       <CardContent className='space-y-5'>
-        {certificates === null ? (
-          <Skeleton className='rounded h-12' />
-        ) : (
-          certificates.length > 0 && (
+        {certificates?.length !== 0 && (
+          <SkeletonMask loading={certificates === null}>
             <ul className='divide-y rounded-md border'>
-              {certificates.map(certificate => (
+              {(certificates ?? [PLACEHOLDER_CERTIFICATE]).map(certificate => (
                 <li key={certificate.id} className='space-y-1 p-3 text-sm'>
                   <div className='flex flex-wrap items-center justify-between gap-2'>
                     <button
@@ -145,7 +143,7 @@ export function TaxExemptionCard() {
                 </li>
               ))}
             </ul>
-          )
+          </SkeletonMask>
         )}
 
         <div className='space-y-3'>

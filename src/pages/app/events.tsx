@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getEvents, deleteEvent, type EventScope, getContentIdsOnScreens } from '@/lib/supabase';
 import type { Event } from '@/types';
-import { TableSkeleton } from '@/components/skeletons';
 import { EventModal, DeleteConfirmationModal, ScreenAssignmentModal } from '@/components/modals';
 import {
   PageHeader,
@@ -10,13 +9,14 @@ import {
   ActionButtons,
   DataTable,
   ContentStatus,
+  ContentStatusSkeleton,
   type Column,
   ProFeatureNotice,
 } from '@/components/common';
 import { Calendar, Clock, MapPin } from 'lucide-react';
 import { useTrigger, useMasjidTimezone, usePublishToggle, usePlan } from '@/hooks';
 import { describeTimeZone, formatZoned, formatZonedDateTime } from '@/utils';
-import { Skeleton, Tabs, TabsList, TabsTrigger } from '@/components/ui';
+import { Skeleton, SkeletonText, Tabs, TabsList, TabsTrigger } from '@/components/ui';
 import { toast } from 'sonner';
 
 const SCOPES: { value: EventScope; label: string }[] = [
@@ -114,7 +114,7 @@ export default function Events() {
     {
       key: 'title',
       name: 'Title',
-      width: 'w-[20%]',
+      width: 'w-auto',
       render: value => (
         <div className='whitespace-pre-wrap line-clamp-1 overflow-hidden font-medium'>
           {value as string}
@@ -125,7 +125,7 @@ export default function Events() {
       key: 'description',
       name: 'Description',
       card: 'body',
-      width: 'w-[26%]',
+      width: 'w-auto',
       render: value => (
         <div className='whitespace-pre-wrap line-clamp-1 overflow-hidden'>{value as string}</div>
       ),
@@ -133,7 +133,7 @@ export default function Events() {
     {
       key: 'date_time',
       name: 'Date & Time',
-      width: 'w-[18%]',
+      width: 'w-[166px] xl:w-[18%]',
       render: (value, item) => (
         <div>
           <div>{formatZonedDateTime(value as string, timeZone)}</div>
@@ -148,13 +148,14 @@ export default function Events() {
     {
       key: 'location',
       name: 'Location',
-      width: 'w-[14%]',
+      width: 'w-[13%]',
     },
     {
       key: 'published_at',
       name: 'Status',
       card: 'meta',
       width: 'w-[90px]',
+      skeleton: <ContentStatusSkeleton icons={2} />,
       render: (value, item) => (
         <ContentStatus
           published={value !== null}
@@ -202,13 +203,7 @@ export default function Events() {
 
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
-      {loading || isTimezoneLoading ? (
-        <TableSkeleton
-          columns={columns}
-          showRowNumbers={true}
-          cardSkeleton={<EventCardSkeleton />}
-        />
-      ) : events.length === 0 ? (
+      {!(loading || isTimezoneLoading) && events.length === 0 ? (
         <EmptyState
           icon={<Calendar className='h-6 w-6 text-muted-foreground' />}
           title={scope === 'upcoming' ? 'No upcoming events' : 'No events found'}
@@ -225,8 +220,10 @@ export default function Events() {
           columns={columns}
           data={events}
           keyField='id'
+          isLoading={loading || isTimezoneLoading}
           showRowNumbers={true}
-          actionsWidth='w-[12%]'
+          cardSkeleton={<EventCardSkeleton />}
+          cardFooterSkeleton={<ContentStatusSkeleton icons={2} />}
           renderCard={item => <EventCard event={item} timeZone={timeZone} />}
           renderCardFooter={item => (
             <ContentStatus
@@ -349,12 +346,16 @@ function EventCard({ event, timeZone }: { event: Event; timeZone: string | null 
 function EventCardSkeleton() {
   return (
     <div className='flex gap-4'>
-      <Skeleton className='h-[4.5rem] w-14 shrink-0 rounded-lg' />
-      <div className='flex-1 space-y-2'>
-        <Skeleton className='h-5 w-2/3' />
-        <Skeleton className='h-4 w-full' />
-        <Skeleton className='h-4 w-1/2' />
-        <Skeleton className='h-4 w-1/3' />
+      <Skeleton className='w-14 shrink-0 rounded-lg' />
+      <div className='flex-1 space-y-1.5'>
+        <SkeletonText className='h-4 w-2/3' />
+        <div className='text-sm'>
+          <SkeletonText className='w-full' />
+        </div>
+        <div className='space-y-1 pt-0.5 text-sm'>
+          <SkeletonText className='w-1/2' />
+          <SkeletonText className='w-1/3' />
+        </div>
       </div>
     </div>
   );

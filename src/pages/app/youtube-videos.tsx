@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getYouTubeVideos, deleteYouTubeVideo } from '@/lib/supabase';
 import type { YouTubeVideo } from '@/types';
-import { TableSkeleton } from '@/components/skeletons';
 import {
   YouTubeVideoModal,
   DeleteConfirmationModal,
@@ -12,8 +11,10 @@ import {
   ErrorAlert,
   EmptyState,
   ActionButtons,
+  BadgeSkeleton,
   DataTable,
   ContentStatus,
+  ContentStatusSkeleton,
   type Column,
   ProFeatureNotice,
 } from '@/components/common';
@@ -114,7 +115,7 @@ export default function YouTubeVideos() {
     {
       key: 'youtube_url',
       name: 'URL',
-      width: 'w-[37%]',
+      width: 'w-auto',
       render: value => (
         <div className='whitespace-pre-wrap line-clamp-1 overflow-hidden text-muted-foreground text-sm'>
           {value as string}
@@ -124,7 +125,13 @@ export default function YouTubeVideos() {
     {
       key: 'loop_video',
       name: 'Loop',
-      width: 'w-[10%]',
+      width: 'w-[80px]',
+      skeleton: (
+        <BadgeSkeleton>
+          <Repeat className='w-3 h-3' />
+          Off
+        </BadgeSkeleton>
+      ),
       render: value => (
         <Badge variant={value ? 'default' : 'secondary'} className='gap-1'>
           <Repeat className='w-3 h-3' />
@@ -137,6 +144,7 @@ export default function YouTubeVideos() {
       name: 'Status',
       card: 'meta',
       width: 'w-[90px]',
+      skeleton: <ContentStatusSkeleton />,
       render: value => <ContentStatus published={value !== null} />,
     },
   ];
@@ -159,9 +167,7 @@ export default function YouTubeVideos() {
 
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
-      {loading ? (
-        <TableSkeleton columns={columns} showRowNumbers={true} />
-      ) : videos.length === 0 ? (
+      {!loading && videos.length === 0 ? (
         <EmptyState
           icon={<Video className='h-6 w-6 text-muted-foreground' />}
           title='No YouTube videos found'
@@ -174,8 +180,8 @@ export default function YouTubeVideos() {
           columns={columns}
           data={videos}
           keyField='id'
+          isLoading={loading}
           showRowNumbers={true}
-          actionsWidth='w-[16%]'
           renderActions={item => (
             <ActionButtons
               onEdit={() => handleEdit(item)}

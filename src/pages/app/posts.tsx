@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getPosts, deletePost, getContentIdsOnScreens } from '@/lib/supabase';
 import type { Post, PostOrientation } from '@/types';
-import { TableSkeleton } from '@/components/skeletons';
 import {
   PostModal,
   DeleteConfirmationModal,
@@ -15,13 +14,15 @@ import {
   ActionButtons,
   DataTable,
   OrientationBadge,
+  OrientationBadgeSkeleton,
   ContentStatus,
+  ContentStatusSkeleton,
   type Column,
   ProFeatureNotice,
 } from '@/components/common';
 import { FileImage } from 'lucide-react';
 import { useTrigger, usePublishToggle, usePlan } from '@/hooks';
-import { Popover, PopoverContent, PopoverTrigger, RemoteImage } from '@/components/ui';
+import { Popover, PopoverContent, PopoverTrigger, RemoteImage, Skeleton } from '@/components/ui';
 import { toast } from 'sonner';
 
 const POST_ORIENTATIONS = ['landscape', 'portrait'] as const;
@@ -133,11 +134,12 @@ export default function Posts() {
           </div>
         ),
       width: 'w-[120px]',
+      skeleton: <Skeleton className='h-14 w-24 rounded' />,
       render: value =>
         value ? (
           <Popover>
             <PopoverTrigger asChild>
-              <button type='button' className='cursor-zoom-in'>
+              <button type='button' className='block cursor-zoom-in'>
                 <RemoteImage
                   src={value as string}
                   alt='Post preview'
@@ -170,7 +172,7 @@ export default function Posts() {
       key: 'title',
       name: 'Title',
       card: 'title',
-      width: 'w-[50%]',
+      width: 'w-auto',
       render: value => (
         <div className='whitespace-pre-wrap line-clamp-1 overflow-hidden font-medium'>
           {value as string}
@@ -182,6 +184,7 @@ export default function Posts() {
       name: 'Orientation',
       card: 'meta',
       width: 'w-[120px]',
+      skeleton: <OrientationBadgeSkeleton />,
       render: (_value, item) => <OrientationBadge orientation={(item as Post).orientation} />,
     },
     {
@@ -189,6 +192,7 @@ export default function Posts() {
       name: 'Status',
       card: 'meta',
       width: 'w-[90px]',
+      skeleton: <ContentStatusSkeleton icons={2} />,
       render: (value, item) => (
         <ContentStatus
           published={value !== null}
@@ -221,9 +225,7 @@ export default function Posts() {
 
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
-      {loading ? (
-        <TableSkeleton columns={columns} showRowNumbers={true} />
-      ) : posts.length === 0 ? (
+      {!loading && posts.length === 0 ? (
         <EmptyState
           icon={<FileImage className='h-6 w-6 text-muted-foreground' />}
           title='No posts found'
@@ -236,8 +238,8 @@ export default function Posts() {
           columns={columns}
           data={posts}
           keyField='id'
+          isLoading={loading}
           showRowNumbers={true}
-          actionsWidth='w-[14%]'
           renderActions={item => (
             <ActionButtons
               onEdit={() => handleEdit(item)}

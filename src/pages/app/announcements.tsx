@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getAnnouncements, deleteAnnouncement, getContentIdsOnScreens } from '@/lib/supabase';
 import type { Announcement } from '@/types';
-import { TableSkeleton } from '@/components/skeletons';
 import {
   AnnouncementModal,
   DeleteConfirmationModal,
@@ -14,6 +13,7 @@ import {
   ActionButtons,
   DataTable,
   ContentStatus,
+  ContentStatusSkeleton,
   type Column,
   ProFeatureNotice,
 } from '@/components/common';
@@ -115,7 +115,7 @@ export default function Announcements() {
       key: 'description',
       name: 'Description',
       card: 'body',
-      width: 'w-[46%]',
+      width: 'w-auto',
       render: value => (
         <div className='whitespace-pre-wrap line-clamp-1 overflow-hidden'>{value as string}</div>
       ),
@@ -125,6 +125,7 @@ export default function Announcements() {
       name: 'Status',
       card: 'meta',
       width: 'w-[90px]',
+      skeleton: <ContentStatusSkeleton icons={2} />,
       render: (value, item) => (
         <ContentStatus
           published={value !== null}
@@ -156,9 +157,7 @@ export default function Announcements() {
 
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
-      {loading ? (
-        <TableSkeleton columns={columns} showRowNumbers={true} />
-      ) : announcements.length === 0 ? (
+      {!loading && announcements.length === 0 ? (
         <EmptyState
           icon={<Bell className='h-6 w-6 text-muted-foreground' />}
           title='No announcements found'
@@ -171,8 +170,8 @@ export default function Announcements() {
           columns={columns}
           data={announcements}
           keyField='id'
+          isLoading={loading}
           showRowNumbers={true}
-          actionsWidth='w-[14%]'
           renderActions={item => (
             <ActionButtons
               onEdit={() => handleEdit(item)}

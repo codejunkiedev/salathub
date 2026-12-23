@@ -429,6 +429,86 @@
   animation: pulse-shadow 3s ease-in-out infinite;
 }
 
+/*
+ * SkeletonMask: turns the real components inside it into their own skeleton.
+ * Only paint properties are changed, so nothing moves when the data arrives.
+ */
+.skeleton-mask,
+.skeleton-mask *,
+.skeleton-mask ::placeholder {
+  color: transparent;
+}
+
+.skeleton-mask
+  :is(
+    [data-slot='card-title'],
+    [data-slot='card-description'],
+    [data-slot='badge'],
+    [data-slot='bubble'],
+    label,
+    h1,
+    h3,
+    p,
+    dt,
+    dd,
+    li,
+    a,
+    button,
+    input,
+    textarea,
+    code,
+    img,
+    svg
+  ) {
+  border-color: transparent;
+  border-radius: 0.375rem;
+  background: var(--skeleton) content-box;
+  box-shadow: none;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.skeleton-mask :is(a, button, input, textarea, [data-slot='badge'], [data-slot='bubble']) {
+  background-clip: border-box;
+}
+
+/* Only the outermost of nested placeholders is drawn. */
+.skeleton-mask
+  :is(
+    [data-slot='card-title'],
+    [data-slot='card-description'],
+    [data-slot='badge'],
+    [data-slot='bubble'],
+    label,
+    h1,
+    h3,
+    p,
+    dt,
+    dd,
+    li,
+    a,
+    button
+  )
+  * {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+
+/* On its own, since a browser that doesn't know the selector drops the whole rule. */
+.skeleton-mask ::file-selector-button {
+  color: transparent;
+}
+
+.skeleton-mask img {
+  object-position: -9999px;
+}
+
+.skeleton-mask svg * {
+  fill: transparent;
+  stroke: transparent;
+}
+
 .animate-spin-slow {
   animation: spin-slow 2s linear infinite;
 }

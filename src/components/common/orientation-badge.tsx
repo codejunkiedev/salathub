@@ -22,3 +22,12 @@ export function OrientationBadge({ orientation, className }: OrientationBadgePro
     </Badge>
   );
 }
+
+export function OrientationBadgeSkeleton() {
+  return (
+    <OrientationBadge
+      orientation='landscape'
+      className='animate-pulse border-transparent bg-skeleton text-transparent'
+    />
+  );
+}

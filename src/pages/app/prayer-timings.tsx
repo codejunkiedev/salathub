@@ -14,7 +14,6 @@ import { Button } from '@/components/ui';
 import { Calculator, Sliders } from 'lucide-react';
 import {
   PrayerTimesTable,
-  PrayerTimesLoading,
   PrayerTimesEmpty,
   LocationNotSet,
   PrayerTimingsSettingsNotSet,
@@ -102,7 +101,8 @@ export default function PrayerTimings() {
           toast.error('Failed to fetch prayer times');
         }
       } finally {
-        setIsFetchingTimes(false);
+        // An aborted fetch has been replaced by a newer one, which is still loading.
+        if (!abortController.signal.aborted) setIsFetchingTimes(false);
       }
     }
 
@@ -118,10 +118,17 @@ export default function PrayerTimings() {
   };
 
   const renderContent = () => {
-    if (isFetchingCoordinates) return <PrayerTimesLoading />;
-    if (!masjidCoordinates) return <LocationNotSet />;
+    if (!isFetchingCoordinates && !masjidCoordinates) return <LocationNotSet />;
 
-    if (userSettings === null || isFetchingTimes) return <PrayerTimesLoading />;
+    if (isFetchingCoordinates || userSettings === null || isFetchingTimes) {
+      return (
+        <PrayerTimesTable
+          prayerTimes={null}
+          savedSettings={savedSettings}
+          settings={userSettings}
+        />
+      );
+    }
 
     if (
       isNullOrUndefined(userSettings.calculation_method) ||

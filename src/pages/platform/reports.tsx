@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { format, formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import { Building2, CalendarDays, Flag, Megaphone } from 'lucide-react';
-import { Badge, Button, Card, CardContent, buttonVariants, Skeleton } from '@/components/ui';
+import { Badge, Button, Card, CardContent, buttonVariants, SkeletonMask } from '@/components/ui';
 import { EmptyState, ErrorAlert, PageHeader } from '@/components/common';
 import {
   REPORT_REASON_LABELS,
@@ -22,7 +22,7 @@ import {
   type ReportFilter,
 } from '@/lib/supabase';
 import { useTrigger } from '@/hooks';
-import { PlatformRoutes } from '@/constants';
+import { PLACEHOLDER_REPORT, PLACEHOLDER_REPORT_TARGET, PlatformRoutes } from '@/constants';
 import type { FeedItemKind, MasjidReport, ReportReason, ReportTarget } from '@/types';
 import { cn } from '@/utils';
 
@@ -66,6 +66,9 @@ const reasonCounts = (reports: MasjidReport[]) => {
   for (const r of reports) counts.set(r.reason, (counts.get(r.reason) ?? 0) + 1);
   return [...counts.entries()].sort((a, b) => b[1] - a[1]);
 };
+
+const LOADING_GROUP = groupReports([PLACEHOLDER_REPORT])[0];
+const noop = () => {};
 
 type Dialog = { group: ReportGroup; mode: 'remove' | 'suspend' } | null;
 
@@ -170,11 +173,20 @@ export default function PlatformReports() {
       </div>
 
       {reports === null ? (
-        <div className='space-y-3'>
+        <SkeletonMask loading className='space-y-3'>
           {[0, 1, 2].map(i => (
-            <Skeleton key={i} className='rounded-xl h-32' />
+            <ReportGroupCard
+              key={i}
+              group={LOADING_GROUP}
+              target={PLACEHOLDER_REPORT_TARGET}
+              busy={false}
+              onRemove={noop}
+              onSuspend={noop}
+              onDismiss={noop}
+              onRestore={noop}
+            />
           ))}
-        </div>
+        </SkeletonMask>
       ) : groups.length === 0 ? (
         <Card>
           <CardContent>

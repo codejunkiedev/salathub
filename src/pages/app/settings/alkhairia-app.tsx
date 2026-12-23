@@ -10,13 +10,13 @@ import {
   CardDescription,
   CardContent,
   Switch,
-  Skeleton,
+  SkeletonMask,
 } from '@/components/ui';
 import { canBeListed, isCleared, type AppStatusFix } from '@/lib/app-status';
 import { getMasjidAppStatus, getMasjidProfile, setMasjidListed } from '@/lib/supabase';
 import { MasjidAppStatusCard, PageHeader } from '@/components/common';
 import { ContentNotificationsCard, FollowQrPreview } from '@/components/settings';
-import { AppRoutes } from '@/constants';
+import { AppRoutes, PLACEHOLDER_APP_STATUS, PLACEHOLDER_PROFILE } from '@/constants';
 import { useTrigger } from '@/hooks';
 import { useAuthStore } from '@/store';
 import type { MasjidAppStatus, MasjidProfile } from '@/types';
@@ -57,9 +57,11 @@ export default function AlkhairiaApp() {
     };
   }, [trigger]);
 
-  const listed = status?.listed ?? false;
-  const inApp = status?.in_app ?? false;
-  const blocked = !!status && !listed && !canBeListed(status);
+  const shownProfile = profile ?? (isLoading ? PLACEHOLDER_PROFILE : null);
+  const shownStatus = status ?? (isLoading ? PLACEHOLDER_APP_STATUS : null);
+  const listed = shownStatus?.listed ?? false;
+  const inApp = shownStatus?.in_app ?? false;
+  const blocked = !!shownStatus && !listed && !canBeListed(shownStatus);
 
   const renderFix = (fix: AppStatusFix) => {
     if (!isAdmin) return <span className='text-muted-foreground'>Ask a masjid admin.</span>;
@@ -112,79 +114,75 @@ export default function AlkhairiaApp() {
         }
       />
 
-      {isLoading ? (
-        <Skeleton className='rounded-lg h-64' />
-      ) : (
-        <>
-          {status && <MasjidAppStatusCard status={status} renderFix={renderFix} linkPro />}
+      <SkeletonMask loading={isLoading} className='space-y-6'>
+        {shownStatus && <MasjidAppStatusCard status={shownStatus} renderFix={renderFix} linkPro />}
 
-          <Card>
-            <CardHeader>
-              {/* Positioned so the hidden input Radix pairs with the Switch is
+        <Card>
+          <CardHeader>
+            {/* Positioned so the hidden input Radix pairs with the Switch is
                   contained here; unanchored it resolves against the initial
                   containing block, escapes main's overflow and scrolls the page. */}
-              <div className='relative flex items-start justify-between gap-4'>
-                <div className='space-y-1.5'>
-                  <CardTitle>
-                    <label htmlFor='listed'>List this masjid in the Alkhairia app</label>
-                  </CardTitle>
-                  <CardDescription>
-                    People nearby can find the masjid and follow it for prayer times. Doing so
-                    publishes the masjid's name, area, logo, location and prayer timings, along with
-                    any contact number, email and website in the masjid profile. Turn it off at any
-                    time and the masjid stops appearing.
-                  </CardDescription>
-                </div>
-                <Switch
-                  id='listed'
-                  checked={listed}
-                  onCheckedChange={toggleListed}
-                  disabled={!isAdmin || !status || isSaving || blocked}
-                />
+            <div className='relative flex items-start justify-between gap-4'>
+              <div className='space-y-1.5'>
+                <CardTitle>
+                  <label htmlFor='listed'>List this masjid in the Alkhairia app</label>
+                </CardTitle>
+                <CardDescription>
+                  People nearby can find the masjid and follow it for prayer times. Doing so
+                  publishes the masjid's name, area, logo, location and prayer timings, along with
+                  any contact number, email and website in the masjid profile. Turn it off at any
+                  time and the masjid stops appearing.
+                </CardDescription>
               </div>
-            </CardHeader>
-            {(!isAdmin || blocked) && (
-              <CardContent>
-                <p className='text-sm text-muted-foreground'>
-                  {!isAdmin && 'Only a masjid admin can change this. '}
-                  {blocked &&
-                    (isCleared(status)
-                      ? 'It can be switched on once the masjid has a location, because the app finds masjids by distance.'
-                      : status.suspended
-                        ? "It can't be switched on while the masjid is suspended."
-                        : 'It can be switched on once the masjid is verified.')}
-                </p>
-              </CardContent>
-            )}
-          </Card>
+              <Switch
+                id='listed'
+                checked={listed}
+                onCheckedChange={toggleListed}
+                disabled={!isAdmin || !status || isSaving || blocked}
+              />
+            </div>
+          </CardHeader>
+          {(!isAdmin || blocked) && (
+            <CardContent>
+              <p className='text-sm text-muted-foreground'>
+                {!isAdmin && 'Only a masjid admin can change this. '}
+                {blocked &&
+                  (isCleared(shownStatus)
+                    ? 'It can be switched on once the masjid has a location, because the app finds masjids by distance.'
+                    : shownStatus.suspended
+                      ? "It can't be switched on while the masjid is suspended."
+                      : 'It can be switched on once the masjid is verified.')}
+              </p>
+            </CardContent>
+          )}
+        </Card>
 
-          <Card>
-            <CardHeader>
-              <div className='flex items-start justify-between gap-4'>
-                <div className='space-y-1.5'>
-                  <CardTitle>Follow QR</CardTitle>
-                  <CardDescription>
-                    People scan the code with their phone to follow the masjid. Print the poster for
-                    the entrance, or show the code on a display from the screen's settings.
-                  </CardDescription>
-                </div>
-                {profile && inApp && (
-                  <FollowQrPreview masjidId={profile.id} masjidName={profile.name} />
-                )}
+        <Card>
+          <CardHeader>
+            <div className='flex items-start justify-between gap-4'>
+              <div className='space-y-1.5'>
+                <CardTitle>Follow QR</CardTitle>
+                <CardDescription>
+                  People scan the code with their phone to follow the masjid. Print the poster for
+                  the entrance, or show the code on a display from the screen's settings.
+                </CardDescription>
               </div>
-            </CardHeader>
-            {!inApp && (
-              <CardContent>
-                <p className='text-sm text-muted-foreground'>
-                  Available once the masjid is verified and listed.
-                </p>
-              </CardContent>
-            )}
-          </Card>
+              {shownProfile && inApp && (
+                <FollowQrPreview masjidId={shownProfile.id} masjidName={shownProfile.name} />
+              )}
+            </div>
+          </CardHeader>
+          {!inApp && (
+            <CardContent>
+              <p className='text-sm text-muted-foreground'>
+                Available once the masjid is verified and listed.
+              </p>
+            </CardContent>
+          )}
+        </Card>
 
-          <ContentNotificationsCard />
-        </>
-      )}
+        <ContentNotificationsCard />
+      </SkeletonMask>
     </div>
   );
 }

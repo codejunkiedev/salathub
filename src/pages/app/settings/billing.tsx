@@ -11,12 +11,12 @@ import {
   Gift,
   Sparkles,
 } from 'lucide-react';
-import { Button, Card, CardHeader, CardTitle, Skeleton } from '@/components/ui';
+import { Button, Card, CardHeader, CardTitle, SkeletonMask } from '@/components/ui';
 import { PageHeader } from '@/components/common';
 import { InvoicesCard, PlanDetailsCard, TaxExemptionCard } from '@/components/settings';
 import { countMasjidScreens, getBillingSummary, getBillingUrl, getPlanRules } from '@/lib/supabase';
 import { useMasjidBilling } from '@/hooks';
-import { AppRoutes } from '@/constants';
+import { AppRoutes, PLACEHOLDER_BILLING, PLACEHOLDER_INVOICE } from '@/constants';
 import type { BillingSummary, MasjidBilling, PlanRules } from '@/types';
 import { trialDaysLeft } from '@/utils';
 
@@ -215,11 +215,13 @@ export default function Billing() {
     }
   };
 
-  const planRules = billing && rules?.find(r => r.plan === billing.plan);
+  const isLoading = !billing || !rules || screensUsed === null;
+  const shown = billing ?? PLACEHOLDER_BILLING;
+  const planRules = rules?.find(r => r.plan === shown.plan);
   const canUpgrade =
-    billing?.status === 'none' || billing?.status === 'trial' || billing?.status === 'granted';
-  const canManage = !!customerId;
-  const isFree = billing?.plan === 'free';
+    shown.status === 'none' || shown.status === 'trial' || shown.status === 'granted';
+  const canManage = !!shown.stripe_customer_id;
+  const isFree = shown.plan === 'free';
 
   const upgradeButton = (
     <Button onClick={() => open('checkout')} disabled={opening !== null}>
@@ -239,57 +241,57 @@ export default function Billing() {
       </div>
       <PageHeader title='Billing' description="The masjid's SalatHub plan and payments." />
 
-      {!billing || !planRules || screensUsed === null ? (
-        <Skeleton className='rounded-lg h-72' />
-      ) : (
-        <>
-          {awaitingPayment ? (
-            <StatusLayout
-              icon={<CalendarClock className='h-6 w-6 text-muted-foreground animate-pulse' />}
-              title='Confirming your payment…'
-            >
-              <p>This usually takes a few seconds.</p>
-            </StatusLayout>
-          ) : (
-            <StatusCard billing={billing} />
-          )}
+      <SkeletonMask loading={isLoading} className='space-y-6'>
+        {awaitingPayment ? (
+          <StatusLayout
+            icon={<CalendarClock className='h-6 w-6 text-muted-foreground animate-pulse' />}
+            title='Confirming your payment…'
+          >
+            <p>This usually takes a few seconds.</p>
+          </StatusLayout>
+        ) : (
+          <StatusCard billing={shown} />
+        )}
 
-          <PlanDetailsCard
-            billing={billing}
-            rules={planRules}
-            screensUsed={screensUsed}
-            summary={summary}
-            summaryFailed={summaryFailed}
-            upgrade={canUpgrade && upgradeButton}
-          />
+        <PlanDetailsCard
+          billing={shown}
+          includedScreens={planRules?.included_screens ?? 0}
+          screensUsed={screensUsed ?? 0}
+          summary={summary}
+          summaryFailed={summaryFailed}
+          upgrade={canUpgrade && upgradeButton}
+        />
 
-          {((canUpgrade && !isFree) || canManage) && (
-            <div className='flex flex-col gap-3 sm:flex-row'>
-              {canUpgrade && !isFree && upgradeButton}
-              {canManage && (
-                <Button
-                  variant={canUpgrade ? 'outline' : 'default'}
-                  onClick={() => open('portal')}
-                  disabled={opening !== null}
-                >
-                  {opening === 'portal' ? 'Opening…' : 'Manage billing'}
-                </Button>
-              )}
-            </div>
-          )}
+        {((canUpgrade && !isFree) || canManage) && (
+          <div className='flex flex-col gap-3 sm:flex-row'>
+            {canUpgrade && !isFree && upgradeButton}
+            {canManage && (
+              <Button
+                variant={canUpgrade ? 'outline' : 'default'}
+                onClick={() => open('portal')}
+                disabled={opening !== null}
+              >
+                {opening === 'portal' ? 'Opening…' : 'Manage billing'}
+              </Button>
+            )}
+          </div>
+        )}
 
-          {canManage && (
-            <p className='text-xs text-muted-foreground'>
-              Manage billing opens Stripe, where you can update the card, download invoices, change
-              the number of screens or cancel.
-            </p>
-          )}
+        {canManage && (
+          <p className='text-xs text-muted-foreground'>
+            Manage billing opens Stripe, where you can update the card, download invoices, change
+            the number of screens or cancel.
+          </p>
+        )}
 
-          {canManage && summary && <InvoicesCard invoices={summary.invoices} />}
+        {canManage && !summaryFailed && (
+          <SkeletonMask loading={!summary}>
+            <InvoicesCard invoices={summary?.invoices ?? [PLACEHOLDER_INVOICE]} />
+          </SkeletonMask>
+        )}
 
-          {billing.currency === 'usd' && <TaxExemptionCard />}
-        </>
-      )}
+        {shown.currency === 'usd' && <TaxExemptionCard />}
+      </SkeletonMask>
     </div>
   );
 }

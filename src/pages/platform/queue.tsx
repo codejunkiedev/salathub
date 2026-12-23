@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { format, formatDistanceToNowStrict } from 'date-fns';
 import { Inbox } from 'lucide-react';
-import { Card, CardContent, Skeleton } from '@/components/ui';
+import { Card, CardContent } from '@/components/ui';
 import { DataTable, EmptyState, ErrorAlert, PageHeader, type Column } from '@/components/common';
-import { MasjidCell } from '@/components/platform';
+import { MasjidCell, MasjidCellSkeleton } from '@/components/platform';
 import {
   getPendingTaxExemptions,
   getVerificationQueue,
@@ -41,6 +41,7 @@ export default function PlatformQueue() {
       key: 'name',
       name: 'Masjid',
       width: 'w-[50%]',
+      skeleton: <MasjidCellSkeleton />,
       render: (_, item) => <MasjidCell masjid={item} />,
     },
     {
@@ -70,6 +71,7 @@ export default function PlatformQueue() {
       key: 'masjid',
       name: 'Masjid',
       width: 'w-[50%]',
+      skeleton: <MasjidCellSkeleton />,
       render: (_, item) => item.masjid && <MasjidCell masjid={item.masjid} />,
     },
     {
@@ -100,9 +102,7 @@ export default function PlatformQueue() {
       <ErrorAlert message={error} onClose={() => setError(null)} />
       <Card>
         <CardContent>
-          {queue === null ? (
-            <Skeleton className='rounded-lg h-48' />
-          ) : queue.length === 0 ? (
+          {queue?.length === 0 ? (
             <EmptyState
               icon={<Inbox className='h-6 w-6 text-muted-foreground' />}
               title='Nothing to review'
@@ -111,7 +111,8 @@ export default function PlatformQueue() {
           ) : (
             <DataTable
               columns={columns}
-              data={queue}
+              data={queue ?? []}
+              isLoading={queue === null}
               keyField='id'
               onRowClick={item => navigate(PlatformRoutes.Masjid.replace(':id', item.id))}
             />
@@ -128,9 +129,7 @@ export default function PlatformQueue() {
       </div>
       <Card>
         <CardContent>
-          {certificates === null ? (
-            <Skeleton className='rounded-lg h-24' />
-          ) : certificates.length === 0 ? (
+          {certificates?.length === 0 ? (
             <EmptyState
               icon={<Inbox className='h-6 w-6 text-muted-foreground' />}
               title='No certificates to review'
@@ -139,7 +138,8 @@ export default function PlatformQueue() {
           ) : (
             <DataTable
               columns={certificateColumns}
-              data={certificates}
+              data={certificates ?? []}
+              isLoading={certificates === null}
               keyField='id'
               onRowClick={item => navigate(PlatformRoutes.Masjid.replace(':id', item.masjid_id))}
             />

@@ -11,7 +11,7 @@ import {
   CardDescription,
   CardContent,
   TimezonePicker,
-  Skeleton,
+  SkeletonMask,
 } from '@/components/ui';
 import {
   masjidProfileSchema,
@@ -32,7 +32,7 @@ import { useAuthStore } from '@/store';
 export default function Profile() {
   const [masjidLogo, setMasjidLogo] = useState<File | null>(null);
   const [previewLogo, setPreviewLogo] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [logoRemoved, setLogoRemoved] = useState(false);
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
@@ -210,9 +210,7 @@ export default function Profile() {
         description='Manage masjid profile information, logo, and location'
       />
 
-      {isLoading ? (
-        <Skeleton className='rounded-lg h-96' />
-      ) : (
+      <SkeletonMask loading={isLoading}>
         <Card>
           <CardHeader>
             <CardTitle>Profile Information</CardTitle>
@@ -433,7 +431,8 @@ export default function Profile() {
                 <label htmlFor='masjid-logo' className='block text-sm font-medium text-foreground'>
                   Masjid Logo
                 </label>
-                <div className='flex items-start gap-4'>
+                {/* As tall as the preview, so adding or removing a logo moves nothing. */}
+                <div className='flex min-h-24 items-start gap-4'>
                   <div className='flex-1'>
                     <Input
                       id='masjid-logo'
@@ -481,7 +480,7 @@ export default function Profile() {
             </form>
           </CardContent>
         </Card>
-      )}
+      </SkeletonMask>
 
       <MapModal
         isOpen={isMapModalOpen}

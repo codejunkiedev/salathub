@@ -54,8 +54,10 @@ export function ContentNotificationsCard() {
         <CardTitle>App notifications</CardTitle>
         <CardDescription>
           Notify followers when new content first shows in the app. Edits never send a notification.
-          {status &&
-            ` At most ${status.daily_limit} are sent in 24 hours; anything after that still shows in the app, without a notification.`}
+          {/* Takes its space before the limit is known, so the card doesn't grow. */}
+          <span className={status ? undefined : 'invisible'}>
+            {` At most ${status?.daily_limit ?? 0} are sent in 24 hours; anything after that still shows in the app, without a notification.`}
+          </span>
         </CardDescription>
       </CardHeader>
       <CardContent className='space-y-4'>

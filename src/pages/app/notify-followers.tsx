@@ -30,7 +30,6 @@ import {
   type Column,
   ProFeatureNotice,
 } from '@/components/common';
-import { TableSkeleton } from '@/components/skeletons';
 import {
   NOTIFICATION_BODY_MAX,
   NOTIFICATION_TITLE_MAX,
@@ -194,19 +193,21 @@ export default function NotifyFollowers() {
       key: 'title',
       name: 'Title',
       width: 'w-[20%]',
-      render: value => <span className='font-medium'>{value as string}</span>,
+      render: value => (
+        <div className='whitespace-normal break-words font-medium'>{value as string}</div>
+      ),
     },
     {
       key: 'body',
       name: 'Message',
-      width: 'w-[38%]',
+      width: 'w-auto',
       render: value => <div className='whitespace-pre-wrap break-words'>{value as string}</div>,
     },
     { key: 'sent_by_name', name: 'Sent by', width: 'w-[14%]' },
     {
       key: 'created_at',
       name: 'Sent',
-      width: 'w-[16%]',
+      width: 'w-[140px] xl:w-[16%]',
       render: value => (
         <span title={format(new Date(value as string), 'PPpp')}>
           {formatDistanceToNow(new Date(value as string), { addSuffix: true })}
@@ -336,16 +337,14 @@ export default function NotifyFollowers() {
           <CardTitle>Sent notifications</CardTitle>
         </CardHeader>
         <CardContent>
-          {loading ? (
-            <TableSkeleton columns={columns} />
-          ) : history.length === 0 ? (
+          {!loading && history.length === 0 ? (
             <EmptyState
               icon={<Send className='h-6 w-6 text-muted-foreground' />}
               title='No notifications sent yet'
               description='Messages you send to followers will be listed here.'
             />
           ) : (
-            <DataTable columns={columns} data={history} keyField='id' />
+            <DataTable columns={columns} data={history} keyField='id' isLoading={loading} />
           )}
         </CardContent>
       </Card>

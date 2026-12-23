@@ -22,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
   Skeleton,
+  SkeletonMask,
 } from '@/components/ui';
 import {
   ErrorAlert,
@@ -63,7 +64,14 @@ import {
 } from '@/lib/supabase';
 import type { AppStatusFix } from '@/lib/app-status';
 import { useTrigger } from '@/hooks';
-import { PlatformRoutes, SUPPORT_TOPIC_LABELS } from '@/constants';
+import {
+  PLACEHOLDER_APP_STATUS,
+  PLACEHOLDER_BILLING,
+  PLACEHOLDER_PROFILE,
+  PLACEHOLDER_VERIFICATION,
+  PlatformRoutes,
+  SUPPORT_TOPIC_LABELS,
+} from '@/constants';
 import type {
   BillingGrant,
   MasjidAppStatus,
@@ -176,8 +184,8 @@ const renderFix = (fix: AppStatusFix) => {
 export default function PlatformMasjidDetail() {
   const { id = '' } = useParams();
   const [trigger, reload] = useTrigger();
-  const [profile, setProfile] = useState<MasjidProfile | null>(null);
-  const [verification, setVerification] = useState<MasjidVerification | null>(null);
+  const [loadedProfile, setProfile] = useState<MasjidProfile | null>(null);
+  const [loadedVerification, setVerification] = useState<MasjidVerification | null>(null);
   const [documents, setDocuments] = useState<DocumentWithUrl[]>([]);
   const [members, setMembers] = useState<MasjidMemberContact[] | null>(null);
   const [reports, setReports] = useState<MasjidReport[]>([]);
@@ -186,9 +194,9 @@ export default function PlatformMasjidDetail() {
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<ReviewAction | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [appStatus, setAppStatus] = useState<MasjidAppStatus | null>(null);
+  const [loadedAppStatus, setAppStatus] = useState<MasjidAppStatus | null>(null);
   const [events, setEvents] = useState<VerificationEvent[]>([]);
-  const [billing, setBilling] = useState<MasjidBilling | null>(null);
+  const [loadedBilling, setBilling] = useState<MasjidBilling | null>(null);
   const [grants, setGrants] = useState<BillingGrant[]>([]);
   const [certificates, setCertificates] = useState<TaxExemptionCertificate[]>([]);
   const [grantDialog, setGrantDialog] = useState<'pro' | 'trial_extension' | null>(null);
@@ -314,7 +322,10 @@ export default function PlatformMasjidDetail() {
     }
   };
 
-  if (isLoading) return <Skeleton className='rounded-lg h-96' />;
+  const profile = loadedProfile ?? (isLoading ? PLACEHOLDER_PROFILE : null);
+  const verification = loadedVerification ?? (isLoading ? PLACEHOLDER_VERIFICATION : null);
+  const appStatus = loadedAppStatus ?? (isLoading ? PLACEHOLDER_APP_STATUS : null);
+  const billing = loadedBilling ?? (isLoading ? PLACEHOLDER_BILLING : null);
 
   const backLink = (
     <div>
@@ -350,342 +361,346 @@ export default function PlatformMasjidDetail() {
       {backLink}
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
-      <PageHeader
-        title={profile.name}
-        description='Check its documents, set its verification and manage its place in the app.'
-        showAddButton={false}
-        actions={<VerificationStatusBadge verification={verification} />}
-      />
+      <SkeletonMask loading={isLoading} className='space-y-6'>
+        <PageHeader
+          title={profile.name}
+          description='Check its documents, set its verification and manage its place in the app.'
+          showAddButton={false}
+          actions={<VerificationStatusBadge verification={verification} />}
+        />
 
-      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
-        <div className='space-y-6'>
-          {appStatus && <MasjidAppStatusCard status={appStatus} renderFix={renderFix} />}
+        <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
+          <div className='space-y-6'>
+            {appStatus && <MasjidAppStatusCard status={appStatus} renderFix={renderFix} />}
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Documents</CardTitle>
-              <CardDescription>
-                Check the documents name this masjid and one of the admins listed alongside.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className='space-y-6'>
-              {kinds.map(kind => {
-                const ofKind = documents.filter(d => d.kind === kind);
-                return (
-                  <div key={kind} className='space-y-2'>
-                    <h3 className='text-sm font-medium'>{DOCUMENT_KIND_LABELS[kind]}</h3>
-                    {ofKind.length === 0 ? (
-                      <p className='text-sm text-muted-foreground'>None uploaded.</p>
-                    ) : (
-                      <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
-                        {ofKind.map(doc => (
-                          <DocumentTile key={doc.id} document={doc} />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Support requests</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {supportRequests.length === 0 ? (
-                <p className='text-sm text-muted-foreground'>No support requests.</p>
-              ) : (
-                <ul className='divide-y'>
-                  {supportRequests.map(request => (
-                    <li key={request.id}>
-                      <Link
-                        to={PlatformRoutes.SupportRequest.replace(':id', request.id)}
-                        className='group flex items-center gap-3 py-3 text-sm'
-                      >
-                        <div className='min-w-0 flex-1 space-y-0.5'>
-                          <p className='truncate font-medium group-hover:underline underline-offset-2'>
-                            {request.message}
-                          </p>
-                          <p className='text-muted-foreground'>
-                            {SUPPORT_TOPIC_LABELS[request.topic]} ·{' '}
-                            {formatDate(request.last_message_at)}
-                          </p>
-                        </div>
-                        <SupportStatusBadge status={request.status} />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Reports</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {reports.length === 0 ? (
-                <p className='text-sm text-muted-foreground'>No reports.</p>
-              ) : (
-                <ul className='divide-y'>
-                  {reports.map(report => (
-                    <li key={report.id} className='flex items-start gap-3 py-3 text-sm'>
-                      <div className='flex-1 space-y-0.5'>
-                        <p>
-                          <span className='font-medium'>{REPORT_REASON_LABELS[report.reason]}</span>{' '}
-                          <span className='text-muted-foreground'>
-                            · {REPORT_TARGET_LABELS[report.target_kind]} ·{' '}
-                            {formatDate(report.created_at)}
-                          </span>
-                        </p>
-                        {report.details && (
-                          <p className='text-muted-foreground'>{report.details}</p>
-                        )}
-                      </div>
-                      {report.resolved_at ? (
-                        <span className='text-xs text-muted-foreground'>
-                          {report.resolution
-                            ? REPORT_RESOLUTION_LABELS[report.resolution]
-                            : 'Resolved'}
-                        </span>
+            <Card>
+              <CardHeader>
+                <CardTitle>Documents</CardTitle>
+                <CardDescription>
+                  Check the documents name this masjid and one of the admins listed alongside.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className='space-y-6'>
+                {kinds.map(kind => {
+                  const ofKind = documents.filter(d => d.kind === kind);
+                  return (
+                    <div key={kind} className='space-y-2'>
+                      <h3 className='text-sm font-medium'>{DOCUMENT_KIND_LABELS[kind]}</h3>
+                      {ofKind.length === 0 ? (
+                        <p className='text-sm text-muted-foreground'>None uploaded.</p>
                       ) : (
-                        <Button size='sm' variant='outline' onClick={() => handleResolve(report)}>
-                          Dismiss
-                        </Button>
+                        <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
+                          {ofKind.map(doc => (
+                            <DocumentTile key={doc.id} document={doc} />
+                          ))}
+                        </div>
                       )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+                    </div>
+                  );
+                })}
+              </CardContent>
+            </Card>
 
-        <div className='space-y-6'>
-          <Card id='verification' className='scroll-mt-20'>
-            <CardHeader>
-              <CardTitle>Verification</CardTitle>
-              <CardDescription>
-                Can be changed at any time, with or without documents.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className='space-y-4'>
-              <dl className='space-y-2'>
-                <Detail label='Submitted'>{formatDate(verification.submitted_at)}</Detail>
-                <Detail label='Decided'>{formatDate(verification.decided_at)}</Detail>
-                {verification.rejection_reason && (
-                  <Detail label='Reason'>{verification.rejection_reason}</Detail>
+            <Card>
+              <CardHeader>
+                <CardTitle>Support requests</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {supportRequests.length === 0 ? (
+                  <p className='text-sm text-muted-foreground'>No support requests.</p>
+                ) : (
+                  <ul className='divide-y'>
+                    {supportRequests.map(request => (
+                      <li key={request.id}>
+                        <Link
+                          to={PlatformRoutes.SupportRequest.replace(':id', request.id)}
+                          className='group flex items-center gap-3 py-3 text-sm'
+                        >
+                          <div className='min-w-0 flex-1 space-y-0.5'>
+                            <p className='truncate font-medium group-hover:underline underline-offset-2'>
+                              {request.message}
+                            </p>
+                            <p className='text-muted-foreground'>
+                              {SUPPORT_TOPIC_LABELS[request.topic]} ·{' '}
+                              {formatDate(request.last_message_at)}
+                            </p>
+                          </div>
+                          <SupportStatusBadge status={request.status} />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 )}
-                {verification.grace_until && (
-                  <Detail label='Grace ends'>{formatDate(verification.grace_until)}</Detail>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Reports</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {reports.length === 0 ? (
+                  <p className='text-sm text-muted-foreground'>No reports.</p>
+                ) : (
+                  <ul className='divide-y'>
+                    {reports.map(report => (
+                      <li key={report.id} className='flex items-start gap-3 py-3 text-sm'>
+                        <div className='flex-1 space-y-0.5'>
+                          <p>
+                            <span className='font-medium'>
+                              {REPORT_REASON_LABELS[report.reason]}
+                            </span>{' '}
+                            <span className='text-muted-foreground'>
+                              · {REPORT_TARGET_LABELS[report.target_kind]} ·{' '}
+                              {formatDate(report.created_at)}
+                            </span>
+                          </p>
+                          {report.details && (
+                            <p className='text-muted-foreground'>{report.details}</p>
+                          )}
+                        </div>
+                        {report.resolved_at ? (
+                          <span className='text-xs text-muted-foreground'>
+                            {report.resolution
+                              ? REPORT_RESOLUTION_LABELS[report.resolution]
+                              : 'Resolved'}
+                          </span>
+                        ) : (
+                          <Button size='sm' variant='outline' onClick={() => handleResolve(report)}>
+                            Dismiss
+                          </Button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 )}
-              </dl>
-              <div className='flex flex-wrap gap-2'>
-                {canVerify && <Button onClick={() => setDialog('verify')}>Verify</Button>}
-                <Button variant='outline' onClick={() => setDialog('reject')}>
-                  Reject
-                </Button>
-                <Button variant='outline' onClick={() => setDialog('grace')}>
-                  {verification.grace_until ? 'Change grace period' : 'Give grace period'}
-                </Button>
-                {canRemove && (
-                  <Button variant='outline' onClick={() => setDialog('remove')}>
-                    Remove verification
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className='space-y-6'>
+            <Card id='verification' className='scroll-mt-20'>
+              <CardHeader>
+                <CardTitle>Verification</CardTitle>
+                <CardDescription>
+                  Can be changed at any time, with or without documents.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className='space-y-4'>
+                <dl className='space-y-2'>
+                  <Detail label='Submitted'>{formatDate(verification.submitted_at)}</Detail>
+                  <Detail label='Decided'>{formatDate(verification.decided_at)}</Detail>
+                  {verification.rejection_reason && (
+                    <Detail label='Reason'>{verification.rejection_reason}</Detail>
+                  )}
+                  {verification.grace_until && (
+                    <Detail label='Grace ends'>{formatDate(verification.grace_until)}</Detail>
+                  )}
+                </dl>
+                <div className='flex flex-wrap gap-2'>
+                  {canVerify && <Button onClick={() => setDialog('verify')}>Verify</Button>}
+                  <Button variant='outline' onClick={() => setDialog('reject')}>
+                    Reject
+                  </Button>
+                  <Button variant='outline' onClick={() => setDialog('grace')}>
+                    {verification.grace_until ? 'Change grace period' : 'Give grace period'}
+                  </Button>
+                  {canRemove && (
+                    <Button variant='outline' onClick={() => setDialog('remove')}>
+                      Remove verification
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card id='app-presence' className='scroll-mt-20'>
+              <CardHeader>
+                <CardTitle>App presence</CardTitle>
+                <CardDescription>
+                  Suspending removes the masjid from the directory, feed and notifications. Its
+                  screens keep working and nothing is deleted.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className='space-y-4'>
+                <dl className='space-y-2'>
+                  <Detail label='Listed'>{profile.listed ? 'Yes' : 'No'}</Detail>
+                  <Detail label='In the app'>{profile.in_app ? 'Yes' : 'No'}</Detail>
+                  {isSuspended && (
+                    <>
+                      <Detail label='Suspended'>{formatDate(verification.suspended_at)}</Detail>
+                      <Detail label='Reason'>{verification.suspension_reason}</Detail>
+                    </>
+                  )}
+                </dl>
+                {isSuspended ? (
+                  <Button variant='outline' onClick={() => setDialog('restore')}>
+                    Restore
+                  </Button>
+                ) : (
+                  <Button variant='destructive' onClick={() => setDialog('suspend')}>
+                    Suspend
                   </Button>
                 )}
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
 
-          <Card id='app-presence' className='scroll-mt-20'>
-            <CardHeader>
-              <CardTitle>App presence</CardTitle>
-              <CardDescription>
-                Suspending removes the masjid from the directory, feed and notifications. Its
-                screens keep working and nothing is deleted.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className='space-y-4'>
-              <dl className='space-y-2'>
-                <Detail label='Listed'>{profile.listed ? 'Yes' : 'No'}</Detail>
-                <Detail label='In the app'>{profile.in_app ? 'Yes' : 'No'}</Detail>
-                {isSuspended && (
+            <Card>
+              <CardHeader>
+                <CardTitle>History</CardTitle>
+                <CardDescription>Every verification and suspension change.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <VerificationHistory events={events} />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Billing</CardTitle>
+                <CardDescription>
+                  Free Pro and trial extensions take effect straight away and are logged below.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className='space-y-4'>
+                {billing ? (
                   <>
-                    <Detail label='Suspended'>{formatDate(verification.suspended_at)}</Detail>
-                    <Detail label='Reason'>{verification.suspension_reason}</Detail>
-                  </>
-                )}
-              </dl>
-              {isSuspended ? (
-                <Button variant='outline' onClick={() => setDialog('restore')}>
-                  Restore
-                </Button>
-              ) : (
-                <Button variant='destructive' onClick={() => setDialog('suspend')}>
-                  Suspend
-                </Button>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>History</CardTitle>
-              <CardDescription>Every verification and suspension change.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <VerificationHistory events={events} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Billing</CardTitle>
-              <CardDescription>
-                Free Pro and trial extensions take effect straight away and are logged below.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className='space-y-4'>
-              {billing ? (
-                <>
-                  <dl className='space-y-2'>
-                    <Detail label='Plan'>
-                      <BillingStatusBadge billing={billing} />
-                    </Detail>
-                    {billingDate(billing) && (
-                      <Detail label={billingDate(billing)!.label}>
-                        {billingDate(billing)!.date}
+                    <dl className='space-y-2'>
+                      <Detail label='Plan'>
+                        <BillingStatusBadge billing={billing} />
                       </Detail>
+                      {billingDate(billing) && (
+                        <Detail label={billingDate(billing)!.label}>
+                          {billingDate(billing)!.date}
+                        </Detail>
+                      )}
+                      {billing.plan === 'pro' && billing.extra_screens > 0 && (
+                        <Detail label='Extra screens'>{billing.extra_screens}</Detail>
+                      )}
+                      <Detail label='Currency'>{billing.currency.toUpperCase()}</Detail>
+                    </dl>
+                    <div className='flex flex-wrap gap-2'>
+                      {!['active', 'cancelled', 'payment_failed'].includes(billing.status) && (
+                        <Button variant='outline' onClick={() => setGrantDialog('pro')}>
+                          Give free Pro
+                        </Button>
+                      )}
+                      {(billing.status === 'trial' || billing.status === 'none') && (
+                        <Button variant='outline' onClick={() => setGrantDialog('trial_extension')}>
+                          Extend trial
+                        </Button>
+                      )}
+                    </div>
+                    {['active', 'cancelled', 'payment_failed'].includes(billing.status) && (
+                      <p className='text-sm text-muted-foreground'>
+                        The masjid pays for Pro, so change its subscription in Stripe.
+                      </p>
                     )}
-                    {billing.plan === 'pro' && billing.extra_screens > 0 && (
-                      <Detail label='Extra screens'>{billing.extra_screens}</Detail>
+                    {grants.length > 0 && (
+                      <ul className='space-y-3 border-t pt-4 text-sm'>
+                        {grants.map(grant => (
+                          <li key={grant.id} className='space-y-0.5'>
+                            <p className='font-medium'>
+                              {grant.kind === 'pro' ? 'Free Pro' : 'Trial'} until{' '}
+                              {format(new Date(grant.ends_at), 'd MMM yyyy')}
+                            </p>
+                            <p className='text-muted-foreground'>{grant.reason}</p>
+                            <p className='text-xs text-muted-foreground'>
+                              {grant.granted_by_email ?? 'Automatic'} ·{' '}
+                              {format(new Date(grant.created_at), 'd MMM yyyy, h:mm a')}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
                     )}
-                    <Detail label='Currency'>{billing.currency.toUpperCase()}</Detail>
-                  </dl>
-                  <div className='flex flex-wrap gap-2'>
-                    {!['active', 'cancelled', 'payment_failed'].includes(billing.status) && (
-                      <Button variant='outline' onClick={() => setGrantDialog('pro')}>
-                        Give free Pro
-                      </Button>
-                    )}
-                    {(billing.status === 'trial' || billing.status === 'none') && (
-                      <Button variant='outline' onClick={() => setGrantDialog('trial_extension')}>
-                        Extend trial
-                      </Button>
-                    )}
-                  </div>
-                  {['active', 'cancelled', 'payment_failed'].includes(billing.status) && (
-                    <p className='text-sm text-muted-foreground'>
-                      The masjid pays for Pro, so change its subscription in Stripe.
-                    </p>
+                  </>
+                ) : (
+                  <p className='text-sm text-muted-foreground'>No billing record.</p>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Tax exemption</CardTitle>
+                <CardDescription>
+                  Nonprofit sales tax certificates. Approving one makes the masjid's Stripe customer
+                  tax exempt while its billing address is in that state.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <TaxExemptionReview certificates={certificates} onChange={reload} />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Masjid</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className='space-y-3'>
+                  <InfoRow icon={MapPin} href={mapUrl ?? undefined} external>
+                    {profile.area || (mapUrl ? 'Open map' : 'No location')}
+                  </InfoRow>
+                  {profile.contact_number && (
+                    <InfoRow icon={Phone} href={`tel:${profile.contact_number}`}>
+                      {profile.contact_number}
+                    </InfoRow>
                   )}
-                  {grants.length > 0 && (
-                    <ul className='space-y-3 border-t pt-4 text-sm'>
-                      {grants.map(grant => (
-                        <li key={grant.id} className='space-y-0.5'>
-                          <p className='font-medium'>
-                            {grant.kind === 'pro' ? 'Free Pro' : 'Trial'} until{' '}
-                            {format(new Date(grant.ends_at), 'd MMM yyyy')}
-                          </p>
-                          <p className='text-muted-foreground'>{grant.reason}</p>
-                          <p className='text-xs text-muted-foreground'>
-                            {grant.granted_by_email ?? 'Automatic'} ·{' '}
-                            {format(new Date(grant.created_at), 'd MMM yyyy, h:mm a')}
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
+                  {profile.contact_email && (
+                    <InfoRow icon={Mail} href={`mailto:${profile.contact_email}`}>
+                      {profile.contact_email}
+                    </InfoRow>
                   )}
-                </>
-              ) : (
-                <p className='text-sm text-muted-foreground'>No billing record.</p>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Tax exemption</CardTitle>
-              <CardDescription>
-                Nonprofit sales tax certificates. Approving one makes the masjid's Stripe customer
-                tax exempt while its billing address is in that state.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <TaxExemptionReview certificates={certificates} onChange={reload} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Masjid</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className='space-y-3'>
-                <InfoRow icon={MapPin} href={mapUrl ?? undefined} external>
-                  {profile.area || (mapUrl ? 'Open map' : 'No location')}
-                </InfoRow>
-                {profile.contact_number && (
-                  <InfoRow icon={Phone} href={`tel:${profile.contact_number}`}>
-                    {profile.contact_number}
-                  </InfoRow>
-                )}
-                {profile.contact_email && (
-                  <InfoRow icon={Mail} href={`mailto:${profile.contact_email}`}>
-                    {profile.contact_email}
-                  </InfoRow>
-                )}
-                {profile.website && (
-                  <InfoRow icon={Globe} href={withProtocol(profile.website)} external>
-                    {withoutProtocol(profile.website)}
-                  </InfoRow>
-                )}
-                {profile.created_at && (
-                  <InfoRow icon={CalendarDays}>
-                    Joined {format(new Date(profile.created_at), 'd MMM yyyy')}
-                  </InfoRow>
-                )}
-              </ul>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Team</CardTitle>
-              <CardDescription>SalatHub's emails go to admins only.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {members === null ? (
-                <Skeleton className='rounded h-10' />
-              ) : members.length === 0 ? (
-                <p className='text-sm text-muted-foreground'>No members found.</p>
-              ) : (
-                <ul className='space-y-3 text-sm'>
-                  {members.map(member => (
-                    <li key={member.user_id} className='flex items-start gap-2 min-w-0'>
-                      <div className='min-w-0 flex-1'>
-                        <p className='font-medium truncate'>{member.name || 'No name'}</p>
-                        <p
-                          className='text-muted-foreground truncate'
-                          title={member.email ?? undefined}
-                        >
-                          {member.email}
-                        </p>
-                      </div>
-                      <Badge variant={member.role === 'admin' ? 'secondary' : 'outline'}>
-                        {member.role === 'admin' ? 'Admin' : 'Moderator'}
-                      </Badge>
-                    </li>
-                  ))}
+                  {profile.website && (
+                    <InfoRow icon={Globe} href={withProtocol(profile.website)} external>
+                      {withoutProtocol(profile.website)}
+                    </InfoRow>
+                  )}
+                  {profile.created_at && (
+                    <InfoRow icon={CalendarDays}>
+                      Joined {format(new Date(profile.created_at), 'd MMM yyyy')}
+                    </InfoRow>
+                  )}
                 </ul>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Team</CardTitle>
+                <CardDescription>SalatHub's emails go to admins only.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {members === null ? (
+                  <Skeleton className='rounded h-10' />
+                ) : members.length === 0 ? (
+                  <p className='text-sm text-muted-foreground'>No members found.</p>
+                ) : (
+                  <ul className='space-y-3 text-sm'>
+                    {members.map(member => (
+                      <li key={member.user_id} className='flex items-start gap-2 min-w-0'>
+                        <div className='min-w-0 flex-1'>
+                          <p className='font-medium truncate'>{member.name || 'No name'}</p>
+                          <p
+                            className='text-muted-foreground truncate'
+                            title={member.email ?? undefined}
+                          >
+                            {member.email}
+                          </p>
+                        </div>
+                        <Badge variant={member.role === 'admin' ? 'secondary' : 'outline'}>
+                          {member.role === 'admin' ? 'Admin' : 'Moderator'}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      </SkeletonMask>
 
       <BillingGrantDialog
         kind={grantDialog}

@@ -12,6 +12,7 @@ import {
   ScrollArea,
   Select,
   Skeleton,
+  SkeletonText,
   SelectContent,
   SelectItem,
   SelectTrigger,
@@ -190,24 +191,36 @@ export function HadithSearchDialog({ open, onOpenChange, onSelect }: HadithSearc
 
           {loading && (
             <>
-              <div className='flex items-center justify-between mb-2'>
-                <Skeleton className='h-3 w-40' />
-                <Skeleton className='h-3 w-20' />
+              <div className='flex items-center justify-between text-xs mb-2'>
+                <SkeletonText className='h-3 w-40' />
+                <SkeletonText className='h-3 w-20' />
               </div>
               <div className='h-80 rounded-md border overflow-hidden'>
                 <ul className='divide-y'>
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <li key={i} className='p-3 space-y-2'>
-                      <div className='flex items-center gap-2'>
-                        <Skeleton className='h-4 w-32' />
-                        <Skeleton className='h-4 w-12 rounded-full' />
-                        <Skeleton className='h-3 w-24' />
+                    <li key={i} className='p-3'>
+                      <div className='flex items-center gap-2 mb-1'>
+                        <span className='text-sm'>
+                          <SkeletonText className='w-32' />
+                        </span>
+                        <Badge
+                          variant='outline'
+                          className='animate-pulse border-transparent bg-skeleton text-[10px] text-transparent'
+                        >
+                          Sahih
+                        </Badge>
                       </div>
-                      <Skeleton className='h-3 w-full' />
-                      <Skeleton className='h-3 w-4/5' />
+                      <div className='text-xs'>
+                        <SkeletonText className='h-3 w-full' />
+                        <SkeletonText className='h-3 w-4/5' />
+                      </div>
                     </li>
                   ))}
                 </ul>
+              </div>
+              <div className='flex items-center justify-between mt-3'>
+                <Skeleton className='h-9 w-24 rounded-full' />
+                <Skeleton className='h-9 w-16 rounded-full' />
               </div>
             </>
           )}

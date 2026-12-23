@@ -17,11 +17,11 @@ import {
   updateModeratorSchema,
   type UpdateModeratorData,
 } from '@/lib/zod';
-import { TableSkeleton } from '@/components/skeletons';
 import {
   PageHeader,
   ErrorAlert,
   EmptyState,
+  ActionsSkeleton,
   DataTable,
   type Column,
   ProFeatureNotice,
@@ -223,10 +223,12 @@ export default function Moderators() {
     {
       key: 'name',
       name: 'Name',
-      width: 'w-[25%]',
+      width: 'w-auto',
       render: value =>
         value ? (
-          <span className='font-medium'>{value as string}</span>
+          <div className='truncate font-medium' title={value as string}>
+            {value as string}
+          </div>
         ) : (
           <span className='text-muted-foreground italic'>—</span>
         ),
@@ -234,13 +236,17 @@ export default function Moderators() {
     {
       key: 'email',
       name: 'Email',
-      width: 'w-[30%]',
-      render: value => <span>{value as string}</span>,
+      width: 'w-auto',
+      render: value => (
+        <div className='truncate' title={value as string}>
+          {value as string}
+        </div>
+      ),
     },
     {
       key: 'last_active_at',
       name: 'Last Active',
-      width: 'w-[20%]',
+      width: 'w-[132px] xl:w-[17%]',
       render: value =>
         value ? (
           <span className='text-muted-foreground'>
@@ -253,7 +259,7 @@ export default function Moderators() {
     {
       key: 'created_at',
       name: 'Added',
-      width: 'w-[15%]',
+      width: 'w-[132px] xl:w-[17%]',
       render: value => (
         <span className='text-muted-foreground'>
           {formatDistanceToNow(new Date(value as string), { addSuffix: true })}
@@ -281,9 +287,7 @@ export default function Moderators() {
 
       <ErrorAlert message={error} onClose={() => setError(null)} />
 
-      {loading ? (
-        <TableSkeleton columns={columns} showRowNumbers={true} />
-      ) : moderators.length === 0 ? (
+      {!loading && moderators.length === 0 ? (
         <EmptyState
           icon={<Users className='h-6 w-6 text-muted-foreground' />}
           title='No moderators yet'
@@ -296,8 +300,10 @@ export default function Moderators() {
           columns={columns}
           data={moderators}
           keyField='id'
+          isLoading={loading}
           showRowNumbers={true}
-          actionsWidth='w-[10%]'
+          actionsWidth='w-[144px]'
+          actionsSkeleton={<ActionsSkeleton count={3} className='h-10 w-10' />}
           renderActions={item => (
             <div className='flex items-center gap-1'>
               <Button

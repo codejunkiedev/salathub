@@ -9,8 +9,19 @@ import {
   type ScreenContentWithDetails,
 } from '@/lib/supabase';
 import type { DisplayScreen } from '@/types';
-import { Badge, Button, Card, CardHeader, CardTitle, CardContent, Skeleton } from '@/components/ui';
 import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  SkeletonMask,
+  SkeletonText,
+} from '@/components/ui';
+import {
+  ActionsSkeleton,
+  BadgeSkeleton,
   PageHeader,
   ErrorAlert,
   EmptyState,
@@ -21,7 +32,7 @@ import {
 import { ThemeSection } from '@/components/settings';
 import { ScreenModal, DeleteConfirmationModal } from '@/components/modals';
 import { ArrowLeft, Monitor, Copy, Check, Pencil, Trash2, Unlink } from 'lucide-react';
-import { AppRoutes } from '@/constants';
+import { AppRoutes, PLACEHOLDER_SCREEN } from '@/constants';
 import { useTrigger } from '@/hooks';
 import { toast } from 'sonner';
 
@@ -146,12 +157,23 @@ export default function ScreenDetail() {
     {
       key: 'title',
       name: 'Content',
-      width: 'w-[70%]',
+      width: 'w-auto',
+      skeleton: (
+        <div>
+          <div className='flex min-h-[22px] flex-col justify-center'>
+            <SkeletonText className='w-1/2' />
+          </div>
+          <div className='mt-0.5 text-xs'>
+            <SkeletonText className='h-3' />
+          </div>
+        </div>
+      ),
       render: (_, item) => {
         const showDescription = item.title !== item.description && item.description;
         return (
           <div>
-            <div className='flex items-center gap-2'>
+            {/* As tall as the Draft badge, so rows match with or without it. */}
+            <div className='flex min-h-[22px] items-center gap-2'>
               <div className='font-medium whitespace-pre-wrap line-clamp-1 overflow-hidden'>
                 {item.title}
               </div>
@@ -170,7 +192,8 @@ export default function ScreenDetail() {
       key: 'content_type',
       name: 'Type',
       card: 'meta',
-      width: 'w-[15%]',
+      width: 'w-[130px]',
+      skeleton: <BadgeSkeleton>Announcement</BadgeSkeleton>,
       render: value => {
         const config = CONTENT_TYPE_CONFIG[value as string];
         return <Badge className={config?.color || ''}>{config?.label || (value as string)}</Badge>;
@@ -178,17 +201,9 @@ export default function ScreenDetail() {
     },
   ];
 
-  if (loading) {
-    return (
-      <div className='container mx-auto pb-2 md:pb-8 space-y-6'>
-        <Skeleton className='rounded-lg h-12 w-48' />
-        <Skeleton className='rounded-lg h-32' />
-        <Skeleton className='rounded-lg h-64' />
-      </div>
-    );
-  }
+  const shown = screen ?? (loading ? PLACEHOLDER_SCREEN : null);
 
-  if (!screen) {
+  if (!shown) {
     return (
       <div className='container mx-auto pb-2 md:pb-8 space-y-6'>
         <ErrorAlert message='Screen not found' onClose={() => {}} />
@@ -207,83 +222,85 @@ export default function ScreenDetail() {
         </Link>
       </div>
 
-      <PageHeader
-        title={screen.name}
-        description='Manage content assigned to this screen. Drag to reorder. Drafts stay off the screen until published.'
-        showAddButton={false}
-      />
+      <SkeletonMask loading={loading} className='space-y-6'>
+        <PageHeader
+          title={shown.name}
+          description='Manage content assigned to this screen. Drag to reorder. Drafts stay off the screen until published.'
+          showAddButton={false}
+        />
 
-      <ErrorAlert message={error} onClose={() => setError(null)} />
+        <ErrorAlert message={error} onClose={() => setError(null)} />
 
-      <Card>
-        <CardHeader>
-          <div className='flex justify-between items-center'>
-            <CardTitle className='text-base'>Screen Info</CardTitle>
-            <div className='flex items-center gap-2'>
-              <Button variant='outline' size='sm' onClick={() => setIsEditModalOpen(true)}>
-                <Pencil className='h-4 w-4 mr-2' />
-                Edit
-              </Button>
-              <Button
-                variant='outline'
-                size='sm'
-                onClick={() => setIsDeleteDialogOpen(true)}
-                className='text-destructive hover:bg-destructive/10 hover:text-destructive'
-              >
-                <Trash2 className='h-4 w-4 mr-2' />
-                Delete
-              </Button>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className='grid grid-cols-2 md:grid-cols-4 gap-4 text-sm'>
-            <div>
-              <span className='text-muted-foreground block'>Code</span>
-              <div className='flex items-center gap-2 mt-1'>
-                <code className='bg-muted px-2 py-0.5 rounded'>{screen.code}</code>
+        <Card>
+          <CardHeader>
+            <div className='flex justify-between items-center'>
+              <CardTitle className='text-base'>Screen Info</CardTitle>
+              <div className='flex items-center gap-2'>
+                <Button variant='outline' size='sm' onClick={() => setIsEditModalOpen(true)}>
+                  <Pencil className='h-4 w-4 mr-2' />
+                  Edit
+                </Button>
                 <Button
-                  variant='ghost'
-                  size='icon'
-                  className='h-6 w-6'
-                  onClick={handleCopyCode}
-                  title='Copy code'
+                  variant='outline'
+                  size='sm'
+                  onClick={() => setIsDeleteDialogOpen(true)}
+                  className='text-destructive hover:bg-destructive/10 hover:text-destructive'
                 >
-                  {copiedCode ? <Check size={14} className='text-primary' /> : <Copy size={14} />}
+                  <Trash2 className='h-4 w-4 mr-2' />
+                  Delete
                 </Button>
               </div>
             </div>
-            <div>
-              <span className='text-muted-foreground block'>Orientation</span>
-              <div className='mt-1'>
-                <OrientationBadge orientation={screen.orientation} />
+          </CardHeader>
+          <CardContent>
+            <div className='grid grid-cols-2 md:grid-cols-4 gap-4 text-sm'>
+              <div>
+                <span className='text-muted-foreground block'>Code</span>
+                <div className='flex items-center gap-2 mt-1'>
+                  <code className='bg-muted px-2 py-0.5 rounded'>{shown.code}</code>
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='h-6 w-6'
+                    onClick={handleCopyCode}
+                    title='Copy code'
+                  >
+                    {copiedCode ? <Check size={14} className='text-primary' /> : <Copy size={14} />}
+                  </Button>
+                </div>
+              </div>
+              <div>
+                <span className='text-muted-foreground block'>Orientation</span>
+                <div className='mt-1'>
+                  <OrientationBadge orientation={shown.orientation} />
+                </div>
+              </div>
+              <div>
+                <span className='text-muted-foreground block'>Prayer Times</span>
+                <Badge variant={shown.show_prayer_times ? 'default' : 'secondary'} className='mt-1'>
+                  {shown.show_prayer_times ? 'Shown' : 'Hidden'}
+                </Badge>
+              </div>
+              <div>
+                <span className='text-muted-foreground block'>Weather</span>
+                <Badge variant={shown.show_weather ? 'default' : 'secondary'} className='mt-1'>
+                  {shown.show_weather ? 'Shown' : 'Hidden'}
+                </Badge>
+              </div>
+              <div>
+                <span className='text-muted-foreground block'>Follow QR</span>
+                <Badge variant={shown.show_follow_qr ? 'default' : 'secondary'} className='mt-1'>
+                  {shown.show_follow_qr ? 'Shown' : 'Hidden'}
+                </Badge>
               </div>
             </div>
-            <div>
-              <span className='text-muted-foreground block'>Prayer Times</span>
-              <Badge variant={screen.show_prayer_times ? 'default' : 'secondary'} className='mt-1'>
-                {screen.show_prayer_times ? 'Shown' : 'Hidden'}
-              </Badge>
-            </div>
-            <div>
-              <span className='text-muted-foreground block'>Weather</span>
-              <Badge variant={screen.show_weather ? 'default' : 'secondary'} className='mt-1'>
-                {screen.show_weather ? 'Shown' : 'Hidden'}
-              </Badge>
-            </div>
-            <div>
-              <span className='text-muted-foreground block'>Follow QR</span>
-              <Badge variant={screen.show_follow_qr ? 'default' : 'secondary'} className='mt-1'>
-                {screen.show_follow_qr ? 'Shown' : 'Hidden'}
-              </Badge>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {screen.show_prayer_times && <ThemeSection screen={screen} onScreenChange={setScreen} />}
+        {shown.show_prayer_times && <ThemeSection screen={shown} onScreenChange={setScreen} />}
+      </SkeletonMask>
 
-      {content.length === 0 ? (
+      {!loading && content.length === 0 ? (
         <EmptyState
           icon={<Monitor className='h-6 w-6 text-muted-foreground' />}
           title='No content assigned'
@@ -294,11 +311,13 @@ export default function ScreenDetail() {
           columns={columns}
           data={content}
           keyField='id'
+          isLoading={loading}
           showRowNumbers={true}
           isDraggable={true}
           onOrderChange={handleOrderChange}
           rowClassName={item => (item.published ? '' : 'opacity-60')}
-          actionsWidth='w-[15%]'
+          actionsWidth='w-[150px]'
+          actionsSkeleton={<ActionsSkeleton count={1} className='h-9 w-28' />}
           renderActions={item => (
             <div className='flex justify-center'>
               <Button
@@ -319,7 +338,7 @@ export default function ScreenDetail() {
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
         onSuccess={forceUpdate}
-        initialData={screen}
+        initialData={shown}
       />
 
       <DeleteConfirmationModal
@@ -328,8 +347,8 @@ export default function ScreenDetail() {
         onConfirm={handleDeleteConfirm}
         isDeleting={isDeleting}
         itemType='screen'
-        itemTitle={screen.name}
-        itemSubtitle={screen.code}
+        itemTitle={shown.name}
+        itemSubtitle={shown.code}
       />
 
       <DeleteConfirmationModal
@@ -338,7 +357,7 @@ export default function ScreenDetail() {
         onConfirm={handleUnassignConfirm}
         isDeleting={isUnassigning}
         title='Unassign from screen'
-        description={`Remove this item from ${screen.name}? It stays in your content and can be assigned again.`}
+        description={`Remove this item from ${shown.name}? It stays in your content and can be assigned again.`}
         confirmLabel='Unassign'
         itemTitle={itemToUnassign?.title}
         itemSubtitle={
