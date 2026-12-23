@@ -27,6 +27,10 @@ export const PAGE_META = {
     title: 'Support – Alkhairia & SalatHub',
     description: 'Get help with the Alkhairia app and SalatHub, or contact our team.',
   },
+  [PublicRoutes.DeleteData]: {
+    title: 'Delete your data – Alkhairia & SalatHub',
+    description: 'How to have your Alkhairia or SalatHub data deleted, and what we keep.',
+  },
   [AuthRoutes.Login]: {
     title: 'Sign in – SalatHub',
     description: 'Sign in to the SalatHub console to manage your masjid’s screens.',
@@ -55,4 +59,5 @@ export const PRERENDERED_PATHS = [
   PublicRoutes.TermsConditions,
   PublicRoutes.RefundPolicy,
   PublicRoutes.AppSupport,
+  PublicRoutes.DeleteData,
 ] as const;

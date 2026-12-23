@@ -58,9 +58,8 @@ export default function AppSupport() {
         <strong>Timings and messages</strong> deletes the information we store for alerts.
       </p>
       <p>
-        Reports you have sent are kept separately. To ask about one, email us with the masjid or
-        post you reported and roughly when. See our{' '}
-        <Link to={PublicRoutes.PrivacyPolicy}>Privacy Policy</Link> for details.
+        To have a report or anything else deleted, see{' '}
+        <Link to={PublicRoutes.DeleteData}>Delete your data</Link>.
       </p>
     </LegalLayout>
   );

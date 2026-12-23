@@ -37,7 +37,7 @@ export function LegalLayout({ title, lastUpdated, children }: LegalLayoutProps) 
         </article>
 
         <footer className='mt-12 flex flex-col items-center justify-between gap-3 border-t pt-6 text-sm text-muted-foreground sm:flex-row'>
-          <div className='flex items-center gap-4'>
+          <div className='flex flex-wrap items-center gap-x-4 gap-y-2'>
             <Link
               to={PublicRoutes.PrivacyPolicy}
               className='hover:text-foreground hover:underline underline-offset-4'
@@ -61,6 +61,12 @@ export function LegalLayout({ title, lastUpdated, children }: LegalLayoutProps) 
               className='hover:text-foreground hover:underline underline-offset-4'
             >
               Support
+            </Link>
+            <Link
+              to={PublicRoutes.DeleteData}
+              className='hover:text-foreground hover:underline underline-offset-4'
+            >
+              Delete your data
             </Link>
           </div>
           <span>&copy; {new Date().getFullYear()} SalatHub</span>

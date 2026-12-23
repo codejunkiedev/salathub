@@ -11,6 +11,7 @@ export enum PublicRoutes {
   TermsConditions = '/terms',
   RefundPolicy = '/refund-policy',
   AppSupport = '/support',
+  DeleteData = '/delete-data',
   Masjid = '/masjid/:id',
 }
 
