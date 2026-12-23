@@ -1,6 +1,7 @@
 import {
   SupabaseTables,
   type BillingGrant,
+  type BillingStatus,
   type FeedItemKind,
   type MasjidBilling,
   type MasjidProfile,
@@ -12,9 +13,11 @@ import {
   type TaxExemptionCertificate,
   type VerificationDocument,
   type VerificationEvent,
+  type VerificationStatus,
 } from '@/types';
 import supabase from '../index';
 import { captureSupabaseError } from '@/lib/sentry';
+import { getVerificationDocumentUrl } from './verification';
 
 export type ReviewAction = 'verify' | 'reject' | 'remove' | 'grace' | 'suspend' | 'restore';
 
@@ -44,16 +47,96 @@ export async function checkIsPlatformAdmin(): Promise<boolean> {
 
 const MASJID_COLUMNS = 'id, name, area, logo_url, listed, in_app, created_at';
 
-export async function getPlatformMasjids(): Promise<PlatformMasjid[]> {
-  const { data, error } = await supabase
+export const PLATFORM_MASJIDS_PAGE_SIZE = 25;
+
+export type MasjidStatusFilter = VerificationStatus | 'suspended';
+export type MasjidSort = 'name' | 'newest' | 'oldest';
+
+export interface MasjidQuery {
+  search?: string;
+  status?: MasjidStatusFilter;
+  plan?: BillingStatus;
+  sort?: MasjidSort;
+}
+
+const BILLING_COLUMNS = 'plan, status, trial_ends_at, renews_at, grace_ends_at, granted_until';
+
+const SORTS: Record<MasjidSort, { column: string; ascending: boolean }> = {
+  name: { column: 'name', ascending: true },
+  newest: { column: 'created_at', ascending: false },
+  oldest: { column: 'created_at', ascending: true },
+};
+
+/** A contains pattern, quoted for PostgREST's or(), where % and _ in the search are plain text. */
+const containsPattern = (search: string) => {
+  const like = search.replace(/[\\%_]/g, '\\$&');
+  return `"%${like.replace(/[\\"]/g, '\\$&')}%"`;
+};
+
+const masjidsQuery = (
+  { search, status, plan, sort = 'name' }: MasjidQuery,
+  extraColumns = '',
+  count?: 'exact'
+) => {
+  // Filtering on a joined row only drops the masjid when the join is inner.
+  let query = supabase
     .from(SupabaseTables.MasjidProfiles)
     .select(
-      `${MASJID_COLUMNS}, verification:masjid_verifications(*), billing:masjid_billing(plan, status, trial_ends_at, renews_at, grace_ends_at, granted_until)`
-    )
-    .order('name');
+      `${MASJID_COLUMNS}${extraColumns}, verification:masjid_verifications${status ? '!inner' : ''}(*), billing:masjid_billing${plan ? '!inner' : ''}(${BILLING_COLUMNS})`,
+      { count }
+    );
 
+  if (search) {
+    const pattern = containsPattern(search);
+    query = query.or(`name.ilike.${pattern},area.ilike.${pattern}`);
+  }
+  if (status === 'suspended') query = query.not('verification.suspended_at', 'is', null);
+  else if (status) {
+    query = query.eq('verification.status', status).is('verification.suspended_at', null);
+  }
+  if (plan) query = query.eq('billing.status', plan);
+
+  const { column, ascending } = SORTS[sort];
+  // The id settles ties, so no masjid shows on two pages.
+  return query.order(column, { ascending }).order('id');
+};
+
+/** One page of masjids. Goes back to the first page when the asked one no longer exists. */
+export async function getPlatformMasjids(
+  query: MasjidQuery,
+  page = 1,
+  pageSize = PLATFORM_MASJIDS_PAGE_SIZE
+): Promise<{ masjids: PlatformMasjid[]; total: number; page: number }> {
+  const from = (page - 1) * pageSize;
+  const { data, error, count } = await masjidsQuery(query, '', 'exact').range(
+    from,
+    from + pageSize - 1
+  );
+
+  if (error?.code === 'PGRST103' && page > 1) return getPlatformMasjids(query, 1, pageSize);
   if (error) throw error;
-  return (data ?? []) as unknown as PlatformMasjid[];
+  return { masjids: (data ?? []) as unknown as PlatformMasjid[], total: count ?? 0, page };
+}
+
+export type PlatformMasjidExport = PlatformMasjid &
+  Pick<MasjidProfile, 'contact_email' | 'contact_number'>;
+
+const EXPORT_BATCH = 1000;
+
+/** Every masjid that matches, in batches of what the API returns at most. */
+export async function getPlatformMasjidsForExport(
+  query: MasjidQuery
+): Promise<PlatformMasjidExport[]> {
+  const all: PlatformMasjidExport[] = [];
+  for (;;) {
+    const { data, error } = await masjidsQuery(query, ', contact_email, contact_number').range(
+      all.length,
+      all.length + EXPORT_BATCH - 1
+    );
+    if (error) throw error;
+    all.push(...((data ?? []) as unknown as PlatformMasjidExport[]));
+    if (!data || data.length < EXPORT_BATCH) return all;
+  }
 }
 
 /** Pending reviews, longest waiting first. */
@@ -85,6 +168,21 @@ export async function getPlatformMasjid(
     verification: MasjidVerification;
   };
   return { profile: profile as MasjidProfile, verification };
+}
+
+export type DocumentWithUrl = VerificationDocument & { url: string | null };
+
+const DOCUMENT_PREVIEW_SECONDS = 10 * 60;
+
+/** The masjid's documents with short-lived links, null for one that can't be opened. */
+export async function getMasjidDocumentsWithUrls(masjidId: string): Promise<DocumentWithUrl[]> {
+  const documents = await getMasjidDocuments(masjidId);
+  return Promise.all(
+    documents.map(async document => ({
+      ...document,
+      url: await getVerificationDocumentUrl(document, DOCUMENT_PREVIEW_SECONDS).catch(() => null),
+    }))
+  );
 }
 
 export async function getMasjidDocuments(masjidId: string): Promise<VerificationDocument[]> {

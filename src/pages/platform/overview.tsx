@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { format, formatDistanceToNowStrict } from 'date-fns';
 import { CalendarClock, ClipboardCheck, Flag, LifeBuoy } from 'lucide-react';
 import { Card, CardContent, SkeletonValue } from '@/components/ui';
@@ -14,11 +15,10 @@ import {
 import {
   DEADLINE_DAYS,
   getMasjidReports,
-  getPendingTaxExemptions,
   getPlatformDeadlines,
+  getPlatformReviews,
   getPlatformStats,
   getSupportInbox,
-  getVerificationQueue,
   type DeadlineKind,
   type PlatformStats,
 } from '@/lib/supabase';
@@ -34,29 +34,15 @@ const byOldest = <T,>(items: T[], date: (item: T) => string) =>
   [...items].sort((a, b) => Date.parse(date(a)) - Date.parse(date(b)));
 
 async function loadReviews(): Promise<AttentionItem[]> {
-  const [queue, certificates] = await Promise.all([
-    getVerificationQueue(),
-    getPendingTaxExemptions(),
-  ]);
-  const reviews = [
-    ...queue.map(masjid => ({
-      key: `verification:${masjid.id}`,
-      to: masjidPath(masjid.id, 'verification'),
-      masjid,
-      detail: 'Verification',
-      since: masjid.verification?.submitted_at ?? masjid.created_at,
-    })),
-    ...certificates.map(certificate => ({
-      key: `certificate:${certificate.id}`,
-      to: masjidPath(certificate.masjid_id, 'billing'),
-      masjid: certificate.masjid,
-      detail: `Tax exemption, ${usStateName(certificate.state)}`,
-      since: certificate.created_at,
-    })),
-  ];
-  return byOldest(reviews, r => r.since).map(({ since, ...review }) => ({
-    ...review,
-    ...waiting(since),
+  return (await getPlatformReviews()).map(review => ({
+    key: review.key,
+    to: `${PlatformRoutes.Queue}?review=${review.key}`,
+    masjid: review.masjid,
+    detail:
+      review.kind === 'verification'
+        ? 'Verification'
+        : `Tax exemption, ${usStateName(review.certificate.state)}`,
+    ...waiting(review.since),
   }));
 }
 
@@ -115,14 +101,15 @@ async function loadDeadlines(): Promise<AttentionItem[]> {
   });
 }
 
-const STATS: { key: keyof PlatformStats; label: string }[] = [
-  { key: 'masjids', label: 'Masjids' },
-  { key: 'joinedThisMonth', label: 'New this month' },
-  { key: 'verified', label: 'Verified' },
+/** `filter` opens the masjids list on the ones counted. */
+const STATS: { key: keyof PlatformStats; label: string; filter?: string }[] = [
+  { key: 'masjids', label: 'Masjids', filter: '' },
+  { key: 'joinedThisMonth', label: 'New this month', filter: '?sort=newest' },
+  { key: 'verified', label: 'Verified', filter: '?status=verified' },
   { key: 'inApp', label: 'In the app' },
-  { key: 'paying', label: 'Paying for Pro' },
-  { key: 'onTrial', label: 'On a trial' },
-  { key: 'freePro', label: 'On free Pro' },
+  { key: 'paying', label: 'Paying for Pro', filter: '?plan=active' },
+  { key: 'onTrial', label: 'On a trial', filter: '?plan=trial' },
+  { key: 'freePro', label: 'On free Pro', filter: '?plan=granted' },
 ];
 
 export default function PlatformOverview() {
@@ -191,9 +178,20 @@ export default function PlatformOverview() {
       <Card>
         <CardContent>
           <dl className='grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 xl:grid-cols-7'>
-            {STATS.map(({ key, label }) => (
+            {STATS.map(({ key, label, filter }) => (
               <div key={key} className='flex flex-col-reverse justify-end gap-1'>
-                <dt className='text-sm text-muted-foreground'>{label}</dt>
+                <dt className='text-sm text-muted-foreground'>
+                  {filter === undefined ? (
+                    label
+                  ) : (
+                    <Link
+                      to={PlatformRoutes.Masjids + filter}
+                      className='underline-offset-2 hover:underline'
+                    >
+                      {label}
+                    </Link>
+                  )}
+                </dt>
                 <dd className='text-2xl font-semibold tabular-nums'>
                   {statsMissing ? (
                     '—'

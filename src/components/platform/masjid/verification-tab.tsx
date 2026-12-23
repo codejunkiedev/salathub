@@ -1,45 +1,10 @@
-import { ExternalLink, FileText } from 'lucide-react';
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui';
-import type { ReviewAction } from '@/lib/supabase';
-import type {
-  MasjidProfile,
-  MasjidVerification,
-  VerificationDocument,
-  VerificationDocumentKind,
-} from '@/types';
-import { DOCUMENT_KIND_LABELS } from '../labels';
+import type { DocumentWithUrl, ReviewAction } from '@/lib/supabase';
+import type { MasjidProfile, MasjidVerification } from '@/types';
 import { allowedActions } from './actions';
 import { Detail } from './detail';
+import { DocumentList } from './document-list';
 import { formatDateTime } from './format-date';
-
-export type DocumentWithUrl = VerificationDocument & { url: string | null };
-
-const KINDS = Object.keys(DOCUMENT_KIND_LABELS) as VerificationDocumentKind[];
-
-function DocumentTile({ document }: { document: DocumentWithUrl }) {
-  const isImage = document.content_type.startsWith('image/');
-
-  return (
-    <a
-      href={document.url ?? undefined}
-      target='_blank'
-      rel='noopener noreferrer'
-      className='block rounded-md border overflow-hidden hover:border-foreground/40 transition-colors'
-    >
-      {isImage && document.url ? (
-        <img src={document.url} alt={document.file_name} className='h-40 w-full object-cover' />
-      ) : (
-        <div className='h-40 flex items-center justify-center bg-muted'>
-          <FileText className='h-10 w-10 text-muted-foreground' />
-        </div>
-      )}
-      <div className='flex items-center gap-2 px-3 py-2 text-xs'>
-        <span className='truncate flex-1'>{document.file_name}</span>
-        <ExternalLink className='h-3 w-3 shrink-0 text-muted-foreground' />
-      </div>
-    </a>
-  );
-}
 
 interface VerificationTabProps {
   profile: MasjidProfile;
@@ -65,26 +30,8 @@ export function VerificationTab({
             Check the documents name this masjid and one of the admins on the Overview tab.
           </CardDescription>
         </CardHeader>
-        <CardContent className='space-y-6'>
-          {KINDS.map(kind => {
-            const ofKind = documents.filter(d => d.kind === kind);
-            return (
-              <div key={kind} className='space-y-2'>
-                <h3 className='text-sm font-medium'>{DOCUMENT_KIND_LABELS[kind]}</h3>
-                {ofKind.length === 0 ? (
-                  <p className='text-sm text-muted-foreground' data-loads>
-                    None uploaded.
-                  </p>
-                ) : (
-                  <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
-                    {ofKind.map(doc => (
-                      <DocumentTile key={doc.id} document={doc} />
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+        <CardContent>
+          <DocumentList documents={documents} />
         </CardContent>
       </Card>
 

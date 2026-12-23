@@ -1,15 +1,7 @@
 import type { ReactNode } from 'react';
 import { format } from 'date-fns';
-import { Link } from 'react-router';
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Skeleton,
-} from '@/components/ui';
+import { Link, useLocation } from 'react-router';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui';
 import { MasjidAppStatusCard } from '@/components/common';
 import type { AppStatusFix } from '@/lib/app-status';
 import type { MasjidMemberContact } from '@/lib/supabase';
@@ -17,6 +9,7 @@ import type { MasjidAppStatus, MasjidBilling, MasjidProfile, PlatformScreen } fr
 import { billingDate } from '../billing-status-badge';
 import { masjidPath, type MasjidTab } from '../masjid-path';
 import { Detail } from './detail';
+import { MemberList } from './member-list';
 import { screenStatus } from './screen-status';
 
 interface OverviewTabProps {
@@ -46,10 +39,16 @@ export function OverviewTab({
   notes,
 }: OverviewTabProps) {
   const planDate = billingDate(billing);
+  const { state } = useLocation();
   const online = screens?.filter(screen => screenStatus(screen) === 'online').length;
 
   const tabLink = (tab: MasjidTab, text: string) => (
-    <Link to={masjidPath(profile.id, tab)} replace className='underline underline-offset-2'>
+    <Link
+      to={masjidPath(profile.id, tab)}
+      replace
+      state={state}
+      className='underline underline-offset-2'
+    >
       {text}
     </Link>
   );
@@ -112,35 +111,7 @@ export function OverviewTab({
             <CardDescription>SalatHub's emails go to admins only.</CardDescription>
           </CardHeader>
           <CardContent>
-            {membersFailed && !members ? (
-              <p className='text-sm text-destructive'>Couldn't load the team.</p>
-            ) : !members ? (
-              <Skeleton className='rounded h-10' />
-            ) : members.length === 0 ? (
-              <p className='text-sm text-muted-foreground'>No members found.</p>
-            ) : (
-              <ul className='skeleton-content-in space-y-3 text-sm'>
-                {members.map(member => (
-                  <li key={member.user_id} className='flex items-start gap-2 min-w-0'>
-                    <div className='min-w-0 flex-1'>
-                      <p className='font-medium truncate'>{member.name || 'No name'}</p>
-                      {member.email && (
-                        <a
-                          href={`mailto:${member.email}`}
-                          title={member.email}
-                          className='block truncate text-muted-foreground underline-offset-2 hover:underline'
-                        >
-                          {member.email}
-                        </a>
-                      )}
-                    </div>
-                    <Badge variant={member.role === 'admin' ? 'secondary' : 'outline'}>
-                      {member.role === 'admin' ? 'Admin' : 'Moderator'}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <MemberList members={members} failed={membersFailed} />
           </CardContent>
         </Card>
       </div>

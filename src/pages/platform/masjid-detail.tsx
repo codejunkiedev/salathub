@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { ArrowLeft } from 'lucide-react';
@@ -27,13 +27,13 @@ import {
   ScreensTab,
   SupportTab,
   VerificationTab,
-  type DocumentWithUrl,
+  useMasjidReview,
   type GrantKind,
 } from '@/components/platform/masjid';
 import {
   extendMasjidTrial,
   getMasjidAppStatus,
-  getMasjidDocuments,
+  getMasjidDocumentsWithUrls,
   getMasjidMembers,
   getMasjidNotes,
   getMasjidReports,
@@ -43,13 +43,11 @@ import {
   getPlatformMasjidBilling,
   getPlatformMasjidScreens,
   getSessionUser,
-  getVerificationDocumentUrl,
   getVerificationEvents,
   grantMasjidPro,
   resolveReport,
-  reviewMasjid,
+  type DocumentWithUrl,
   type ReviewAction,
-  type ReviewDetails,
 } from '@/lib/supabase';
 import { useLoaded, usePlatformRefresh, useTrigger } from '@/hooks';
 import {
@@ -71,14 +69,15 @@ import type {
   VerificationEvent,
 } from '@/types';
 
-const PREVIEW_SECONDS = 10 * 60;
-
 const isTab = (value: string | null): value is MasjidTab =>
   MASJID_TABS.some(tab => tab.value === value);
 
 export default function PlatformMasjidDetail() {
   const { id = '' } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+  // The list passes its filters along, so going back to it keeps them.
+  const { state } = useLocation();
+  const listSearch: string = state?.listSearch ?? '';
   const requestedTab = searchParams.get('tab');
   const tab = isTab(requestedTab) ? requestedTab : 'overview';
 
@@ -96,7 +95,6 @@ export default function PlatformMasjidDetail() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<ReviewAction | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
   const [loadedAppStatus, setAppStatus] = useState<MasjidAppStatus | null>(null);
   const [events, setEvents] = useState<VerificationEvent[]>([]);
   const [loadedBilling, setBilling] = useState<MasjidBilling | null>(null);
@@ -104,6 +102,11 @@ export default function PlatformMasjidDetail() {
   const [certificates, setCertificates] = useState<TaxExemptionCertificate[]>([]);
   const [grantDialog, setGrantDialog] = useState<GrantKind | null>(null);
   const [isGranting, setIsGranting] = useState(false);
+
+  const { review, isSaving } = useMasjidReview(id, () => {
+    setDialog(null);
+    reload();
+  });
 
   // These load on their own, so a problem with one doesn't take down the page.
   const members = useLoaded(
@@ -137,7 +140,7 @@ export default function PlatformMasjidDetail() {
           masjidSupportRequests,
         ] = await Promise.all([
           getPlatformMasjid(id),
-          getMasjidDocuments(id),
+          getMasjidDocumentsWithUrls(id),
           getMasjidReports({ masjidId: id }),
           getPlatformMasjidBilling(id),
           getMasjidTaxExemptions(id),
@@ -145,16 +148,10 @@ export default function PlatformMasjidDetail() {
           getMasjidAppStatus(id),
           getMasjidSupportRequests(id),
         ]);
-        const withUrls = await Promise.all(
-          docs.map(async doc => ({
-            ...doc,
-            url: await getVerificationDocumentUrl(doc, PREVIEW_SECONDS).catch(() => null),
-          }))
-        );
         if (cancelled) return;
         setProfile(masjid?.profile ?? null);
         setVerification(masjid?.verification ?? null);
-        setDocuments(withUrls);
+        setDocuments(docs);
         setReports(masjidReports);
         setBilling(masjidBilling.billing);
         setGrants(masjidBilling.grants);
@@ -176,33 +173,6 @@ export default function PlatformMasjidDetail() {
       cancelled = true;
     };
   }, [id, trigger]);
-
-  const act = async (action: ReviewAction, details: ReviewDetails) => {
-    try {
-      setIsSaving(true);
-      const { emailed } = await reviewMasjid(action, id, details);
-      const done = {
-        verify: 'Masjid verified',
-        reject: 'Verification rejected',
-        remove: 'Verification removed',
-        grace: 'Grace period set',
-        suspend: 'Masjid suspended from the app',
-        restore: 'Suspension lifted',
-      }[action];
-      if (action === 'verify' || action === 'reject') {
-        if (emailed) toast.success(`${done}. The masjid's admins were emailed.`);
-        else toast.warning(`${done}, but the email to the masjid's admins couldn't be sent.`);
-      } else {
-        toast.success(done);
-      }
-      setDialog(null);
-      reload();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Action failed');
-    } finally {
-      setIsSaving(false);
-    }
-  };
 
   const handleGrant = async (value: Date | number, reason: string) => {
     try {
@@ -238,7 +208,10 @@ export default function PlatformMasjidDetail() {
   const billing = loadedBilling ?? (isLoading ? PLACEHOLDER_BILLING : null);
 
   const backLink = (
-    <Link to={PlatformRoutes.Masjids} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+    <Link
+      to={PlatformRoutes.Masjids + listSearch}
+      className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+    >
       <ArrowLeft className='h-4 w-4' />
       All masjids
     </Link>
@@ -280,7 +253,7 @@ export default function PlatformMasjidDetail() {
         value={tab}
         // Replaced, so Back leaves the masjid instead of stepping through its tabs.
         onValueChange={value =>
-          setSearchParams(value === 'overview' ? {} : { tab: value }, { replace: true })
+          setSearchParams(value === 'overview' ? {} : { tab: value }, { replace: true, state })
         }
         className='space-y-6'
       >
@@ -365,7 +338,7 @@ export default function PlatformMasjidDetail() {
         <VerificationActionDialog
           action={dialog}
           isSaving={isSaving}
-          onConfirm={details => act(dialog, details)}
+          onConfirm={details => review(dialog, details)}
           onClose={() => setDialog(null)}
         />
       )}

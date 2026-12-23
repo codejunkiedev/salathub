@@ -19,6 +19,7 @@ export * from './useSupportRefresh';
 export * from './useUnseenSupportReplies';
 export * from './usePlatformRefresh';
 export * from './useLoaded';
+export * from './useDebouncedValue';
 export * from './useBackgroundImages';
 export * from './useUserBackgrounds';
 export * from './useCanvasSnapshot';

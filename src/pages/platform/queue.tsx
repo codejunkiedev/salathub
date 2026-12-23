@@ -1,151 +1,155 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { format, formatDistanceToNowStrict } from 'date-fns';
 import { Inbox } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui';
-import { DataTable, EmptyState, ErrorAlert, PageHeader, type Column } from '@/components/common';
-import { MasjidCell, MasjidCellSkeleton, masjidPath } from '@/components/platform';
 import {
-  getPendingTaxExemptions,
-  getVerificationQueue,
-  type PendingTaxExemption,
-} from '@/lib/supabase';
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui';
+import { EmptyState, ErrorAlert } from '@/components/common';
+import {
+  MasjidCell,
+  MasjidCellSkeleton,
+  ReviewPane,
+  SPLIT_QUERY,
+  SplitView,
+} from '@/components/platform';
+import { getPlatformReviews, type PlatformReview } from '@/lib/supabase';
+import { useLoaded, useMediaQuery, usePlatformRefresh } from '@/hooks';
 import { usStateName } from '@/constants';
-import type { PlatformMasjid } from '@/types';
+import { cn } from '@/utils';
+
+const PARAM = 'review';
+
+/** A masjid can submit again after a rejection, which is a new review. */
+const submissionId = (review: PlatformReview) => `${review.key}@${review.since}`;
+
+const reviewLabel = (review: PlatformReview) =>
+  review.kind === 'verification'
+    ? 'Verification'
+    : `Tax exemption, ${usStateName(review.certificate.state)}`;
 
 export default function PlatformQueue() {
-  const navigate = useNavigate();
-  const [queue, setQueue] = useState<PlatformMasjid[] | null>(null);
-  const [certificates, setCertificates] = useState<PendingTaxExemption[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedKey = searchParams.get(PARAM);
+  const { refreshKey, refresh } = usePlatformRefresh();
+  const { data, failed } = useLoaded(getPlatformReviews, refreshKey);
+  // Decided here, and maybe still in the list until it loads again.
+  const [decided, setDecided] = useState<ReadonlySet<string>>(new Set());
+  const isSplit = useMediaQuery(SPLIT_QUERY);
 
+  const reviews = data?.filter(review => !decided.has(submissionId(review))) ?? null;
+  const selected = reviews?.find(review => review.key === selectedKey);
+  const firstKey = reviews?.[0]?.key;
+
+  const select = (key: string | undefined, replace = false) =>
+    setSearchParams(key ? { [PARAM]: key } : {}, { replace });
+
+  // Kept in the URL, so a refresh of the list never swaps the masjid being reviewed.
   useEffect(() => {
-    getVerificationQueue()
-      .then(setQueue)
-      .catch(err => {
-        console.error(err);
-        setError('Failed to load the review queue');
-        setQueue([]);
-      });
-    getPendingTaxExemptions()
-      .then(setCertificates)
-      .catch(err => {
-        console.error(err);
-        setError('Failed to load the tax-exemption certificates');
-        setCertificates([]);
-      });
-  }, []);
+    if (isSplit && !selectedKey && firstKey) {
+      setSearchParams({ [PARAM]: firstKey }, { replace: true });
+    }
+  }, [isSplit, selectedKey, firstKey, setSearchParams]);
 
-  const columns: Column<PlatformMasjid>[] = [
-    {
-      key: 'name',
-      name: 'Masjid',
-      width: 'w-[50%]',
-      skeleton: <MasjidCellSkeleton />,
-      render: (_, item) => <MasjidCell masjid={item} />,
-    },
-    {
-      key: 'submitted',
-      name: 'Waiting',
-      width: 'w-[25%]',
-      render: (_, item) =>
-        item.verification?.submitted_at && (
-          <span title={format(new Date(item.verification.submitted_at), 'PPpp')}>
-            {formatDistanceToNowStrict(new Date(item.verification.submitted_at))}
-          </span>
-        ),
-    },
-    {
-      key: 'grace',
-      name: 'Grace ends',
-      width: 'w-[25%]',
-      render: (_, item) =>
-        item.verification?.grace_until
-          ? format(new Date(item.verification.grace_until), 'd MMM yyyy')
-          : '—',
-    },
-  ];
+  const handleDecided = (review: PlatformReview) => {
+    const index = reviews?.findIndex(r => r.key === review.key) ?? -1;
+    const next = reviews?.[index + 1] ?? reviews?.[index - 1];
+    setDecided(current => new Set(current).add(submissionId(review)));
+    select(next?.key, true);
+    refresh();
+  };
 
-  const certificateColumns: Column<PendingTaxExemption>[] = [
-    {
-      key: 'masjid',
-      name: 'Masjid',
-      width: 'w-[50%]',
-      skeleton: <MasjidCellSkeleton />,
-      render: (_, item) => item.masjid && <MasjidCell masjid={item.masjid} />,
-    },
-    {
-      key: 'state',
-      name: 'State',
-      width: 'w-[25%]',
-      render: (_, item) => usStateName(item.state),
-    },
-    {
-      key: 'created_at',
-      name: 'Waiting',
-      width: 'w-[25%]',
-      render: value => (
-        <span title={format(new Date(value as string), 'PPpp')}>
-          {formatDistanceToNowStrict(new Date(value as string))}
-        </span>
-      ),
-    },
-  ];
+  const list = (
+    <Card className='gap-4 lg:h-full'>
+      <CardHeader>
+        <CardTitle className='flex items-center gap-2'>
+          Reviews
+          {!!reviews?.length && <Badge variant='secondary'>{reviews.length}</Badge>}
+        </CardTitle>
+        <CardDescription>
+          Verifications and tax-exemption certificates, longest waiting first.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className='min-h-0 flex-1 space-y-3 px-3 lg:overflow-y-auto'>
+        <ErrorAlert message={failed ? "Couldn't load the latest reviews." : null} />
+        {reviews === null ? (
+          !failed &&
+          [0, 1, 2, 3].map(i => (
+            <div key={i} className='px-3 py-2 text-sm'>
+              <MasjidCellSkeleton />
+            </div>
+          ))
+        ) : reviews.length === 0 ? (
+          <EmptyState
+            icon={<Inbox className='h-6 w-6 text-muted-foreground' />}
+            title='Nothing to review'
+            description='New submissions appear here.'
+          />
+        ) : (
+          <ul className='space-y-1'>
+            {reviews.map(review => (
+              <li key={review.key}>
+                <button
+                  type='button'
+                  aria-current={review.key === selectedKey || undefined}
+                  onClick={() => select(review.key)}
+                  className={cn(
+                    'w-full space-y-1.5 rounded-lg px-3 py-2.5 text-left text-sm transition-colors',
+                    review.key === selectedKey ? 'bg-accent' : 'hover:bg-muted/50'
+                  )}
+                >
+                  {review.masjid ? <MasjidCell masjid={review.masjid} /> : 'Unknown masjid'}
+                  <span className='flex justify-between gap-2 text-xs text-muted-foreground'>
+                    <span className='truncate'>{reviewLabel(review)}</span>
+                    <span className='shrink-0' title={format(new Date(review.since), 'PPpp')}>
+                      {formatDistanceToNowStrict(new Date(review.since))}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+
+  const detail = selected ? (
+    <ReviewPane key={selected.key} review={selected} onDecided={() => handleDecided(selected)} />
+  ) : (
+    reviews && (
+      <Card className='justify-center lg:h-full'>
+        <CardContent className='space-y-4 text-center'>
+          {selectedKey ? (
+            <>
+              <p className='text-muted-foreground'>This is no longer waiting for a decision.</p>
+              {firstKey && (
+                <Button variant='outline' onClick={() => select(firstKey, true)}>
+                  Next review
+                </Button>
+              )}
+            </>
+          ) : (
+            <p className='text-muted-foreground'>Nothing waiting. New submissions appear here.</p>
+          )}
+        </CardContent>
+      </Card>
+    )
+  );
 
   return (
-    <div className='space-y-6'>
-      <PageHeader
-        title='Reviews'
-        description='Masjids waiting for verification and tax-exemption certificates waiting for a decision, longest waiting first'
-        showAddButton={false}
-      />
-      <ErrorAlert message={error} onClose={() => setError(null)} />
-      <Card>
-        <CardContent>
-          {queue?.length === 0 ? (
-            <EmptyState
-              icon={<Inbox className='h-6 w-6 text-muted-foreground' />}
-              title='Nothing to review'
-              description='New submissions appear here.'
-            />
-          ) : (
-            <DataTable
-              columns={columns}
-              data={queue ?? []}
-              isLoading={queue === null}
-              keyField='id'
-              onRowClick={item => navigate(masjidPath(item.id, 'verification'))}
-            />
-          )}
-        </CardContent>
-      </Card>
-
-      <div className='space-y-2'>
-        <h2 className='text-lg font-semibold'>Tax-exemption certificates</h2>
-        <p className='text-sm text-muted-foreground'>
-          Nonprofit sales tax certificates waiting for a decision, longest waiting first. Decide
-          them on the masjid's page.
-        </p>
-      </div>
-      <Card>
-        <CardContent>
-          {certificates?.length === 0 ? (
-            <EmptyState
-              icon={<Inbox className='h-6 w-6 text-muted-foreground' />}
-              title='No certificates to review'
-              description='New certificates appear here.'
-            />
-          ) : (
-            <DataTable
-              columns={certificateColumns}
-              data={certificates ?? []}
-              isLoading={certificates === null}
-              keyField='id'
-              onRowClick={item => navigate(masjidPath(item.masjid_id, 'billing'))}
-            />
-          )}
-        </CardContent>
-      </Card>
-    </div>
+    <SplitView
+      list={list}
+      detail={detail}
+      isOpen={!!selectedKey}
+      backLabel='All reviews'
+      onBack={() => select(undefined)}
+    />
   );
 }

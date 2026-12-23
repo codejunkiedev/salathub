@@ -13,6 +13,7 @@ import { AppRoutes, PlatformRoutes } from '@/constants';
 import { useSupportRefresh, useTrigger, type PlatformRefresh } from '@/hooks';
 import { getPlatformCounts, type PlatformCounts } from '@/lib/supabase';
 import { useAuthStore } from '@/store';
+import { PlatformSearch } from '@/components/platform';
 import ConsoleShell from './console-shell';
 import SidebarNav, { type SidebarNavItem } from './sidebar-nav';
 
@@ -89,6 +90,7 @@ export default function PlatformLayout() {
 
   return (
     <ConsoleShell
+      headerActions={<PlatformSearch />}
       renderSidebar={props => (
         <SidebarNav
           {...props}

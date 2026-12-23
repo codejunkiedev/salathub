@@ -1,153 +1,146 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
-import { format } from 'date-fns';
+import { useCallback, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { format, isToday } from 'date-fns';
 import { LifeBuoy } from 'lucide-react';
-import { Button, Card, CardContent, SkeletonText } from '@/components/ui';
-import {
-  BadgeSkeleton,
-  DataTable,
-  EmptyState,
-  ErrorAlert,
-  PageHeader,
-  SupportStatusBadge,
-  type Column,
-} from '@/components/common';
-import { MasjidCell, MasjidCellSkeleton } from '@/components/platform';
+import { Button, Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
+import { EmptyState, ErrorAlert, SupportStatusBadge } from '@/components/common';
+import { MasjidCell, MasjidCellSkeleton, SplitView, SupportPane } from '@/components/platform';
 import { getSupportInbox } from '@/lib/supabase';
-import { useSupportRefresh } from '@/hooks';
+import { useLoaded, useSupportRefresh } from '@/hooks';
 import { PlatformRoutes, SUPPORT_STATUS_LABELS, SUPPORT_TOPIC_LABELS } from '@/constants';
 import type { PlatformSupportRequest, SupportStatus } from '@/types';
 import { cn } from '@/utils';
 
+const STATUSES = Object.keys(SUPPORT_STATUS_LABELS) as SupportStatus[];
 const FILTERS: { value: SupportStatus | null; label: string }[] = [
   { value: null, label: 'All' },
-  ...(Object.keys(SUPPORT_STATUS_LABELS) as SupportStatus[]).map(value => ({
-    value,
-    label: SUPPORT_STATUS_LABELS[value],
-  })),
+  ...STATUSES.map(value => ({ value, label: SUPPORT_STATUS_LABELS[value] })),
 ];
 
-const COLUMNS: Column<PlatformSupportRequest>[] = [
-  {
-    key: 'masjid',
-    name: 'Masjid',
-    width: 'w-[30%]',
-    skeleton: <MasjidCellSkeleton />,
-    render: (_, item) => item.masjid && <MasjidCell masjid={item.masjid} />,
-  },
-  {
-    key: 'message',
-    name: 'Request',
-    width: 'w-[35%]',
-    card: 'body',
-    render: (_, item) => (
-      <div className='flex min-h-10 items-center'>
-        <p className='line-clamp-2 whitespace-normal wrap-anywhere'>{item.message}</p>
-      </div>
-    ),
-    skeleton: (
-      <>
-        <SkeletonText className='w-full' />
-        <SkeletonText className='w-2/3' />
-      </>
-    ),
-  },
-  {
-    key: 'topic',
-    name: 'Topic',
-    width: 'w-[12%]',
-    render: (_, item) => SUPPORT_TOPIC_LABELS[item.topic],
-  },
-  {
-    key: 'last_message_at',
-    name: 'Last activity',
-    width: 'w-[12%]',
-    render: (_, item) => format(new Date(item.last_message_at), 'd MMM yyyy'),
-  },
-  {
-    key: 'status',
-    name: 'Status',
-    width: 'w-[11%]',
-    skeleton: <BadgeSkeleton>Answered</BadgeSkeleton>,
-    render: (_, item) => <SupportStatusBadge status={item.status} />,
-  },
-];
+const latestMessage = (request: PlatformSupportRequest) => {
+  const latest = [...request.replies].sort(
+    (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)
+  )[0];
+  if (!latest) return request.message;
+  return latest.from_team ? `Team: ${latest.message}` : latest.message;
+};
+
+const shortDate = (iso: string) => {
+  const date = new Date(iso);
+  return format(date, isToday(date) ? 'h:mm a' : 'd MMM');
+};
 
 export default function PlatformSupport() {
   const navigate = useNavigate();
-  const refreshKey = useSupportRefresh();
-  const [filter, setFilter] = useState<SupportStatus | null>(null);
-  const [requests, setRequests] = useState<PlatformSupportRequest[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const status = STATUSES.find(value => value === searchParams.get('status')) ?? null;
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    let cancelled = false;
-    getSupportInbox(filter)
-      .then(loaded => {
-        if (cancelled) return;
-        setRequests(loaded);
-        setError(null);
-      })
-      .catch(err => {
-        console.error(err);
-        if (cancelled) return;
-        setError('Failed to load the support requests');
-        setRequests(prev => prev ?? []);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [filter, refreshKey]);
+  const { data, failed } = useLoaded(
+    useCallback(async () => ({ status, requests: await getSupportInbox(status) }), [status]),
+    useSupportRefresh()
+  );
+  const requests = data && data.status === status ? data.requests : null;
+
+  /** Keeps the open request when only the filter changes, and the other way round. */
+  const open = (requestId: string | undefined, filter = status) =>
+    navigate(
+      (requestId
+        ? PlatformRoutes.SupportRequest.replace(':id', requestId)
+        : PlatformRoutes.Support) + (filter ? `?status=${filter}` : '')
+    );
+
+  const list = (
+    <Card className='gap-4 lg:h-full'>
+      <CardHeader>
+        <CardTitle>Support</CardTitle>
+        <div className='-mx-2 flex flex-wrap pt-1'>
+          {FILTERS.map(option => (
+            <Button
+              key={option.label}
+              size='sm'
+              variant='ghost'
+              aria-pressed={status === option.value}
+              className={cn('px-3', status === option.value && 'bg-accent text-accent-foreground')}
+              onClick={() => open(id, option.value)}
+            >
+              {option.label}
+            </Button>
+          ))}
+        </div>
+      </CardHeader>
+      <CardContent className='min-h-0 flex-1 space-y-3 px-3 lg:overflow-y-auto'>
+        <ErrorAlert message={failed ? "Couldn't load the latest requests." : null} />
+        {requests === null ? (
+          !failed &&
+          [0, 1, 2, 3].map(i => (
+            <div key={i} className='px-3 py-2 text-sm'>
+              <MasjidCellSkeleton />
+            </div>
+          ))
+        ) : requests.length === 0 ? (
+          <EmptyState
+            icon={<LifeBuoy className='h-6 w-6' />}
+            title='No requests'
+            description={
+              status
+                ? `No ${SUPPORT_STATUS_LABELS[status].toLowerCase()} requests.`
+                : 'Requests from masjids will show here.'
+            }
+          />
+        ) : (
+          <ul className='space-y-1'>
+            {requests.map(request => (
+              <li key={request.id}>
+                <button
+                  type='button'
+                  aria-current={request.id === id || undefined}
+                  onClick={() => open(request.id)}
+                  className={cn(
+                    'w-full space-y-1.5 rounded-lg px-3 py-2.5 text-left text-sm transition-colors',
+                    request.id === id ? 'bg-accent' : 'hover:bg-muted/50'
+                  )}
+                >
+                  {request.masjid ? <MasjidCell masjid={request.masjid} /> : 'Unknown masjid'}
+                  <span className='line-clamp-2 wrap-anywhere'>{latestMessage(request)}</span>
+                  <span className='flex items-center justify-between gap-2 text-xs text-muted-foreground'>
+                    <span title={format(new Date(request.last_message_at), 'PPpp')}>
+                      {SUPPORT_TOPIC_LABELS[request.topic]} · {shortDate(request.last_message_at)}
+                    </span>
+                    <SupportStatusBadge status={request.status} />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
 
   return (
-    <div className='space-y-6'>
-      <PageHeader
-        title='Support'
-        description='Requests masjids sent from their console, latest activity first.'
-        showAddButton={false}
-      />
-      <ErrorAlert message={error} onClose={() => setError(null)} />
-      <div className='flex flex-wrap gap-1'>
-        {FILTERS.map(option => (
-          <Button
-            key={option.label}
-            size='sm'
-            variant='ghost'
-            className={cn(filter === option.value && 'bg-accent text-accent-foreground')}
-            onClick={() => {
-              if (filter === option.value) return;
-              setRequests(null);
-              setFilter(option.value);
-            }}
-          >
-            {option.label}
-          </Button>
-        ))}
-      </div>
-
-      <Card>
-        <CardContent>
-          {requests?.length === 0 ? (
-            <EmptyState
-              icon={<LifeBuoy className='h-6 w-6' />}
-              title='No requests'
-              description={
-                filter
-                  ? `No ${SUPPORT_STATUS_LABELS[filter].toLowerCase()} requests.`
-                  : 'Requests from masjids will show here.'
-              }
-            />
-          ) : (
-            <DataTable
-              columns={COLUMNS}
-              data={requests ?? []}
-              isLoading={requests === null}
-              keyField='id'
-              onRowClick={item => navigate(PlatformRoutes.SupportRequest.replace(':id', item.id))}
-            />
-          )}
-        </CardContent>
-      </Card>
-    </div>
+    <SplitView
+      list={list}
+      detail={
+        id ? (
+          <SupportPane
+            key={id}
+            requestId={id}
+            draft={drafts[id] ?? ''}
+            onDraftChange={draft => setDrafts(current => ({ ...current, [id]: draft }))}
+          />
+        ) : (
+          <Card className='justify-center lg:h-full'>
+            <CardContent className='text-center text-muted-foreground'>
+              Pick a request to read and reply.
+            </CardContent>
+          </Card>
+        )
+      }
+      isOpen={!!id}
+      backLabel='All requests'
+      onBack={() => open(undefined)}
+    />
   );
 }

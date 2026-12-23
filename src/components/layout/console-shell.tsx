@@ -6,11 +6,16 @@ import type { SidebarProps } from './sidebar-nav';
 interface ConsoleShellProps {
   /** Drawn twice: beside the page, and in the phone drawer. */
   renderSidebar: (props: SidebarProps) => ReactNode;
+  headerActions?: ReactNode;
   children: ReactNode;
 }
 
 /** Sidebar, header and scrolling page area, shared by the masjid console and the platform area. */
-export default function ConsoleShell({ renderSidebar, children }: ConsoleShellProps) {
+export default function ConsoleShell({
+  renderSidebar,
+  headerActions,
+  children,
+}: ConsoleShellProps) {
   const [showMobileSidebar, setShowMobileSidebar] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
@@ -82,7 +87,7 @@ export default function ConsoleShell({ renderSidebar, children }: ConsoleShellPr
       </div>
 
       <div className='flex flex-col flex-1 overflow-hidden'>
-        <Header onMenuClick={toggleMobileSidebar} isScrolled={isScrolled} />
+        <Header onMenuClick={toggleMobileSidebar} isScrolled={isScrolled} actions={headerActions} />
 
         <main
           ref={mainRef}

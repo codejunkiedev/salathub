@@ -27,6 +27,7 @@ export enum SupabaseTables {
   TaxExemptionCertificates = 'tax_exemption_certificates',
   SupportRequests = 'support_requests',
   MasjidNotes = 'masjid_notes',
+  SupportSavedReplies = 'support_saved_replies',
 }
 
 export enum SupabaseBuckets {
@@ -189,7 +190,18 @@ export interface SupportRequest {
 }
 
 export interface PlatformSupportRequest extends SupportRequest {
-  masjid: Pick<PlatformMasjid, 'id' | 'name' | 'area' | 'logo_url'> | null;
+  masjid:
+    | (Pick<PlatformMasjid, 'id' | 'name' | 'area' | 'logo_url'> &
+        /** Only loaded with a single request. */
+        Partial<Pick<PlatformMasjid, 'verification' | 'billing'>>)
+    | null;
+}
+
+/** An answer our team keeps to reuse in support replies. */
+export interface SavedReply {
+  id: string;
+  title: string;
+  message: string;
 }
 
 export type TaxExemptionStatus = 'pending' | 'approved' | 'rejected';

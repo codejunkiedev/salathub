@@ -1,18 +1,20 @@
 import { Menu, LogOut } from 'lucide-react';
 import { Button, ThemeToggle } from '@/components/ui';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { SignOutModal } from '@/components/modals';
 import { cn } from '@/utils';
 
 interface HeaderProps {
   onMenuClick: () => void;
   isScrolled?: boolean;
+  /** Shown before the theme toggle. */
+  actions?: ReactNode;
 }
 
 /**
  * Application header with menu toggle, branding, theme toggle and sign out
  */
-export default function Header({ onMenuClick, isScrolled = false }: HeaderProps) {
+export default function Header({ onMenuClick, isScrolled = false, actions }: HeaderProps) {
   const [showSignOutDialog, setShowSignOutDialog] = useState(false);
 
   /**
@@ -43,6 +45,7 @@ export default function Header({ onMenuClick, isScrolled = false }: HeaderProps)
       <h1 className='text-xl font-bold tracking-[-0.02em] md:ml-1 text-foreground'>SalatHub</h1>
 
       <div className='ml-auto flex items-center space-x-2'>
+        {actions}
         <ThemeToggle />
         <Button
           variant='ghost'

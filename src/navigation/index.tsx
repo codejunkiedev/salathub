@@ -62,7 +62,6 @@ import {
   PlatformMasjidDetail,
   PlatformReports,
   PlatformSupport,
-  PlatformSupportRequest,
 } from '@/pages';
 import { useDisplayStore, useAuthStore } from '@/store';
 import { PageMeta, PrerenderCleanup, ScrollToTop } from './page-meta';
@@ -297,8 +296,8 @@ export default function Navigation() {
             <Route path={PlatformRoutes.Masjids} element={<PlatformMasjids />} />
             <Route path={PlatformRoutes.Masjid} element={<PlatformMasjidDetail />} />
             <Route path={PlatformRoutes.Reports} element={<PlatformReports />} />
-            <Route path={PlatformRoutes.Support} element={<PlatformSupport />} />
-            <Route path={PlatformRoutes.SupportRequest} element={<PlatformSupportRequest />} />
+            {/* One route, so opening a request keeps the list and any draft replies. */}
+            <Route path={`${PlatformRoutes.Support}/:id?`} element={<PlatformSupport />} />
           </Route>
 
           <Route

@@ -16,6 +16,7 @@ const SCREENSHOT_MAX_SIZE = 5 * 1024 * 1024;
 const WITH_REPLIES =
   '*, replies:support_replies(id, message, screenshot_path, from_team, created_by_email, created_at)';
 const WITH_MASJID = `${WITH_REPLIES}, masjid:masjid_profiles(id, name, area, logo_url)`;
+const WITH_MASJID_CONTEXT = `${WITH_REPLIES}, masjid:masjid_profiles(id, name, area, logo_url, verification:masjid_verifications(*), billing:masjid_billing(plan, status, trial_ends_at, renews_at, grace_ends_at, granted_until))`;
 
 const invokeSupport = async (
   body: Record<string, unknown>
@@ -123,7 +124,7 @@ export async function getSupportInbox(
 export async function getSupportRequest(id: string): Promise<PlatformSupportRequest | null> {
   const { data, error } = await supabase
     .from(SupabaseTables.SupportRequests)
-    .select(WITH_MASJID)
+    .select(WITH_MASJID_CONTEXT)
     .eq('id', id)
     .order('created_at', { referencedTable: 'replies' })
     .maybeSingle();

@@ -9,3 +9,7 @@ export * from './verification-action-dialog';
 export * from './masjid-path';
 export * from './report-groups';
 export * from './attention-card';
+export * from './platform-search';
+export * from './split-view';
+export * from './review-pane';
+export * from './support/support-pane';
