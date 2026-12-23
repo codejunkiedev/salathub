@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { format, formatDistanceToNowStrict } from 'date-fns';
 import { CalendarClock, ClipboardCheck, Flag, LifeBuoy } from 'lucide-react';
 import { Card, CardContent, SkeletonValue } from '@/components/ui';
@@ -6,6 +5,7 @@ import { ErrorAlert, PageHeader } from '@/components/common';
 import {
   AttentionCard,
   groupReports,
+  masjidPath,
   reasonCounts,
   REPORT_REASON_LABELS,
   REPORT_TARGET_LABELS,
@@ -22,10 +22,9 @@ import {
   type DeadlineKind,
   type PlatformStats,
 } from '@/lib/supabase';
-import { usePlatformRefresh } from '@/hooks';
+import { useLoaded, usePlatformRefresh } from '@/hooks';
 import { PlatformRoutes, SUPPORT_TOPIC_LABELS, usStateName } from '@/constants';
 
-const masjidPath = (id: string) => PlatformRoutes.Masjid.replace(':id', id);
 const waiting = (since: string) => ({
   when: `${formatDistanceToNowStrict(new Date(since))} ago`,
   whenTitle: format(new Date(since), 'PPpp'),
@@ -42,24 +41,21 @@ async function loadReviews(): Promise<AttentionItem[]> {
   const reviews = [
     ...queue.map(masjid => ({
       key: `verification:${masjid.id}`,
-      masjidId: masjid.id,
+      to: masjidPath(masjid.id, 'verification'),
       masjid,
       detail: 'Verification',
       since: masjid.verification?.submitted_at ?? masjid.created_at,
     })),
     ...certificates.map(certificate => ({
       key: `certificate:${certificate.id}`,
-      masjidId: certificate.masjid_id,
+      to: masjidPath(certificate.masjid_id, 'billing'),
       masjid: certificate.masjid,
       detail: `Tax exemption, ${usStateName(certificate.state)}`,
       since: certificate.created_at,
     })),
   ];
-  return byOldest(reviews, r => r.since).map(({ key, masjidId, masjid, detail, since }) => ({
-    key,
-    to: masjidPath(masjidId),
-    masjid,
-    detail,
+  return byOldest(reviews, r => r.since).map(({ since, ...review }) => ({
+    ...review,
     ...waiting(since),
   }));
 }
@@ -109,7 +105,7 @@ async function loadDeadlines(): Promise<AttentionItem[]> {
     const day = format(new Date(date), 'd MMM');
     return {
       key: `${kind}:${masjid.id}`,
-      to: masjidPath(masjid.id),
+      to: masjidPath(masjid.id, kind === 'grace' ? 'verification' : 'billing'),
       masjid,
       detail: DEADLINE_LABELS[kind],
       when: failed ? `Pro until ${day}` : day,
@@ -117,31 +113,6 @@ async function loadDeadlines(): Promise<AttentionItem[]> {
       urgent: failed,
     };
   });
-}
-
-/** Loads again when refreshKey changes, keeping what is on screen until the new data is in. */
-function useLoaded<T>(load: () => Promise<T>, refreshKey: number) {
-  const [data, setData] = useState<T | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    load()
-      .then(loaded => {
-        if (cancelled) return;
-        setData(loaded);
-        setFailed(false);
-      })
-      .catch(err => {
-        console.error('Error loading the platform overview:', err);
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [load, refreshKey]);
-
-  return { data, failed };
 }
 
 const STATS: { key: keyof PlatformStats; label: string }[] = [

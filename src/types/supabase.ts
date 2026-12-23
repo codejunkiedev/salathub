@@ -26,6 +26,7 @@ export enum SupabaseTables {
   MasjidBillingGrants = 'masjid_billing_grants',
   TaxExemptionCertificates = 'tax_exemption_certificates',
   SupportRequests = 'support_requests',
+  MasjidNotes = 'masjid_notes',
 }
 
 export enum SupabaseBuckets {
@@ -218,6 +219,16 @@ export interface BillingGrant {
   reason: string;
   granted_by: string | null;
   granted_by_email: string | null;
+  created_at: string;
+}
+
+/** Written by our team about a masjid, never shown to it. */
+export interface MasjidNote {
+  id: string;
+  masjid_id: string;
+  note: string;
+  author_id: string | null;
+  author_email: string | null;
   created_at: string;
 }
 
@@ -581,6 +592,12 @@ export interface DisplayScreen extends Base {
   /** When an admin last picked this screen to stay live over a lower plan limit. */
   live_priority?: string | null;
 }
+
+/** From get_platform_masjid_screens. Leaves out the code, which signs a display in. */
+export type PlatformScreen = Pick<
+  DisplayScreen,
+  'id' | 'name' | 'orientation' | 'paused_at' | 'created_at'
+> & { last_seen_at: string | null };
 
 export interface ScreenContent {
   id: string;

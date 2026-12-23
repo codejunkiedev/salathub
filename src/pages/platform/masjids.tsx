@@ -12,10 +12,10 @@ import {
   VerificationActionDialog,
   VerificationStatusBadge,
   billingDate,
+  masjidPath,
 } from '@/components/platform';
 import { getPlatformMasjids, reviewMasjid, type ReviewDetails } from '@/lib/supabase';
 import { usePlatformRefresh, useTrigger } from '@/hooks';
-import { PlatformRoutes } from '@/constants';
 import type { PlatformMasjid } from '@/types';
 import { cn } from '@/utils';
 
@@ -244,7 +244,7 @@ export default function PlatformMasjids() {
               data={visible}
               isLoading={masjids === null}
               keyField='id'
-              onRowClick={item => navigate(PlatformRoutes.Masjid.replace(':id', item.id))}
+              onRowClick={item => navigate(masjidPath(item.id))}
             />
           )}
         </CardContent>

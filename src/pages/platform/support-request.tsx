@@ -19,7 +19,7 @@ import {
   SkeletonMask,
 } from '@/components/ui';
 import { ErrorAlert, SupportConversation } from '@/components/common';
-import { MasjidCell } from '@/components/platform';
+import { MasjidCell, masjidPath } from '@/components/platform';
 import { getSupportRequest, replyToSupportRequest, setSupportRequestStatus } from '@/lib/supabase';
 import { useSupportRefresh, useTrigger } from '@/hooks';
 import {
@@ -154,7 +154,7 @@ export default function PlatformSupportRequestDetail() {
             <CardContent className='space-y-5'>
               {shown.masjid && (
                 <Link
-                  to={PlatformRoutes.Masjid.replace(':id', shown.masjid_id)}
+                  to={masjidPath(shown.masjid_id)}
                   className='block hover:underline underline-offset-2'
                   data-loads='all'
                 >

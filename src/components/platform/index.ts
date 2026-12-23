@@ -6,6 +6,6 @@ export * from './billing-status-badge';
 export * from './billing-grant-dialog';
 export * from './tax-exemption-review';
 export * from './verification-action-dialog';
-export * from './verification-history';
+export * from './masjid-path';
 export * from './report-groups';
 export * from './attention-card';

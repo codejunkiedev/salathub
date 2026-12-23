@@ -15,5 +15,6 @@ export * from './publishing';
 export * from './verification';
 export * from './platform';
 export * from './platform-overview';
+export * from './platform-masjid';
 export * from './billing';
 export * from './support';

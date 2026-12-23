@@ -4,13 +4,13 @@ import { format, formatDistanceToNowStrict } from 'date-fns';
 import { Inbox } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui';
 import { DataTable, EmptyState, ErrorAlert, PageHeader, type Column } from '@/components/common';
-import { MasjidCell, MasjidCellSkeleton } from '@/components/platform';
+import { MasjidCell, MasjidCellSkeleton, masjidPath } from '@/components/platform';
 import {
   getPendingTaxExemptions,
   getVerificationQueue,
   type PendingTaxExemption,
 } from '@/lib/supabase';
-import { PlatformRoutes, usStateName } from '@/constants';
+import { usStateName } from '@/constants';
 import type { PlatformMasjid } from '@/types';
 
 export default function PlatformQueue() {
@@ -114,7 +114,7 @@ export default function PlatformQueue() {
               data={queue ?? []}
               isLoading={queue === null}
               keyField='id'
-              onRowClick={item => navigate(PlatformRoutes.Masjid.replace(':id', item.id))}
+              onRowClick={item => navigate(masjidPath(item.id, 'verification'))}
             />
           )}
         </CardContent>
@@ -141,7 +141,7 @@ export default function PlatformQueue() {
               data={certificates ?? []}
               isLoading={certificates === null}
               keyField='id'
-              onRowClick={item => navigate(PlatformRoutes.Masjid.replace(':id', item.masjid_id))}
+              onRowClick={item => navigate(masjidPath(item.masjid_id, 'billing'))}
             />
           )}
         </CardContent>

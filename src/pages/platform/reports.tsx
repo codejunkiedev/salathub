@@ -11,6 +11,7 @@ import {
   REPORT_TARGET_LABELS,
   ReasonDialog,
   groupReports,
+  masjidPath,
   reasonCounts,
   type ReportGroup,
   VerificationStatusBadge,
@@ -25,7 +26,7 @@ import {
   type ReportFilter,
 } from '@/lib/supabase';
 import { usePlatformRefresh, useTrigger } from '@/hooks';
-import { PLACEHOLDER_REPORT, PLACEHOLDER_REPORT_TARGET, PlatformRoutes } from '@/constants';
+import { PLACEHOLDER_REPORT, PLACEHOLDER_REPORT_TARGET } from '@/constants';
 import type { FeedItemKind, MasjidReport, ReportTarget } from '@/types';
 import { cn } from '@/utils';
 
@@ -233,7 +234,8 @@ function ReportGroupCard({
   const isDeleted = !isMasjid && !target;
   const isRemoved = !!target?.removed_at;
   const withDetails = reports.filter(r => r.details);
-  const masjidLink = PlatformRoutes.Masjid.replace(':id', group.masjidId);
+  const masjidLink = masjidPath(group.masjidId);
+  const reviewLink = masjidPath(group.masjidId, 'verification');
 
   const title = isMasjid ? (masjid?.name ?? 'Unknown masjid') : target?.title || null;
   const body = isMasjid ? masjid?.area : target?.description;
@@ -318,7 +320,7 @@ function ReportGroupCard({
                 </Button>
                 {isMasjid && (
                   <Link
-                    to={masjidLink}
+                    to={reviewLink}
                     className={buttonVariants({ size: 'sm', variant: 'ghost' })}
                   >
                     Review masjid
@@ -338,7 +340,7 @@ function ReportGroupCard({
                 )}
                 {latest.resolution === 'suspended' && isSuspended && (
                   <Link
-                    to={masjidLink}
+                    to={reviewLink}
                     className={buttonVariants({ size: 'sm', variant: 'outline' })}
                   >
                     Manage suspension
