@@ -72,6 +72,7 @@ export function ContentNotificationsCard() {
               {locked(type) && <ProBadge />}
             </label>
             <Switch
+              data-loads
               id={`notify-${type}`}
               checked={!locked(type) && (status?.[type] ?? false)}
               onCheckedChange={checked => toggle(type, checked)}

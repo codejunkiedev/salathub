@@ -14,7 +14,7 @@ const STATUS_STYLES: Record<SupportStatus, string> = {
 
 export function SupportStatusBadge({ status }: { status: SupportStatus }) {
   return (
-    <Badge variant='outline' className={cn('border-transparent', STATUS_STYLES[status])}>
+    <Badge data-loads variant='outline' className={cn('border-transparent', STATUS_STYLES[status])}>
       {SUPPORT_STATUS_LABELS[status]}
     </Badge>
   );

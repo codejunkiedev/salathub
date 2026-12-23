@@ -215,9 +215,12 @@ export default function Billing() {
     }
   };
 
-  const isLoading = !billing || !rules || screensUsed === null;
   const shown = billing ?? PLACEHOLDER_BILLING;
   const planRules = rules?.find(r => r.plan === shown.plan);
+  const screens =
+    planRules && screensUsed !== null
+      ? { included: planRules.included_screens, used: screensUsed }
+      : null;
   const canUpgrade =
     shown.status === 'none' || shown.status === 'trial' || shown.status === 'granted';
   const canManage = !!shown.stripe_customer_id;
@@ -241,7 +244,7 @@ export default function Billing() {
       </div>
       <PageHeader title='Billing' description="The masjid's SalatHub plan and payments." />
 
-      <SkeletonMask loading={isLoading} className='space-y-6'>
+      <SkeletonMask loading={!billing} className='space-y-6'>
         {awaitingPayment ? (
           <StatusLayout
             icon={<CalendarClock className='h-6 w-6 text-muted-foreground animate-pulse' />}
@@ -250,20 +253,21 @@ export default function Billing() {
             <p>This usually takes a few seconds.</p>
           </StatusLayout>
         ) : (
-          <StatusCard billing={shown} />
+          <div data-loads='all'>
+            <StatusCard billing={shown} />
+          </div>
         )}
 
         <PlanDetailsCard
           billing={shown}
-          includedScreens={planRules?.included_screens ?? 0}
-          screensUsed={screensUsed ?? 0}
+          screens={screens}
           summary={summary}
           summaryFailed={summaryFailed}
           upgrade={canUpgrade && upgradeButton}
         />
 
         {((canUpgrade && !isFree) || canManage) && (
-          <div className='flex flex-col gap-3 sm:flex-row'>
+          <div className='flex flex-col gap-3 sm:flex-row' data-loads='all'>
             {canUpgrade && !isFree && upgradeButton}
             {canManage && (
               <Button
@@ -278,19 +282,23 @@ export default function Billing() {
         )}
 
         {canManage && (
-          <p className='text-xs text-muted-foreground'>
+          <p className='text-xs text-muted-foreground' data-loads>
             Manage billing opens Stripe, where you can update the card, download invoices, change
             the number of screens or cancel.
           </p>
         )}
 
         {canManage && !summaryFailed && (
-          <SkeletonMask loading={!summary}>
+          <SkeletonMask loading={!summary} data-loads='all'>
             <InvoicesCard invoices={summary?.invoices ?? [PLACEHOLDER_INVOICE]} />
           </SkeletonMask>
         )}
 
-        {shown.currency === 'usd' && <TaxExemptionCard />}
+        {shown.currency === 'usd' && (
+          <div data-loads='all'>
+            <TaxExemptionCard />
+          </div>
+        )}
       </SkeletonMask>
     </div>
   );

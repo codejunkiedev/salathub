@@ -135,6 +135,7 @@ export default function AlkhairiaApp() {
                 </CardDescription>
               </div>
               <Switch
+                data-loads
                 id='listed'
                 checked={listed}
                 onCheckedChange={toggleListed}
@@ -144,7 +145,7 @@ export default function AlkhairiaApp() {
           </CardHeader>
           {(!isAdmin || blocked) && (
             <CardContent>
-              <p className='text-sm text-muted-foreground'>
+              <p className='text-sm text-muted-foreground' data-loads>
                 {!isAdmin && 'Only a masjid admin can change this. '}
                 {blocked &&
                   (isCleared(shownStatus)
@@ -168,7 +169,9 @@ export default function AlkhairiaApp() {
                 </CardDescription>
               </div>
               {shownProfile && inApp && (
-                <FollowQrPreview masjidId={shownProfile.id} masjidName={shownProfile.name} />
+                <div data-loads='all'>
+                  <FollowQrPreview masjidId={shownProfile.id} masjidName={shownProfile.name} />
+                </div>
               )}
             </div>
           </CardHeader>

@@ -93,11 +93,24 @@ type DocumentWithUrl = VerificationDocument & { url: string | null };
 const formatDate = (value: string | null) =>
   value ? format(new Date(value), 'd MMM yyyy, h:mm a') : '—';
 
-function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+function Detail({
+  label,
+  conditional,
+  children,
+}: {
+  label: string;
+  /** Not every masjid has this row, so its label is loaded too. */
+  conditional?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <div className='grid grid-cols-[96px_1fr] gap-3 text-sm'>
-      <dt className='text-muted-foreground'>{label}</dt>
-      <dd className='min-w-0 break-words'>{children || '—'}</dd>
+      <dt className='text-muted-foreground'>
+        <span data-loads={conditional}>{label}</span>
+      </dt>
+      <dd className='min-w-0 break-words'>
+        <span data-loads>{children || '—'}</span>
+      </dd>
     </div>
   );
 }
@@ -120,10 +133,12 @@ function InfoRow({
       className='truncate hover:underline underline-offset-2'
       title={typeof children === 'string' ? children : undefined}
     >
-      {children}
+      <span data-loads>{children}</span>
     </a>
   ) : (
-    <span className='truncate'>{children}</span>
+    <span className='truncate' data-loads>
+      {children}
+    </span>
   );
 
   return (
@@ -363,7 +378,7 @@ export default function PlatformMasjidDetail() {
 
       <SkeletonMask loading={isLoading} className='space-y-6'>
         <PageHeader
-          title={profile.name}
+          title={<span data-loads>{profile.name}</span>}
           description='Check its documents, set its verification and manage its place in the app.'
           showAddButton={false}
           actions={<VerificationStatusBadge verification={verification} />}
@@ -387,7 +402,9 @@ export default function PlatformMasjidDetail() {
                     <div key={kind} className='space-y-2'>
                       <h3 className='text-sm font-medium'>{DOCUMENT_KIND_LABELS[kind]}</h3>
                       {ofKind.length === 0 ? (
-                        <p className='text-sm text-muted-foreground'>None uploaded.</p>
+                        <p className='text-sm text-muted-foreground' data-loads>
+                          None uploaded.
+                        </p>
                       ) : (
                         <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
                           {ofKind.map(doc => (
@@ -407,7 +424,9 @@ export default function PlatformMasjidDetail() {
               </CardHeader>
               <CardContent>
                 {supportRequests.length === 0 ? (
-                  <p className='text-sm text-muted-foreground'>No support requests.</p>
+                  <p className='text-sm text-muted-foreground' data-loads>
+                    No support requests.
+                  </p>
                 ) : (
                   <ul className='divide-y'>
                     {supportRequests.map(request => (
@@ -440,7 +459,9 @@ export default function PlatformMasjidDetail() {
               </CardHeader>
               <CardContent>
                 {reports.length === 0 ? (
-                  <p className='text-sm text-muted-foreground'>No reports.</p>
+                  <p className='text-sm text-muted-foreground' data-loads>
+                    No reports.
+                  </p>
                 ) : (
                   <ul className='divide-y'>
                     {reports.map(report => (
@@ -502,11 +523,11 @@ export default function PlatformMasjidDetail() {
                   <Button variant='outline' onClick={() => setDialog('reject')}>
                     Reject
                   </Button>
-                  <Button variant='outline' onClick={() => setDialog('grace')}>
+                  <Button variant='outline' data-loads onClick={() => setDialog('grace')}>
                     {verification.grace_until ? 'Change grace period' : 'Give grace period'}
                   </Button>
                   {canRemove && (
-                    <Button variant='outline' onClick={() => setDialog('remove')}>
+                    <Button variant='outline' data-loads onClick={() => setDialog('remove')}>
                       Remove verification
                     </Button>
                   )}
@@ -538,7 +559,7 @@ export default function PlatformMasjidDetail() {
                     Restore
                   </Button>
                 ) : (
-                  <Button variant='destructive' onClick={() => setDialog('suspend')}>
+                  <Button variant='destructive' data-loads onClick={() => setDialog('suspend')}>
                     Suspend
                   </Button>
                 )}
@@ -570,7 +591,7 @@ export default function PlatformMasjidDetail() {
                         <BillingStatusBadge billing={billing} />
                       </Detail>
                       {billingDate(billing) && (
-                        <Detail label={billingDate(billing)!.label}>
+                        <Detail conditional label={billingDate(billing)!.label}>
                           {billingDate(billing)!.date}
                         </Detail>
                       )}
@@ -592,7 +613,7 @@ export default function PlatformMasjidDetail() {
                       )}
                     </div>
                     {['active', 'cancelled', 'payment_failed'].includes(billing.status) && (
-                      <p className='text-sm text-muted-foreground'>
+                      <p className='text-sm text-muted-foreground' data-loads>
                         The masjid pays for Pro, so change its subscription in Stripe.
                       </p>
                     )}

@@ -16,7 +16,7 @@ const CONFIG: Record<ScreenOrientation, { label: string; Icon: typeof Monitor }>
 export function OrientationBadge({ orientation, className }: OrientationBadgeProps) {
   const { label, Icon } = CONFIG[orientation];
   return (
-    <Badge variant='outline' className={cn('gap-1', className)}>
+    <Badge data-loads variant='outline' className={cn('gap-1', className)}>
       <Icon className='w-3 h-3' />
       {label}
     </Badge>

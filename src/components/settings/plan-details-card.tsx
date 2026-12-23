@@ -1,24 +1,37 @@
 import type { ReactNode } from 'react';
 import { format } from 'date-fns';
 import { Check } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
+import { Card, CardContent, CardHeader, CardTitle, SkeletonValue } from '@/components/ui';
 import { formatPrice, PLAN_FEATURES, PLAN_PRICES } from '@/constants';
 import type { BillingSummary, MasjidBilling } from '@/types';
 
 const date = (value: string | null) => (value ? format(new Date(value), 'd MMM yyyy') : '—');
 
-function Detail({ label, children }: { label: string; children: ReactNode }) {
+function Detail({
+  label,
+  conditional,
+  children,
+}: {
+  label: string;
+  /** Only some plans have this row, so its label is loaded too. */
+  conditional?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div className='flex items-start justify-between gap-4 py-2 text-sm'>
-      <dt className='text-muted-foreground'>{label}</dt>
-      <dd className='text-right font-medium'>{children}</dd>
+      <dt className='text-muted-foreground'>
+        <span data-loads={conditional}>{label}</span>
+      </dt>
+      <dd className='text-right font-medium'>
+        <span data-loads>{children}</span>
+      </dd>
     </div>
   );
 }
 
 function Features({ title, items }: { title: string; items: string[] }) {
   return (
-    <div className='space-y-2'>
+    <div className='space-y-2' data-loads='all'>
       <h3 className='text-sm font-medium'>{title}</h3>
       <ul className='grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2'>
         {items.map(item => (
@@ -34,8 +47,8 @@ function Features({ title, items }: { title: string; items: string[] }) {
 
 interface PlanDetailsCardProps {
   billing: MasjidBilling;
-  includedScreens: number;
-  screensUsed: number;
+  /** Null while loading. */
+  screens: { included: number; used: number } | null;
   /** What Stripe charges this masjid; null while loading or for one that never paid. */
   summary: BillingSummary | null;
   summaryFailed: boolean;
@@ -45,8 +58,7 @@ interface PlanDetailsCardProps {
 
 export function PlanDetailsCard({
   billing,
-  includedScreens,
-  screensUsed,
+  screens,
   summary,
   summaryFailed,
   upgrade,
@@ -57,6 +69,7 @@ export function PlanDetailsCard({
   const extraScreens = isPro ? billing.extra_screens : 0;
 
   // A subscribed masjid may be on an earlier price, so only Stripe's answer is shown.
+  const summaryLoading = isSubscribed && !summary && !summaryFailed;
   const price = isSubscribed ? summary?.price : PLAN_PRICES[currency];
   const pending = summaryFailed ? "Couldn't load. See Manage billing." : 'Loading…';
   const proPrice = price ? `${formatPrice(price.pro, currency)} per year` : pending;
@@ -79,7 +92,7 @@ export function PlanDetailsCard({
           <Detail label='Plan'>{isPro ? 'Pro' : 'Free'}</Detail>
 
           <Detail label='Price'>
-            {isSubscribed && proPrice}
+            {isSubscribed && <SkeletonValue loading={summaryLoading}>{proPrice}</SkeletonValue>}
             {status === 'none' && 'Free'}
             {status === 'trial' && `Free during the trial. ${proPrice} if you upgrade.`}
             {status === 'granted' && `Free until ${endsOn}. ${proPrice} if you upgrade.`}
@@ -87,13 +100,19 @@ export function PlanDetailsCard({
 
           {status === 'active' && (
             <>
-              <Detail label='Next renewal'>{date(billing.renews_at)}</Detail>
-              <Detail label='Next payment'>{amount}</Detail>
+              <Detail conditional label='Next renewal'>
+                {date(billing.renews_at)}
+              </Detail>
+              <Detail conditional label='Next payment'>
+                <SkeletonValue loading={summaryLoading}>{amount}</SkeletonValue>
+              </Detail>
             </>
           )}
           {status === 'payment_failed' && (
             <>
-              <Detail label='Payment due now'>{amount}</Detail>
+              <Detail conditional label='Payment due now'>
+                <SkeletonValue loading={summaryLoading}>{amount}</SkeletonValue>
+              </Detail>
               <Detail label='Pay by'>{date(billing.grace_ends_at)}</Detail>
             </>
           )}
@@ -112,16 +131,20 @@ export function PlanDetailsCard({
             </>
           )}
 
-          <Detail label='Screens included'>{includedScreens}</Detail>
+          <Detail label='Screens included'>
+            <SkeletonValue loading={!screens}>{screens?.included ?? 0}</SkeletonValue>
+          </Detail>
           {isPro && (
-            <Detail label='Extra screens'>
+            <Detail conditional label='Extra screens'>
               {isSubscribed
                 ? `${extraScreens} bought${extraPrice ? `, ${extraPrice}` : ''}`
                 : `Available after upgrading, ${extraPrice}`}
             </Detail>
           )}
           <Detail label='Screens in use'>
-            {screensUsed} of {includedScreens + extraScreens}
+            <SkeletonValue loading={!screens}>
+              {screens?.used ?? 0} of {(screens?.included ?? 0) + extraScreens}
+            </SkeletonValue>
           </Detail>
         </dl>
 

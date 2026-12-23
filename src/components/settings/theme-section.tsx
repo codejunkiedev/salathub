@@ -13,6 +13,8 @@ import { usePlan } from '@/hooks';
 import { showSaveError } from '@/lib/save-error';
 
 interface ThemeSectionProps {
+  /** No theme is marked as chosen until the screen's own is known. */
+  isLoading?: boolean;
   screen: DisplayScreen;
   onScreenChange: (screen: DisplayScreen) => void;
 }
@@ -21,7 +23,7 @@ interface ThemeSectionProps {
  * Per-screen background theme picker for the prayer timings display.
  * Saves immediately on selection.
  */
-export function ThemeSection({ screen, onScreenChange }: ThemeSectionProps) {
+export function ThemeSection({ screen, isLoading = false, onScreenChange }: ThemeSectionProps) {
   const navigate = useNavigate();
   // Free has the standard theme only; screens on another keep it saved but show the standard one.
   const allThemes = usePlan().hasFeature('all_themes');
@@ -92,7 +94,7 @@ export function ThemeSection({ screen, onScreenChange }: ThemeSectionProps) {
                   key={themeKey}
                   className={clsx(
                     'border-2 rounded-lg overflow-hidden p-1 transition-all',
-                    selectedTheme === themeKey
+                    !isLoading && selectedTheme === themeKey
                       ? 'border-primary ring-2 ring-primary/20'
                       : 'border-border',
                     isSaving && 'opacity-50 pointer-events-none',

@@ -71,7 +71,11 @@ export function TaxExemptionReview({
   };
 
   if (certificates.length === 0) {
-    return <p className='text-sm text-muted-foreground'>No tax-exemption certificates.</p>;
+    return (
+      <p className='text-sm text-muted-foreground' data-loads>
+        No tax-exemption certificates.
+      </p>
+    );
   }
 
   return (

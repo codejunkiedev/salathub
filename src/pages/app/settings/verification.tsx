@@ -34,7 +34,7 @@ import {
   VERIFICATION_MAX_FILE_SIZE,
 } from '@/lib/supabase';
 import { useMasjidVerification, useTrigger } from '@/hooks';
-import { AppRoutes, PLACEHOLDER_VERIFICATION } from '@/constants';
+import { AppRoutes, PLACEHOLDER_DOCUMENT, PLACEHOLDER_VERIFICATION } from '@/constants';
 import type { MasjidVerification, VerificationDocument, VerificationDocumentKind } from '@/types';
 
 const SECTIONS: {
@@ -186,10 +186,12 @@ function DocumentSection({
   description,
   required,
   documents,
+  isLoading,
   editable,
   onChange,
 }: (typeof SECTIONS)[number] & {
   documents: VerificationDocument[];
+  isLoading: boolean;
   editable: boolean;
   onChange: () => void;
 }) {
@@ -265,35 +267,37 @@ function DocumentSection({
       </CardHeader>
       <CardContent className='space-y-3'>
         {documents.length > 0 && (
-          <ul className='divide-y rounded-md border'>
-            {documents.map(document => (
-              <li key={document.id} className='flex items-center gap-3 px-3 py-2 text-sm'>
-                <FileText className='h-4 w-4 text-muted-foreground shrink-0' />
-                <button
-                  type='button'
-                  onClick={() => handleView(document)}
-                  className='truncate text-left hover:underline underline-offset-2'
-                >
-                  {document.file_name}
-                </button>
-                <span className='text-muted-foreground shrink-0'>
-                  {formatSize(document.size_bytes)}
-                </span>
-                {editable && (
-                  <Button
-                    variant='ghost'
-                    size='icon'
-                    className='ml-auto h-7 w-7'
-                    aria-label={`Remove ${document.file_name}`}
-                    disabled={removingId === document.id}
-                    onClick={() => handleRemove(document)}
+          <SkeletonMask loading={isLoading}>
+            <ul className='divide-y rounded-md border' data-loads='all'>
+              {documents.map(document => (
+                <li key={document.id} className='flex items-center gap-3 px-3 py-2 text-sm'>
+                  <FileText className='h-4 w-4 text-muted-foreground shrink-0' />
+                  <button
+                    type='button'
+                    onClick={() => handleView(document)}
+                    className='truncate text-left hover:underline underline-offset-2'
                   >
-                    <X className='h-4 w-4' />
-                  </Button>
-                )}
-              </li>
-            ))}
-          </ul>
+                    {document.file_name}
+                  </button>
+                  <span className='text-muted-foreground shrink-0'>
+                    {formatSize(document.size_bytes)}
+                  </span>
+                  {editable && (
+                    <Button
+                      variant='ghost'
+                      size='icon'
+                      className='ml-auto h-7 w-7'
+                      aria-label={`Remove ${document.file_name}`}
+                      disabled={removingId === document.id}
+                      onClick={() => handleRemove(document)}
+                    >
+                      <X className='h-4 w-4' />
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </SkeletonMask>
         )}
         {editable && (
           <>
@@ -347,10 +351,12 @@ export default function Verification() {
     };
   }, [documentsTrigger]);
 
-  const isLoading = !verification || documents === null;
   const shownVerification = verification ?? PLACEHOLDER_VERIFICATION;
   const editable =
     shownVerification.status === 'not_submitted' || shownVerification.status === 'rejected';
+  // Sent for review with these, so there is something to wait for. Others may have none.
+  const expectsDocuments =
+    verification?.status === 'pending' || verification?.status === 'rejected';
   const has = (kind: VerificationDocumentKind) => documents?.some(d => d.kind === kind) ?? false;
   const canSubmit = editable && has('existence') && has('photo');
 
@@ -386,44 +392,52 @@ export default function Verification() {
         description="Our team checks every masjid before it appears in the Alkhairia app or can notify followers. The masjid's screens work as normal in the meantime."
       />
 
-      <SkeletonMask loading={isLoading} className='space-y-6'>
-        <StatusCard verification={shownVerification} />
-
-        {SECTIONS.map(section => (
-          <DocumentSection
-            key={section.kind}
-            {...section}
-            documents={(documents ?? []).filter(d => d.kind === section.kind)}
-            editable={editable}
-            onChange={reloadDocuments}
-          />
-        ))}
-
-        {!editable && isSetup && <Button onClick={() => navigate(AppRoutes.Home)}>Continue</Button>}
-
-        {editable && (
-          <div className='flex flex-wrap items-center gap-3'>
-            <Button onClick={handleSubmit} disabled={!canSubmit || isSubmitting}>
-              {isSubmitting ? 'Submitting…' : 'Submit for review'}
-            </Button>
-            {isSetup && (
-              <Button variant='ghost' onClick={() => navigate(AppRoutes.Home)}>
-                Submit later
-              </Button>
-            )}
-            {!canSubmit && (
-              <p className='text-sm text-muted-foreground'>
-                Add proof the masjid exists and a photo to submit.
-              </p>
-            )}
-          </div>
-        )}
-
-        <p className='text-xs text-muted-foreground'>
-          Only the masjid's admins and the SalatHub team can see these documents. They're deleted 90
-          days after a decision.
-        </p>
+      <SkeletonMask loading={!verification}>
+        <div data-loads='all'>
+          <StatusCard verification={shownVerification} />
+        </div>
       </SkeletonMask>
+
+      {SECTIONS.map(section => (
+        <DocumentSection
+          key={section.kind}
+          {...section}
+          documents={
+            documents?.filter(d => d.kind === section.kind) ??
+            (expectsDocuments && section.required ? [PLACEHOLDER_DOCUMENT] : [])
+          }
+          isLoading={documents === null}
+          editable={editable}
+          onChange={reloadDocuments}
+        />
+      ))}
+
+      {verification && !editable && isSetup && (
+        <Button onClick={() => navigate(AppRoutes.Home)}>Continue</Button>
+      )}
+
+      {editable && (
+        <div className='flex flex-wrap items-center gap-3'>
+          <Button onClick={handleSubmit} disabled={!canSubmit || isSubmitting}>
+            {isSubmitting ? 'Submitting…' : 'Submit for review'}
+          </Button>
+          {isSetup && (
+            <Button variant='ghost' onClick={() => navigate(AppRoutes.Home)}>
+              Submit later
+            </Button>
+          )}
+          {documents && !canSubmit && (
+            <p className='text-sm text-muted-foreground'>
+              Add proof the masjid exists and a photo to submit.
+            </p>
+          )}
+        </div>
+      )}
+
+      <p className='text-xs text-muted-foreground'>
+        Only the masjid's admins and the SalatHub team can see these documents. They're deleted 90
+        days after a decision.
+      </p>
     </div>
   );
 }

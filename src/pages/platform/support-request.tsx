@@ -113,10 +113,18 @@ export default function PlatformSupportRequestDetail() {
         >
           <Card>
             <CardHeader>
-              <CardTitle>{SUPPORT_TOPIC_LABELS[shown.topic]}</CardTitle>
+              <CardTitle>
+                <span data-loads>{SUPPORT_TOPIC_LABELS[shown.topic]}</span>
+              </CardTitle>
             </CardHeader>
             <CardContent className='space-y-6'>
-              <SupportConversation request={shown} viewer='team' masjidName={shown.masjid?.name} />
+              <div data-loads='all'>
+                <SupportConversation
+                  request={shown}
+                  viewer='team'
+                  masjidName={shown.masjid?.name}
+                />
+              </div>
               {shown.status === 'closed' ? (
                 <p className='border-t pt-6 text-sm text-muted-foreground'>
                   This request is closed. To reply, change its status to Open.
@@ -148,6 +156,7 @@ export default function PlatformSupportRequestDetail() {
                 <Link
                   to={PlatformRoutes.Masjid.replace(':id', shown.masjid_id)}
                   className='block hover:underline underline-offset-2'
+                  data-loads='all'
                 >
                   <MasjidCell masjid={shown.masjid} />
                 </Link>
@@ -159,7 +168,7 @@ export default function PlatformSupportRequestDetail() {
                   onValueChange={value => handleStatus(value as SupportStatus)}
                   disabled={isSaving}
                 >
-                  <SelectTrigger id='support-status' className='w-full'>
+                  <SelectTrigger data-loads id='support-status' className='w-full'>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

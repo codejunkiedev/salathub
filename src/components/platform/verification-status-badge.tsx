@@ -27,7 +27,7 @@ export function VerificationStatusBadge({
   if (!verification) return null;
   const style = STYLES[verification.suspended_at ? 'suspended' : verification.status];
   return (
-    <Badge variant='outline' className={cn('border-transparent', style.className)}>
+    <Badge data-loads variant='outline' className={cn('border-transparent', style.className)}>
       {style.label}
     </Badge>
   );

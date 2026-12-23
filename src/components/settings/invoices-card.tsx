@@ -21,7 +21,7 @@ export function InvoicesCard({ invoices }: { invoices: BillingInvoice[] }) {
         {invoices.length === 0 ? (
           <p className='text-sm text-muted-foreground'>No invoices yet.</p>
         ) : (
-          <ul className='divide-y text-sm'>
+          <ul className='divide-y text-sm' data-loads='all'>
             {invoices.map(invoice => (
               <li key={invoice.id} className='flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5'>
                 <span className='min-w-28'>{format(new Date(invoice.date), 'd MMM yyyy')}</span>

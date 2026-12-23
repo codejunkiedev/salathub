@@ -374,11 +374,13 @@ export default function Support() {
                   >
                     <div className='min-w-0 flex-1'>
                       <p className='truncate font-medium group-hover:underline underline-offset-2'>
-                        {request.message}
+                        <span data-loads>{request.message}</span>
                       </p>
                       <p className='text-xs text-muted-foreground'>
-                        {SUPPORT_TOPIC_LABELS[request.topic]} ·{' '}
-                        {format(new Date(request.last_message_at), 'd MMM yyyy')}
+                        <span data-loads>
+                          {SUPPORT_TOPIC_LABELS[request.topic]} ·{' '}
+                          {format(new Date(request.last_message_at), 'd MMM yyyy')}
+                        </span>
                       </p>
                     </div>
                     <SupportStatusBadge status={request.status} />

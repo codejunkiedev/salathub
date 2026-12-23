@@ -226,6 +226,7 @@ export default function Profile() {
                     Masjid Name
                   </label>
                   <Input
+                    data-loads
                     id='name'
                     {...register('name')}
                     placeholder='Enter masjid name'
@@ -242,6 +243,7 @@ export default function Profile() {
                     <span className='ml-2 text-xs text-muted-foreground font-normal'>Optional</span>
                   </label>
                   <Input
+                    data-loads
                     id='name_ur'
                     {...register('name_ur')}
                     dir='rtl'
@@ -257,6 +259,7 @@ export default function Profile() {
                     <span className='ml-2 text-xs text-muted-foreground font-normal'>Optional</span>
                   </label>
                   <Input
+                    data-loads
                     id='name_ar'
                     {...register('name_ar')}
                     dir='rtl'
@@ -273,6 +276,7 @@ export default function Profile() {
                     Area
                   </label>
                   <Input
+                    data-loads
                     id='area'
                     {...register('area')}
                     placeholder='e.g. Gulshan-e-Iqbal, Karachi'
@@ -289,6 +293,7 @@ export default function Profile() {
                     <span className='ml-2 text-xs text-muted-foreground font-normal'>Optional</span>
                   </label>
                   <Input
+                    data-loads
                     id='area_ur'
                     {...register('area_ur')}
                     dir='rtl'
@@ -304,6 +309,7 @@ export default function Profile() {
                     <span className='ml-2 text-xs text-muted-foreground font-normal'>Optional</span>
                   </label>
                   <Input
+                    data-loads
                     id='area_ar'
                     {...register('area_ar')}
                     dir='rtl'
@@ -321,6 +327,7 @@ export default function Profile() {
                   </label>
                   <div className='flex gap-2'>
                     <Input
+                      data-loads
                       id='location'
                       placeholder='Select location on map'
                       readOnly
@@ -334,6 +341,7 @@ export default function Profile() {
                     <Button
                       type='button'
                       variant='outline'
+                      data-loads
                       onClick={() => setIsMapModalOpen(true)}
                       className='flex items-center gap-2 shrink-0'
                     >
@@ -350,12 +358,14 @@ export default function Profile() {
                   <label htmlFor='timezone' className='block text-sm font-medium text-foreground'>
                     Timezone
                   </label>
-                  <TimezonePicker
-                    value={timezone}
-                    onChange={value => setValue('timezone', value, { shouldValidate: true })}
-                    disabled={isResolvingTimezone}
-                    invalid={!!errors.timezone}
-                  />
+                  <div data-loads='all'>
+                    <TimezonePicker
+                      value={timezone}
+                      onChange={value => setValue('timezone', value, { shouldValidate: true })}
+                      disabled={isResolvingTimezone}
+                      invalid={!!errors.timezone}
+                    />
+                  </div>
                   {errors.timezone && (
                     <p className='text-destructive text-sm mt-1'>{errors.timezone.message}</p>
                   )}
@@ -378,6 +388,7 @@ export default function Profile() {
                     <span className='ml-2 text-xs text-muted-foreground font-normal'>Optional</span>
                   </label>
                   <Input
+                    data-loads
                     id='contact_number'
                     type='tel'
                     {...register('contact_number')}
@@ -398,6 +409,7 @@ export default function Profile() {
                     <span className='ml-2 text-xs text-muted-foreground font-normal'>Optional</span>
                   </label>
                   <Input
+                    data-loads
                     id='contact_email'
                     type='email'
                     {...register('contact_email')}
@@ -415,6 +427,7 @@ export default function Profile() {
                     <span className='ml-2 text-xs text-muted-foreground font-normal'>Optional</span>
                   </label>
                   <Input
+                    data-loads
                     id='website'
                     type='url'
                     {...register('website')}

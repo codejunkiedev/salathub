@@ -9,6 +9,7 @@ import {
   type MasjidVerification,
   type PlatformSupportRequest,
   type TaxExemptionCertificate,
+  type VerificationDocument,
 } from '@/types';
 
 /*
@@ -50,6 +51,17 @@ export const PLACEHOLDER_VERIFICATION: MasjidVerification = {
   grace_until: null,
   suspended_at: null,
   suspension_reason: null,
+};
+
+export const PLACEHOLDER_DOCUMENT: VerificationDocument = {
+  id: ID,
+  masjid_id: ID,
+  kind: 'existence',
+  storage_path: '',
+  file_name: 'document.pdf',
+  content_type: 'application/pdf',
+  size_bytes: 100000,
+  created_at: DATE,
 };
 
 export const PLACEHOLDER_APP_STATUS: MasjidAppStatus = {

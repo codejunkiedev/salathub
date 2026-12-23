@@ -114,7 +114,7 @@ export function TaxExemptionCard() {
       <CardContent className='space-y-5'>
         {certificates?.length !== 0 && (
           <SkeletonMask loading={certificates === null}>
-            <ul className='divide-y rounded-md border'>
+            <ul className='divide-y rounded-md border' data-loads='all'>
               {(certificates ?? [PLACEHOLDER_CERTIFICATE]).map(certificate => (
                 <li key={certificate.id} className='space-y-1 p-3 text-sm'>
                   <div className='flex flex-wrap items-center justify-between gap-2'>

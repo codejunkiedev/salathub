@@ -27,7 +27,7 @@ export function MasjidAppStatusCard({
   return (
     <Card>
       <CardHeader>
-        <div className='flex items-start gap-3'>
+        <div className='flex items-start gap-3' data-loads='all'>
           <Icon
             className={cn(
               'h-6 w-6 shrink-0',
@@ -38,7 +38,7 @@ export function MasjidAppStatusCard({
             <CardTitle>
               {status.in_app ? 'In the Alkhairia app' : 'Not in the Alkhairia app'}
             </CardTitle>
-            <CardDescription>
+            <CardDescription data-loads>
               {status.in_app
                 ? 'People can find and follow the masjid.'
                 : 'Screens keep working. These keep the masjid out of the app:'}
@@ -48,7 +48,7 @@ export function MasjidAppStatusCard({
       </CardHeader>
       <CardContent className='space-y-5'>
         {reasons.length > 0 && (
-          <ul className='list-disc space-y-1 pl-5 text-sm'>
+          <ul className='list-disc space-y-1 pl-5 text-sm' data-loads='all'>
             {reasons.map(reason => (
               <li key={reason.text}>
                 {reason.text} {renderFix(reason.fix)}
@@ -69,9 +69,13 @@ export function MasjidAppStatusCard({
                   {feature.label}
                   {feature.pro && <ProBadge link={linkPro} />}
                 </p>
-                <p className='text-xs text-muted-foreground'>{feature.needs}</p>
+                <p className='text-xs text-muted-foreground'>
+                  {/* The only one of these with the masjid's own numbers in it. */}
+                  <span data-loads={feature.key === 'screens'}>{feature.needs}</span>
+                </p>
               </div>
               <Badge
+                data-loads
                 variant='outline'
                 className={cn(
                   'shrink-0 border-transparent',

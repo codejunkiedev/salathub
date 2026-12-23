@@ -224,7 +224,7 @@ export default function ScreenDetail() {
 
       <SkeletonMask loading={loading} className='space-y-6'>
         <PageHeader
-          title={shown.name}
+          title={<span data-loads>{shown.name}</span>}
           description='Manage content assigned to this screen. Drag to reorder. Drafts stay off the screen until published.'
           showAddButton={false}
         />
@@ -257,7 +257,9 @@ export default function ScreenDetail() {
               <div>
                 <span className='text-muted-foreground block'>Code</span>
                 <div className='flex items-center gap-2 mt-1'>
-                  <code className='bg-muted px-2 py-0.5 rounded'>{shown.code}</code>
+                  <code data-loads className='bg-muted px-2 py-0.5 rounded'>
+                    {shown.code}
+                  </code>
                   <Button
                     variant='ghost'
                     size='icon'
@@ -277,19 +279,31 @@ export default function ScreenDetail() {
               </div>
               <div>
                 <span className='text-muted-foreground block'>Prayer Times</span>
-                <Badge variant={shown.show_prayer_times ? 'default' : 'secondary'} className='mt-1'>
+                <Badge
+                  data-loads
+                  variant={shown.show_prayer_times ? 'default' : 'secondary'}
+                  className='mt-1'
+                >
                   {shown.show_prayer_times ? 'Shown' : 'Hidden'}
                 </Badge>
               </div>
               <div>
                 <span className='text-muted-foreground block'>Weather</span>
-                <Badge variant={shown.show_weather ? 'default' : 'secondary'} className='mt-1'>
+                <Badge
+                  data-loads
+                  variant={shown.show_weather ? 'default' : 'secondary'}
+                  className='mt-1'
+                >
                   {shown.show_weather ? 'Shown' : 'Hidden'}
                 </Badge>
               </div>
               <div>
                 <span className='text-muted-foreground block'>Follow QR</span>
-                <Badge variant={shown.show_follow_qr ? 'default' : 'secondary'} className='mt-1'>
+                <Badge
+                  data-loads
+                  variant={shown.show_follow_qr ? 'default' : 'secondary'}
+                  className='mt-1'
+                >
                   {shown.show_follow_qr ? 'Shown' : 'Hidden'}
                 </Badge>
               </div>
@@ -297,7 +311,9 @@ export default function ScreenDetail() {
           </CardContent>
         </Card>
 
-        {shown.show_prayer_times && <ThemeSection screen={shown} onScreenChange={setScreen} />}
+        {shown.show_prayer_times && (
+          <ThemeSection screen={shown} isLoading={loading} onScreenChange={setScreen} />
+        )}
       </SkeletonMask>
 
       {!loading && content.length === 0 ? (

@@ -66,13 +66,20 @@ export default function MasjidFollow() {
             <div className='space-y-3'>
               {shown.logo_url && (
                 <img
+                  data-loads
                   src={shown.logo_url}
                   alt=''
                   className='mx-auto h-20 w-20 rounded-full object-cover'
                 />
               )}
-              <h1 className='text-xl font-semibold'>{shown.name}</h1>
-              {shown.area && <p className='text-sm text-muted-foreground'>{shown.area}</p>}
+              <h1 className='text-xl font-semibold'>
+                <span data-loads>{shown.name}</span>
+              </h1>
+              {shown.area && (
+                <p className='text-sm text-muted-foreground'>
+                  <span data-loads>{shown.area}</span>
+                </p>
+              )}
             </div>
 
             <p className='text-sm text-muted-foreground'>

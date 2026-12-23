@@ -270,7 +270,7 @@ function ReportGroupCard({
 
   return (
     <Card className='py-0'>
-      <CardContent className='flex gap-4 p-4 sm:p-5'>
+      <CardContent className='flex gap-4 p-4 sm:p-5' data-loads='all'>
         <Thumbnail group={group} target={target} />
 
         <div className='min-w-0 flex-1 space-y-3'>

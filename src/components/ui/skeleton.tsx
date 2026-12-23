@@ -33,9 +33,11 @@ interface SkeletonMaskProps extends ComponentProps<'div'> {
 }
 
 /**
- * Greys out its children while loading, so the placeholder is the real layout
- * and can't differ from it in size. Give the children placeholder data until
- * theirs arrives, which then fades in where its placeholder was.
+ * Greys out the data in its children while loading, so the placeholder is the
+ * real layout and can't differ from it in size. Give the children placeholder
+ * data until theirs arrives, and mark what shows it: `data-loads` on an element
+ * that is one value, `data-loads='all'` around a block that is all data. Text
+ * that depends on the data counts too. Unmarked headings and labels just show.
  */
 function SkeletonMask({ loading, className, ...props }: SkeletonMaskProps) {
   const revealing = useSkeletonReveal(loading);
@@ -48,6 +50,21 @@ function SkeletonMask({ loading, className, ...props }: SkeletonMaskProps) {
       className={cn(loading && 'skeleton-mask', revealing && 'skeleton-reveal', className)}
       {...props}
     />
+  );
+}
+
+/** One value within a line or cell that loads on its own, apart from what is around it. */
+function SkeletonValue({ loading, children }: { loading: boolean; children: ReactNode }) {
+  const revealing = useSkeletonReveal(loading);
+
+  return (
+    <span
+      data-slot={loading ? 'skeleton-mask' : undefined}
+      aria-hidden={loading || undefined}
+      className={cn(loading && 'skeleton-mask', revealing && 'skeleton-reveal')}
+    >
+      <span data-loads>{children}</span>
+    </span>
   );
 }
 
@@ -84,4 +101,4 @@ function SkeletonSwap({ loading, skeleton, children }: SkeletonSwapProps) {
   );
 }
 
-export { Skeleton, SkeletonText, SkeletonMask, SkeletonSwap };
+export { Skeleton, SkeletonText, SkeletonMask, SkeletonSwap, SkeletonValue };

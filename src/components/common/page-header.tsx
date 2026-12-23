@@ -3,7 +3,7 @@ import { Button, Card, CardHeader, CardTitle, CardDescription } from '@/componen
 import { Plus, Settings } from 'lucide-react';
 
 type PageHeaderProps = {
-  title: string;
+  title: ReactNode;
   description: string;
   showAddButton?: boolean;
   addButtonText?: string;

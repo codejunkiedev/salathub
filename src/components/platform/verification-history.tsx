@@ -4,7 +4,11 @@ import { VERIFICATION_EVENT_LABELS } from './labels';
 
 export function VerificationHistory({ events }: { events: VerificationEvent[] }) {
   if (events.length === 0) {
-    return <p className='text-sm text-muted-foreground'>No changes yet.</p>;
+    return (
+      <p className='text-sm text-muted-foreground' data-loads>
+        No changes yet.
+      </p>
+    );
   }
 
   return (

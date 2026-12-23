@@ -36,7 +36,7 @@ export function BillingStatusBadge({ billing }: { billing: BillingSummary | null
   if (!billing) return null;
   const style = STYLES[billing.status];
   return (
-    <Badge variant='outline' className={cn('border-transparent', style.className)}>
+    <Badge data-loads variant='outline' className={cn('border-transparent', style.className)}>
       {style.label}
     </Badge>
   );
