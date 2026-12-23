@@ -353,8 +353,10 @@ export default function PrivacyPolicy() {
       <p>
         The app sends usage and performance data to Expo, which provides the technology the app is
         built with and delivers its updates. This includes when the app is opened, how long it takes
-        to load, the state of its network connection, and errors and crashes, along with the device
-        model, operating system, language, the app version and a random identifier.
+        to load, the state of its network connection, a summary of the network requests made while
+        it starts (such as how many there were, their size and speed, and the name of the slowest
+        server), and errors and crashes, along with the device model, operating system, language,
+        the app version and a random identifier.
       </p>
 
       <h3>8.5 Permissions</h3>
