@@ -46,16 +46,19 @@ export default function AppSupport() {
 
       <h3>I am not getting prayer reminders or masjid alerts</h3>
       <p>
-        Check that notifications are allowed for Alkhairia in your device settings and that the
-        <strong>Remind me</strong> or <strong>Timings and messages</strong> setting is turned on in
-        Masjid Settings in the app.
+        Check that notifications are allowed for Alkhairia in your device settings. Then open{' '}
+        <strong>Prayer times &amp; reminders</strong> in the app's settings. For reminders, turn on
+        each prayer you want. For masjid alerts, turn on{' '}
+        <strong>Alert me when my masjid changes its timings</strong>. In older versions, these are{' '}
+        <strong>Remind me</strong> and <strong>Timings and messages</strong> in Masjid Settings.
       </p>
 
       <h3>How do I delete my data?</h3>
       <p>
         The Alkhairia app has no accounts. Your settings and followed masjids are stored on your
         device and are removed from it when you uninstall the app. Turning off{' '}
-        <strong>Timings and messages</strong> deletes the information we store for alerts.
+        <strong>Alert me when my masjid changes its timings</strong> deletes the information we
+        store for alerts.
       </p>
       <p>
         To have a report or anything else deleted, see{' '}
