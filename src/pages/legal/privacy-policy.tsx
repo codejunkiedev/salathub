@@ -4,12 +4,12 @@ import { LegalLayout } from './legal-layout';
 
 export default function PrivacyPolicy() {
   return (
-    <LegalLayout title='Privacy Policy' lastUpdated='3 December 2026'>
+    <LegalLayout title='Privacy Policy' lastUpdated='23 December 2026'>
       <p>
         This Privacy Policy explains how <strong>SalatHub</strong> ("we", "us", "our") collects,
         uses, and protects information about administrators, moderators, display operators,
         visitors, and people who use the Alkhairia mobile app ("you") when you use the SalatHub
-        application, the Alkhairia app and related services (the "Services").
+        application, the SalatHub TV app, the Alkhairia app and related services (the "Services").
       </p>
       <p>By using the Services, you consent to the practices described in this Privacy Policy.</p>
 
@@ -23,6 +23,10 @@ export default function PrivacyPolicy() {
         We also publish the <strong>Alkhairia</strong> mobile app, which lets anyone find masjids
         that use SalatHub and have chosen to be listed, follow them, and see their prayer times,
         announcements, events and posts. Section 7 explains what the app collects.
+      </p>
+      <p>
+        The <strong>SalatHub TV app</strong> shows a masjid's display on a television. Section 8
+        explains what it collects.
       </p>
       <p>
         If you have questions about this Privacy Policy or your data, you can contact us at{' '}
@@ -148,7 +152,8 @@ export default function PrivacyPolicy() {
         </li>
         <li>
           <strong>Expo</strong>, which also receives usage, performance and error data from the
-          Alkhairia app and delivers updates to it. Section 7.6 explains what it receives.
+          Alkhairia app and the SalatHub TV app and delivers updates to them. Sections 7.6 and 8.4
+          explain what it receives.
         </li>
         <li>
           <strong>Map providers</strong> for the Alkhairia app: Geoapify, which supplies the map
@@ -192,6 +197,11 @@ export default function PrivacyPolicy() {
         copy may be kept in that backup.
       </p>
       <p>
+        The app also keeps a record of your daily practice on your device: the days you practised,
+        the adhkar and other recitations you completed, your latest heart check-in, and your latest
+        night review, including anything you write in it. We do not receive this record.
+      </p>
+      <p>
         From time to time the app may ask you to rate it. The rating window is shown by Apple or
         Google, not by us, and any rating or review you leave is handled by them under their own
         privacy policies. The app is not told whether you rated it. A written review is published on
@@ -219,8 +229,13 @@ export default function PrivacyPolicy() {
           by name. We use it to answer that request and do not save it in our database.
         </li>
         <li>
-          <strong>Qibla direction:</strong> location and motion sensors are used on your device
-          only.
+          <strong>Qibla direction:</strong> the direction is worked out on your device from your
+          location and motion sensors.
+        </li>
+        <li>
+          <strong>The name of your area:</strong> to show the name of the place you are in, the app
+          asks your device's own location service, provided by Apple or Google, which may receive
+          your location to look it up.
         </li>
       </ul>
       <p>If you do not allow location, you can still find masjids by searching for them by name.</p>
@@ -289,7 +304,73 @@ export default function PrivacyPolicy() {
         and these can include the web addresses requested.
       </p>
 
-      <h2>8. Cookies and Similar Technologies</h2>
+      <h3>7.9 Camera</h3>
+      <p>
+        If you choose to scan a masjid's QR code, the app asks to use your camera. The camera is
+        used only to read the code. The app does not save or send photos or video.
+      </p>
+
+      <h2>8. The SalatHub TV App</h2>
+      <p>
+        The SalatHub TV app shows a masjid's display on a television. It has no accounts: a screen
+        is paired with the screen code from the masjid's SalatHub dashboard. The app does not ask
+        for a name, email address or phone number, and it does not use the device's location, camera
+        or microphone.
+      </p>
+
+      <h3>8.1 What is stored on the device</h3>
+      <p>
+        The screen code, the app's settings, a saved copy of the display so that it can keep showing
+        content without a connection, and random identifiers used for the reports described below
+        are stored on the device. Logging out removes the screen code, and uninstalling the app
+        removes the rest. If the device backs up app data, a copy may be kept in that backup.
+      </p>
+
+      <h3>8.2 What a paired screen sends</h3>
+      <p>
+        The app sends the screen code to our servers to check it and to load that screen's content.
+        While the display is open it also tells us about every 15 minutes that the screen is still
+        running. We store the time of the last check-in with the screen.
+      </p>
+      <p>
+        To show prayer times, dates and weather, the display can send the masjid's location, as
+        entered in its profile, to the Al-Adhan prayer-time service and to OpenWeather. If the
+        masjid shows a YouTube video, the video is loaded from YouTube.
+      </p>
+
+      <h3>8.3 Crash and error reports</h3>
+      <p>
+        If the app or the display it shows crashes or hits an error, it sends a report to our error
+        monitoring provider, Sentry, containing the error details, the device model, operating
+        system, the app version, a random identifier, and a record of recent activity. That record
+        can include the web addresses recently contacted, the screen code, and a recording of what
+        the display was showing around the time of the error. It does not record the room: the app
+        has no access to a camera or microphone.
+      </p>
+
+      <h3>8.4 Usage and performance data</h3>
+      <p>
+        The app sends usage and performance data to Expo, which provides the technology the app is
+        built with and delivers its updates. This includes when the app is opened, how long it takes
+        to load, the state of its network connection, and errors and crashes, along with the device
+        model, operating system, language, the app version and a random identifier.
+      </p>
+
+      <h3>8.5 Permissions</h3>
+      <p>
+        If you turn on <strong>Start with the TV</strong>, the app may ask you to let it display
+        over other apps. Android requires this before an app can open itself when the TV restarts.
+        The app uses it only for that, and does not draw over or read other apps.
+      </p>
+
+      <h3>8.6 Network requests</h3>
+      <p>
+        Our servers and the other services named in this section see the device's IP address when
+        the app contacts them, as with any internet service. Our hosting provider may keep request
+        logs for a limited period, and these can include the web addresses requested.
+      </p>
+
+      <h2>9. Cookies and Similar Technologies</h2>
       <p>We use:</p>
       <ul>
         <li>
@@ -309,7 +390,7 @@ export default function PrivacyPolicy() {
         out and reset your preferences.
       </p>
 
-      <h2>9. Data Retention</h2>
+      <h2>10. Data Retention</h2>
       <p>We retain your personal information for as long as necessary to:</p>
       <ul>
         <li>Provide the Services to you;</li>
@@ -326,7 +407,7 @@ export default function PrivacyPolicy() {
         Section 7.4 are kept separately from it.
       </p>
 
-      <h2>10. Data Security</h2>
+      <h2>11. Data Security</h2>
       <p>
         We take reasonable technical and organisational measures — including encrypted transport,
         access controls, and managed authentication — to protect your information against
@@ -335,7 +416,7 @@ export default function PrivacyPolicy() {
         security.
       </p>
 
-      <h2>11. International Data Transfers</h2>
+      <h2>12. International Data Transfers</h2>
       <p>
         Our infrastructure providers may process your data in data centres located outside your
         country of residence. Where required by law, we rely on appropriate safeguards (such as
@@ -343,7 +424,7 @@ export default function PrivacyPolicy() {
         these transfers subject to applicable law.
       </p>
 
-      <h2>12. Your Rights</h2>
+      <h2>13. Your Rights</h2>
       <p>
         Depending on your jurisdiction, you may have some or all of the following rights regarding
         your personal data:
@@ -375,7 +456,7 @@ export default function PrivacyPolicy() {
         need to verify your identity before fulfilling your request.
       </p>
 
-      <h2>13. Children's Privacy</h2>
+      <h2>14. Children's Privacy</h2>
       <p>
         The SalatHub console is intended for use by masjid administrators and the moderators they
         appoint. The Alkhairia app is available to the general public and does not ask for your
@@ -384,14 +465,14 @@ export default function PrivacyPolicy() {
         we will take appropriate action.
       </p>
 
-      <h2>14. Third-Party Links and Embedded Content</h2>
+      <h2>15. Third-Party Links and Embedded Content</h2>
       <p>
         The Services may link to or embed content from third-party sites (for example, YouTube
         videos you choose to display). We are not responsible for the privacy practices or content
         of those third parties. We encourage you to review their privacy policies.
       </p>
 
-      <h2>15. Changes to This Privacy Policy</h2>
+      <h2>16. Changes to This Privacy Policy</h2>
       <p>
         We may update this Privacy Policy from time to time. When we do, we will update the "Last
         updated" date at the top of this page. For material changes, we will take reasonable steps
@@ -399,7 +480,7 @@ export default function PrivacyPolicy() {
         acceptance of the updated policy.
       </p>
 
-      <h2>16. Contact Us</h2>
+      <h2>17. Contact Us</h2>
       <p>
         If you have any questions, concerns, or requests regarding this Privacy Policy or our
         handling of your personal information, please contact us:
