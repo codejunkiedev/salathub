@@ -172,22 +172,7 @@ export default function PlatformReports() {
         ))}
       </div>
 
-      {reports === null ? (
-        <SkeletonMask loading className='space-y-3'>
-          {[0, 1, 2].map(i => (
-            <ReportGroupCard
-              key={i}
-              group={LOADING_GROUP}
-              target={PLACEHOLDER_REPORT_TARGET}
-              busy={false}
-              onRemove={noop}
-              onSuspend={noop}
-              onDismiss={noop}
-              onRestore={noop}
-            />
-          ))}
-        </SkeletonMask>
-      ) : groups.length === 0 ? (
+      {reports !== null && groups.length === 0 ? (
         <Card>
           <CardContent>
             <EmptyState
@@ -198,20 +183,33 @@ export default function PlatformReports() {
           </CardContent>
         </Card>
       ) : (
-        <div className='space-y-3'>
-          {groups.map(group => (
-            <ReportGroupCard
-              key={group.key}
-              group={group}
-              target={targets.get(group.targetId)}
-              busy={busyKey === group.key}
-              onRemove={() => setDialog({ group, mode: 'remove' })}
-              onSuspend={() => setDialog({ group, mode: 'suspend' })}
-              onDismiss={() => handleDismiss(group)}
-              onRestore={() => handleRestore(group)}
-            />
-          ))}
-        </div>
+        <SkeletonMask loading={reports === null} className='space-y-3'>
+          {reports === null
+            ? [0, 1, 2].map(i => (
+                <ReportGroupCard
+                  key={i}
+                  group={LOADING_GROUP}
+                  target={PLACEHOLDER_REPORT_TARGET}
+                  busy={false}
+                  onRemove={noop}
+                  onSuspend={noop}
+                  onDismiss={noop}
+                  onRestore={noop}
+                />
+              ))
+            : groups.map(group => (
+                <ReportGroupCard
+                  key={group.key}
+                  group={group}
+                  target={targets.get(group.targetId)}
+                  busy={busyKey === group.key}
+                  onRemove={() => setDialog({ group, mode: 'remove' })}
+                  onSuspend={() => setDialog({ group, mode: 'suspend' })}
+                  onDismiss={() => handleDismiss(group)}
+                  onRestore={() => handleRestore(group)}
+                />
+              ))}
+        </SkeletonMask>
       )}
 
       <ReasonDialog

@@ -232,7 +232,7 @@ export function HadithSearchDialog({ open, onOpenChange, onSelect }: HadithSearc
           )}
 
           {!loading && results.length > 0 && (
-            <>
+            <div className='skeleton-content-in'>
               <div className='flex items-center justify-between text-xs text-muted-foreground mb-2'>
                 <span>
                   {total.toLocaleString()} result{total === 1 ? '' : 's'} for &ldquo;
@@ -306,7 +306,7 @@ export function HadithSearchDialog({ open, onOpenChange, onSelect }: HadithSearc
                   Next
                 </Button>
               </div>
-            </>
+            </div>
           )}
         </div>
       </DialogContent>

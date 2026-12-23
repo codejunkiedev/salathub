@@ -430,6 +430,127 @@
 }
 
 /*
+ * The move from skeleton to content. Only colour and opacity are animated, so
+ * nothing changes size or place. The duration is also in useSkeletonReveal.
+ */
+:root {
+  --skeleton-reveal: 300ms ease-out;
+}
+
+@keyframes skeleton-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* No end state: each element settles on whatever colours it already has. */
+@keyframes skeleton-text-in {
+  from {
+    color: transparent;
+  }
+}
+
+@keyframes skeleton-block-in {
+  from {
+    color: transparent;
+    border-color: transparent;
+    background-color: var(--skeleton);
+  }
+}
+
+/* Content that replaces a small skeleton, or appears where one was. */
+.skeleton-content-in,
+.skeleton-swap-in tbody {
+  animation: fade-in var(--skeleton-reveal);
+}
+
+.skeleton-swap-out {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+  animation: skeleton-out var(--skeleton-reveal) both;
+}
+
+/* The content has the same header, already in place. */
+.skeleton-swap-out thead {
+  visibility: hidden;
+}
+
+/*
+ * Before the .skeleton-mask rules, so a mask still loading inside one that has
+ * finished wins. Only what holds text is animated: fading its parents' inherited
+ * colour too would multiply up and leave it lagging behind.
+ */
+.skeleton-reveal span {
+  animation: skeleton-text-in var(--skeleton-reveal);
+}
+
+.skeleton-reveal div:not(:has(*)) {
+  animation: skeleton-text-in var(--skeleton-reveal);
+}
+
+.skeleton-reveal
+  :is(
+    [data-slot='card-title'],
+    [data-slot='card-description'],
+    [data-slot='badge'],
+    [data-slot='bubble'],
+    label,
+    h1,
+    h3,
+    p,
+    dt,
+    dd,
+    li,
+    a,
+    button,
+    input,
+    textarea,
+    code
+  ) {
+  animation: skeleton-block-in var(--skeleton-reveal);
+}
+
+/* Nested ones had no block of their own to fade from. */
+.skeleton-reveal
+  :is(
+    [data-slot='card-title'],
+    [data-slot='card-description'],
+    [data-slot='badge'],
+    [data-slot='bubble'],
+    label,
+    h1,
+    h3,
+    p,
+    dt,
+    dd,
+    li,
+    a,
+    button
+  )
+  * {
+  animation: skeleton-text-in var(--skeleton-reveal);
+}
+
+.skeleton-reveal :is(img, svg) {
+  animation: fade-in var(--skeleton-reveal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-content-in,
+  .skeleton-swap-in tbody,
+  .skeleton-reveal * {
+    animation: none !important;
+  }
+
+  .skeleton-swap-out {
+    display: none;
+  }
+}
+
+/*
  * SkeletonMask: turns the real components inside it into their own skeleton.
  * Only paint properties are changed, so nothing moves when the data arrives.
  */

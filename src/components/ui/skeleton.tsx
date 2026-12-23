@@ -1,4 +1,5 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
+import { useSkeletonReveal } from '@/hooks/useSkeletonReveal';
 import { cn } from '@/utils';
 
 /**
@@ -34,18 +35,53 @@ interface SkeletonMaskProps extends ComponentProps<'div'> {
 /**
  * Greys out its children while loading, so the placeholder is the real layout
  * and can't differ from it in size. Give the children placeholder data until
- * theirs arrives.
+ * theirs arrives, which then fades in where its placeholder was.
  */
 function SkeletonMask({ loading, className, ...props }: SkeletonMaskProps) {
+  const revealing = useSkeletonReveal(loading);
+
   return (
     <div
       data-slot={loading ? 'skeleton-mask' : undefined}
       inert={loading}
       aria-hidden={loading || undefined}
-      className={cn(loading && 'skeleton-mask', className)}
+      className={cn(loading && 'skeleton-mask', revealing && 'skeleton-reveal', className)}
       {...props}
     />
   );
 }
 
-export { Skeleton, SkeletonText, SkeletonMask };
+interface SkeletonSwapProps {
+  loading: boolean;
+  skeleton: ReactNode;
+  /** Only rendered once loaded. */
+  children: () => ReactNode;
+}
+
+/**
+ * Crossfades a separately drawn skeleton into the content that replaces it. The
+ * skeleton fades out on top, out of the layout, so the content alone sets the size.
+ */
+function SkeletonSwap({ loading, skeleton, children }: SkeletonSwapProps) {
+  const revealing = useSkeletonReveal(loading);
+
+  return (
+    <div className='relative'>
+      {!loading && <div className={cn(revealing && 'skeleton-swap-in')}>{children()}</div>}
+      {(loading || revealing) && (
+        <div
+          key='skeleton'
+          role={loading ? 'status' : undefined}
+          aria-label={loading ? 'Loading' : undefined}
+          aria-hidden={!loading || undefined}
+          inert={!loading}
+          className={cn(!loading && 'skeleton-swap-out')}
+        >
+          {skeleton}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export { Skeleton, SkeletonText, SkeletonMask, SkeletonSwap };

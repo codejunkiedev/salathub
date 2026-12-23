@@ -14,6 +14,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  SkeletonSwap,
   SkeletonText,
   Table,
   TableBody,
@@ -125,13 +126,88 @@ export function PrayerTimesTable({ prayerTimes, savedSettings, settings }: Praye
   // Date + Fajr + the solar columns (Starts only) + the rest.
   const columnCount = 2 + (category === 'starts' ? solarColumns.length : 0) + columns.length - 1;
 
+  const renderTable = (days: AlAdhanPrayerTimes[] | null) => (
+    <Table className='table-fixed' style={{ minWidth: `${columnCount * 5.5}rem` }}>
+      <TableHeader>
+        <TableRow className='bg-muted/50'>
+          <TableHead className='sticky left-0 z-10 bg-card text-center font-medium py-3'>
+            Date
+          </TableHead>
+          <TableHead className='text-center font-semibold'>Fajr</TableHead>
+          {category === 'starts' &&
+            solarColumns.map(col => (
+              <TableHead key={col.key} className='text-center font-semibold'>
+                {col.label}
+              </TableHead>
+            ))}
+          {columns.slice(1).map(col => (
+            <TableHead key={col.name} className='text-center font-semibold'>
+              {col.label}
+            </TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {!days &&
+          Array.from({ length: getDaysInMonth(getCurrentDate()) }, (_, row) => (
+            <TableRow key={row}>
+              {Array.from({ length: columnCount }, (_, cell) => (
+                <TableCell key={cell}>
+                  <SkeletonText className={cell === 0 ? 'mx-auto w-6' : 'mx-auto w-14'} />
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        {days?.map((day, index) => {
+          const dateStr = `${day.date.gregorian.year}-${day.date.gregorian.month.number.toString().padStart(2, '0')}-${day.date.gregorian.day}`;
+          const isJummaDay = isFriday(dateStr);
+
+          return (
+            <TableRow
+              key={day.date.gregorian.date}
+              className={
+                index + 1 === currentDay ? 'bg-primary/10' : isJummaDay ? 'bg-secondary/10' : ''
+              }
+            >
+              <TableCell className='sticky left-0 z-10 bg-card font-medium text-center'>
+                {day.date.gregorian.day}
+                {isJummaDay && <span className='ml-1 text-xs text-primary'>(Fri)</span>}
+              </TableCell>
+              <TableCell className='text-center'>
+                {getAdjustedPrayerTime('fajr', day.timings.Fajr, savedSettings, category)}
+              </TableCell>
+              {category === 'starts' &&
+                solarColumns.map(col => (
+                  <TableCell key={col.key} className='text-center'>
+                    {col.getTime(day)}
+                  </TableCell>
+                ))}
+              {columns.slice(1).map(col => {
+                const isJumma = ['jumma1', 'jumma2', 'jumma3'].includes(col.name);
+                return (
+                  <TableCell key={col.name} className='text-center'>
+                    {isJumma && !isJummaDay
+                      ? '—'
+                      : getAdjustedPrayerTime(col.name, col.getTime(day), savedSettings, category)}
+                  </TableCell>
+                );
+              })}
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
+  );
+
   return (
     <Card className='gap-0 overflow-hidden py-0' aria-busy={!prayerTimes}>
       <CardHeader className='bg-primary/5 py-3'>
         <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
           <CardTitle className='text-base'>
             {prayerTimes ? (
-              `Prayer Times for ${currentMonth}, ${currentYear}`
+              <span className='skeleton-content-in'>
+                Prayer Times for {currentMonth}, {currentYear}
+              </span>
             ) : (
               <SkeletonText className='w-56' />
             )}
@@ -147,81 +223,9 @@ export function PrayerTimesTable({ prayerTimes, savedSettings, settings }: Praye
       </CardHeader>
       <CardContent className='p-0 overflow-auto'>
         {/* Scrolls sideways on narrow screens; the date column stays pinned. */}
-        <Table className='table-fixed' style={{ minWidth: `${columnCount * 5.5}rem` }}>
-          <TableHeader>
-            <TableRow className='bg-muted/50'>
-              <TableHead className='sticky left-0 z-10 bg-card text-center font-medium py-3'>
-                Date
-              </TableHead>
-              <TableHead className='text-center font-semibold'>Fajr</TableHead>
-              {category === 'starts' &&
-                solarColumns.map(col => (
-                  <TableHead key={col.key} className='text-center font-semibold'>
-                    {col.label}
-                  </TableHead>
-                ))}
-              {columns.slice(1).map(col => (
-                <TableHead key={col.name} className='text-center font-semibold'>
-                  {col.label}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {!prayerTimes &&
-              Array.from({ length: getDaysInMonth(getCurrentDate()) }, (_, row) => (
-                <TableRow key={row}>
-                  {Array.from({ length: columnCount }, (_, cell) => (
-                    <TableCell key={cell}>
-                      <SkeletonText className={cell === 0 ? 'mx-auto w-6' : 'mx-auto w-14'} />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            {prayerTimes?.map((day, index) => {
-              const dateStr = `${day.date.gregorian.year}-${day.date.gregorian.month.number.toString().padStart(2, '0')}-${day.date.gregorian.day}`;
-              const isJummaDay = isFriday(dateStr);
-
-              return (
-                <TableRow
-                  key={day.date.gregorian.date}
-                  className={
-                    index + 1 === currentDay ? 'bg-primary/10' : isJummaDay ? 'bg-secondary/10' : ''
-                  }
-                >
-                  <TableCell className='sticky left-0 z-10 bg-card font-medium text-center'>
-                    {day.date.gregorian.day}
-                    {isJummaDay && <span className='ml-1 text-xs text-primary'>(Fri)</span>}
-                  </TableCell>
-                  <TableCell className='text-center'>
-                    {getAdjustedPrayerTime('fajr', day.timings.Fajr, savedSettings, category)}
-                  </TableCell>
-                  {category === 'starts' &&
-                    solarColumns.map(col => (
-                      <TableCell key={col.key} className='text-center'>
-                        {col.getTime(day)}
-                      </TableCell>
-                    ))}
-                  {columns.slice(1).map(col => {
-                    const isJumma = ['jumma1', 'jumma2', 'jumma3'].includes(col.name);
-                    return (
-                      <TableCell key={col.name} className='text-center'>
-                        {isJumma && !isJummaDay
-                          ? '—'
-                          : getAdjustedPrayerTime(
-                              col.name,
-                              col.getTime(day),
-                              savedSettings,
-                              category
-                            )}
-                      </TableCell>
-                    );
-                  })}
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+        <SkeletonSwap loading={!prayerTimes} skeleton={renderTable(null)}>
+          {() => renderTable(prayerTimes)}
+        </SkeletonSwap>
       </CardContent>
     </Card>
   );

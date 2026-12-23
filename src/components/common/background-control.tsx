@@ -258,7 +258,7 @@ function LibraryGrid({ library, selectedUrl, onSelect }: LibraryGridProps) {
     );
   }
   return (
-    <div className={GRID}>
+    <div className={`skeleton-content-in ${GRID}`}>
       {images.map(img => (
         <ImageTile
           key={img.url}

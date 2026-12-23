@@ -43,7 +43,11 @@ function Screenshot({ path }: { path: string }) {
   if (!url) return <Skeleton className='h-40 w-56 rounded-xl' />;
   return (
     <a href={url} target='_blank' rel='noopener noreferrer' className='block w-fit'>
-      <img src={url} alt='Attached screenshot' className='h-40 w-56 rounded-xl object-cover' />
+      <img
+        src={url}
+        alt='Attached screenshot'
+        className='skeleton-content-in h-40 w-56 rounded-xl object-cover'
+      />
     </a>
   );
 }

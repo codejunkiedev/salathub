@@ -23,7 +23,7 @@ export function EmptyState({
   onActionClick,
 }: EmptyStateProps) {
   return (
-    <div className='text-center py-12 px-4'>
+    <div className='skeleton-content-in text-center py-12 px-4'>
       <div className='flex flex-col items-center space-y-4'>
         <div className='rounded-full bg-muted p-3'>{icon}</div>
         <h3 className='text-lg font-medium'>{title}</h3>

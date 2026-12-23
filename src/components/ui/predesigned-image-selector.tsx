@@ -95,7 +95,7 @@ export function PredesignedImageSelector({
   }
 
   return (
-    <div className='space-y-4'>
+    <div className='skeleton-content-in space-y-4'>
       <div className='grid grid-cols-2 md:grid-cols-3 gap-4'>
         {images.map(image => (
           <div

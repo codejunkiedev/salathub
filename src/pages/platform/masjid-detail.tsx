@@ -677,7 +677,7 @@ export default function PlatformMasjidDetail() {
                 ) : members.length === 0 ? (
                   <p className='text-sm text-muted-foreground'>No members found.</p>
                 ) : (
-                  <ul className='space-y-3 text-sm'>
+                  <ul className='skeleton-content-in space-y-3 text-sm'>
                     {members.map(member => (
                       <li key={member.user_id} className='flex items-start gap-2 min-w-0'>
                         <div className='min-w-0 flex-1'>

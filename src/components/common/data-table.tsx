@@ -1,6 +1,7 @@
 import {
   Badge,
   Skeleton,
+  SkeletonSwap,
   SkeletonText,
   Table,
   TableBody,
@@ -404,79 +405,85 @@ export function DataTable<T>({
   const skeletonRows = Array.from({ length: data.length || SKELETON_ROWS }, (_, i) => i);
 
   if (!showTable) {
-    if (isLoading) {
-      return (
-        <div className='space-y-3' role='status' aria-label='Loading'>
-          {skeletonRows.map(index => (
-            <RowCard<T>
-              key={index}
-              item={null}
-              index={index}
-              columns={columns}
-              renderActions={renderActions}
-              showRowNumbers={showRowNumbers}
-              renderCard={renderCard}
-              renderCardFooter={renderCardFooter}
-              actionsSkeleton={actionsSkeleton}
-              cardSkeleton={cardSkeleton}
-              cardFooterSkeleton={cardFooterSkeleton}
-              dragHandle={
-                isDraggable && (
-                  <span className='-m-1 p-1'>
-                    <Skeleton className='h-4 w-4' />
-                  </span>
-                )
-              }
-            />
-          ))}
-        </div>
-      );
-    }
-
-    const cards = data.map((item, index) =>
-      isDraggable ? (
-        <SortableRowCard
-          key={String(item[keyField])}
-          id={String(item[keyField])}
-          item={item}
-          index={index}
-          columns={columns}
-          renderActions={renderActions}
-          showRowNumbers={showRowNumbers}
-          rowClassName={rowClassName}
-          renderCard={renderCard}
-          renderCardFooter={renderCardFooter}
-        />
-      ) : (
-        <RowCard
-          key={String(item[keyField])}
-          item={item}
-          index={index}
-          columns={columns}
-          renderActions={renderActions}
-          showRowNumbers={showRowNumbers}
-          rowClassName={rowClassName}
-          onRowClick={onRowClick}
-          renderCard={renderCard}
-          renderCardFooter={renderCardFooter}
-        />
-      )
+    const skeleton = (
+      <div className='space-y-3'>
+        {skeletonRows.map(index => (
+          <RowCard<T>
+            key={index}
+            item={null}
+            index={index}
+            columns={columns}
+            renderActions={renderActions}
+            showRowNumbers={showRowNumbers}
+            renderCard={renderCard}
+            renderCardFooter={renderCardFooter}
+            actionsSkeleton={actionsSkeleton}
+            cardSkeleton={cardSkeleton}
+            cardFooterSkeleton={cardFooterSkeleton}
+            dragHandle={
+              isDraggable && (
+                <span className='-m-1 p-1'>
+                  <Skeleton className='h-4 w-4' />
+                </span>
+              )
+            }
+          />
+        ))}
+      </div>
     );
 
-    return isDraggable ? (
-      // Keeps DndContext's hidden helpers from adding a gap to the page's spacing.
-      <div>
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext
-            items={data.map(item => String(item[keyField]))}
-            strategy={verticalListSortingStrategy}
-          >
-            <div className='space-y-3'>{cards}</div>
-          </SortableContext>
-        </DndContext>
-      </div>
-    ) : (
-      <div className='space-y-3'>{cards}</div>
+    const renderCards = () =>
+      data.map((item, index) =>
+        isDraggable ? (
+          <SortableRowCard
+            key={String(item[keyField])}
+            id={String(item[keyField])}
+            item={item}
+            index={index}
+            columns={columns}
+            renderActions={renderActions}
+            showRowNumbers={showRowNumbers}
+            rowClassName={rowClassName}
+            renderCard={renderCard}
+            renderCardFooter={renderCardFooter}
+          />
+        ) : (
+          <RowCard
+            key={String(item[keyField])}
+            item={item}
+            index={index}
+            columns={columns}
+            renderActions={renderActions}
+            showRowNumbers={showRowNumbers}
+            rowClassName={rowClassName}
+            onRowClick={onRowClick}
+            renderCard={renderCard}
+            renderCardFooter={renderCardFooter}
+          />
+        )
+      );
+
+    return (
+      <SkeletonSwap loading={isLoading} skeleton={skeleton}>
+        {() =>
+          isDraggable ? (
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext
+                items={data.map(item => String(item[keyField]))}
+                strategy={verticalListSortingStrategy}
+              >
+                <div className='space-y-3'>{renderCards()}</div>
+              </SortableContext>
+            </DndContext>
+          ) : (
+            <div className='space-y-3'>{renderCards()}</div>
+          )
+        }
+      </SkeletonSwap>
     );
   }
 
@@ -495,96 +502,106 @@ export function DataTable<T>({
     </TableHeader>
   );
 
-  if (isLoading) {
+  const skeleton = (
+    <div className='overflow-x-auto'>
+      <Table className='table-fixed' style={{ minWidth }}>
+        {headerContent}
+        <TableBody>
+          {skeletonRows.map(index => (
+            <TableRow key={index}>
+              {isDraggable && (
+                <TableCell>
+                  <Skeleton className='m-1 h-4 w-4' />
+                </TableCell>
+              )}
+              {showRowNumbers && (
+                <TableCell>
+                  <SkeletonText className='w-3' />
+                </TableCell>
+              )}
+              {columns.map(column => (
+                <TableCell key={column.key} className={DATA_CELL}>
+                  {columnSkeleton(column)}
+                </TableCell>
+              ))}
+              {renderActions && <TableCell>{actionsSkeleton}</TableCell>}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+
+  const renderTable = () => {
+    if (isDraggable) {
+      return (
+        <div className='overflow-x-auto'>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={data.map(item => String(item[keyField]))}
+              strategy={verticalListSortingStrategy}
+            >
+              <Table className='table-fixed' style={{ minWidth }}>
+                {headerContent}
+                <TableBody>
+                  {data.map((item, index) => (
+                    <SortableRow
+                      key={String(item[keyField])}
+                      item={item}
+                      index={index}
+                      columns={columns}
+                      keyField={keyField}
+                      renderActions={renderActions}
+                      showRowNumbers={showRowNumbers}
+                      isDraggable
+                      rowClassName={rowClassName}
+                    />
+                  ))}
+                </TableBody>
+              </Table>
+            </SortableContext>
+          </DndContext>
+        </div>
+      );
+    }
+
     return (
-      <div className='overflow-x-auto' role='status' aria-label='Loading'>
+      <div className='overflow-x-auto'>
         <Table className='table-fixed' style={{ minWidth }}>
           {headerContent}
           <TableBody>
-            {skeletonRows.map(index => (
-              <TableRow key={index}>
-                {isDraggable && (
-                  <TableCell>
-                    <Skeleton className='m-1 h-4 w-4' />
-                  </TableCell>
-                )}
+            {data.map((item, index) => (
+              <TableRow
+                key={String(item[keyField])}
+                className={`hover:bg-muted/30 ${rowClassName ? rowClassName(item) : ''} ${onRowClick ? 'cursor-pointer' : ''}`}
+                onClick={() => onRowClick?.(item)}
+              >
                 {showRowNumbers && (
-                  <TableCell>
-                    <SkeletonText className='w-3' />
-                  </TableCell>
+                  <TableCell className='text-muted-foreground'>{index + 1}</TableCell>
                 )}
                 {columns.map(column => (
                   <TableCell key={column.key} className={DATA_CELL}>
-                    {columnSkeleton(column)}
+                    {renderCell(column, item)}
                   </TableCell>
                 ))}
-                {renderActions && <TableCell>{actionsSkeleton}</TableCell>}
+                {renderActions && (
+                  <TableCell onClick={e => e.stopPropagation()}>{renderActions(item)}</TableCell>
+                )}
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </div>
     );
-  }
-
-  if (isDraggable) {
-    return (
-      <div className='overflow-x-auto'>
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext
-            items={data.map(item => String(item[keyField]))}
-            strategy={verticalListSortingStrategy}
-          >
-            <Table className='table-fixed' style={{ minWidth }}>
-              {headerContent}
-              <TableBody>
-                {data.map((item, index) => (
-                  <SortableRow
-                    key={String(item[keyField])}
-                    item={item}
-                    index={index}
-                    columns={columns}
-                    keyField={keyField}
-                    renderActions={renderActions}
-                    showRowNumbers={showRowNumbers}
-                    isDraggable
-                    rowClassName={rowClassName}
-                  />
-                ))}
-              </TableBody>
-            </Table>
-          </SortableContext>
-        </DndContext>
-      </div>
-    );
-  }
+  };
 
   return (
-    <div className='overflow-x-auto'>
-      <Table className='table-fixed' style={{ minWidth }}>
-        {headerContent}
-        <TableBody>
-          {data.map((item, index) => (
-            <TableRow
-              key={String(item[keyField])}
-              className={`hover:bg-muted/30 ${rowClassName ? rowClassName(item) : ''} ${onRowClick ? 'cursor-pointer' : ''}`}
-              onClick={() => onRowClick?.(item)}
-            >
-              {showRowNumbers && (
-                <TableCell className='text-muted-foreground'>{index + 1}</TableCell>
-              )}
-              {columns.map(column => (
-                <TableCell key={column.key} className={DATA_CELL}>
-                  {renderCell(column, item)}
-                </TableCell>
-              ))}
-              {renderActions && (
-                <TableCell onClick={e => e.stopPropagation()}>{renderActions(item)}</TableCell>
-              )}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <SkeletonSwap loading={isLoading} skeleton={skeleton}>
+      {renderTable}
+    </SkeletonSwap>
   );
 }
