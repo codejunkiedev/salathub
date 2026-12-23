@@ -55,6 +55,7 @@ import {
   TermsConditions,
   RefundPolicy,
   AppSupport,
+  DeleteData,
   MasjidFollow,
   Landing,
   PlatformOverview,
@@ -233,6 +234,7 @@ export default function Navigation() {
           <Route path={PublicRoutes.TermsConditions} element={<TermsConditions />} />
           <Route path={PublicRoutes.RefundPolicy} element={<RefundPolicy />} />
           <Route path={PublicRoutes.AppSupport} element={<AppSupport />} />
+          <Route path={PublicRoutes.DeleteData} element={<DeleteData />} />
           <Route path={PublicRoutes.Masjid} element={<MasjidFollow />} />
 
           {/* Email auth routes - only accessible when not logged in with email */}
