@@ -209,10 +209,10 @@ export default function PrivacyPolicy() {
       </p>
       <p>
         We do not store the list of masjids you follow on our servers unless you turn on{' '}
-        <strong>Timings and messages</strong> (Section 7.3). To show you their prayer times and
-        posts, the app does include the identifiers of those masjids in its requests to our servers,
-        and to search by name it sends the text you type. We use these to answer the request and do
-        not save them in our database.
+        <strong>Alert me when my masjid changes its timings</strong> (Section 7.3). To show you
+        their prayer times and posts, the app does include the identifiers of those masjids in its
+        requests to our servers, and to search by name it sends the text you type. We use these to
+        answer the request and do not save them in our database.
       </p>
 
       <h3>7.2 Location</h3>
@@ -242,10 +242,11 @@ export default function PrivacyPolicy() {
 
       <h3>7.3 Alerts (optional)</h3>
       <p>
-        If you turn on <strong>Timings and messages</strong> under Masjid updates in the app, we
-        store the app's random identifier, your device's push notification token, whether the device
-        runs Android or iOS, and the list of masjids you follow. We use this only to notify you when
-        one of those masjids changes its prayer times, publishes an announcement, event or post, or
+        If you turn on <strong>Alert me when my masjid changes its timings</strong> in the app's
+        settings (called <strong>Timings and messages</strong> in older versions), we store the
+        app's random identifier, your device's push notification token, whether the device runs
+        Android or iOS, and the list of masjids you follow. We use this only to notify you when one
+        of those masjids changes its prayer times, publishes an announcement, event or post, or
         sends a message.
       </p>
       <p>
@@ -403,8 +404,8 @@ export default function PrivacyPolicy() {
       </p>
       <p>
         For the Alkhairia app, the information described in Section 7.3 is kept only while{' '}
-        <strong>Timings and messages</strong> is turned on, as described there. Reports described in
-        Section 7.4 are kept separately from it.
+        <strong>Alert me when my masjid changes its timings</strong> is turned on, as described
+        there. Reports described in Section 7.4 are kept separately from it.
       </p>
 
       <h2>11. Data Security</h2>
