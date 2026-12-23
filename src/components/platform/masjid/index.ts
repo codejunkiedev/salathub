@@ -4,6 +4,7 @@ export * from './billing-tab';
 export * from './contact-list';
 export * from './document-list';
 export * from './masjid-header';
+export * from './format-date';
 export * from './member-list';
 export * from './notes-card';
 export * from './overview-tab';

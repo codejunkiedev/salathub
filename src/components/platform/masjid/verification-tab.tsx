@@ -1,4 +1,5 @@
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui';
+import { useIsPlatformAdmin } from '@/hooks';
 import type { DocumentWithUrl, ReviewAction } from '@/lib/supabase';
 import type { MasjidProfile, MasjidVerification } from '@/types';
 import { allowedActions } from './actions';
@@ -19,6 +20,7 @@ export function VerificationTab({
   documents,
   onReview,
 }: VerificationTabProps) {
+  const isAdmin = useIsPlatformAdmin();
   const { canVerify, canRemove, isSuspended } = allowedActions(verification, null);
 
   return (
@@ -26,12 +28,20 @@ export function VerificationTab({
       <Card>
         <CardHeader>
           <CardTitle>Documents</CardTitle>
-          <CardDescription>
-            Check the documents name this masjid and one of the admins on the Overview tab.
-          </CardDescription>
+          {isAdmin && (
+            <CardDescription>
+              Check the documents name this masjid and one of the admins on the Overview tab.
+            </CardDescription>
+          )}
         </CardHeader>
         <CardContent>
-          <DocumentList documents={documents} />
+          {isAdmin ? (
+            <DocumentList documents={documents} />
+          ) : (
+            <p className='text-sm text-muted-foreground'>
+              Only people with full access see the documents.
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -54,20 +64,22 @@ export function VerificationTab({
                 <Detail label='Grace ends'>{formatDateTime(verification.grace_until)}</Detail>
               )}
             </dl>
-            <div className='flex flex-wrap gap-2'>
-              {canVerify && <Button onClick={() => onReview('verify')}>Verify</Button>}
-              <Button variant='outline' onClick={() => onReview('reject')}>
-                Reject
-              </Button>
-              <Button variant='outline' data-loads onClick={() => onReview('grace')}>
-                {verification.grace_until ? 'Change grace period' : 'Give grace period'}
-              </Button>
-              {canRemove && (
-                <Button variant='outline' data-loads onClick={() => onReview('remove')}>
-                  Remove verification
+            {isAdmin && (
+              <div className='flex flex-wrap gap-2'>
+                {canVerify && <Button onClick={() => onReview('verify')}>Verify</Button>}
+                <Button variant='outline' onClick={() => onReview('reject')}>
+                  Reject
                 </Button>
-              )}
-            </div>
+                <Button variant='outline' data-loads onClick={() => onReview('grace')}>
+                  {verification.grace_until ? 'Change grace period' : 'Give grace period'}
+                </Button>
+                {canRemove && (
+                  <Button variant='outline' data-loads onClick={() => onReview('remove')}>
+                    Remove verification
+                  </Button>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -90,15 +102,16 @@ export function VerificationTab({
                 </>
               )}
             </dl>
-            {isSuspended ? (
-              <Button variant='outline' onClick={() => onReview('restore')}>
-                Restore
-              </Button>
-            ) : (
-              <Button variant='destructive' data-loads onClick={() => onReview('suspend')}>
-                Suspend
-              </Button>
-            )}
+            {isAdmin &&
+              (isSuspended ? (
+                <Button variant='outline' onClick={() => onReview('restore')}>
+                  Restore
+                </Button>
+              ) : (
+                <Button variant='destructive' data-loads onClick={() => onReview('suspend')}>
+                  Suspend
+                </Button>
+              ))}
           </CardContent>
         </Card>
       </div>

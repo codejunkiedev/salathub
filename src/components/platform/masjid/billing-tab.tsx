@@ -1,4 +1,5 @@
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui';
+import { useIsPlatformAdmin } from '@/hooks';
 import type { MasjidBilling, MasjidVerification, TaxExemptionCertificate } from '@/types';
 import { BillingStatusBadge, billingDate } from '../billing-status-badge';
 import { TaxExemptionReview } from '../tax-exemption-review';
@@ -20,6 +21,7 @@ export function BillingTab({
   onGrant,
   onChange,
 }: BillingTabProps) {
+  const isAdmin = useIsPlatformAdmin();
   const { canGrantPro, canExtendTrial, paysForPro } = allowedActions(verification, billing);
   const planDate = billingDate(billing);
 
@@ -49,7 +51,7 @@ export function BillingTab({
                 )}
                 <Detail label='Currency'>{billing.currency.toUpperCase()}</Detail>
               </dl>
-              {(canGrantPro || canExtendTrial) && (
+              {isAdmin && (canGrantPro || canExtendTrial) && (
                 <div className='flex flex-wrap gap-2'>
                   {canGrantPro && (
                     <Button variant='outline' onClick={() => onGrant('pro')}>
@@ -84,7 +86,13 @@ export function BillingTab({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <TaxExemptionReview certificates={certificates} onChange={onChange} />
+          {isAdmin ? (
+            <TaxExemptionReview certificates={certificates} onChange={onChange} />
+          ) : (
+            <p className='text-sm text-muted-foreground'>
+              Only people with full access see the certificates.
+            </p>
+          )}
         </CardContent>
       </Card>
     </div>

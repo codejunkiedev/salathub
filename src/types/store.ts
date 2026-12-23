@@ -4,6 +4,7 @@ import type {
   MasjidProfile,
   MasjidVerification,
   MemberRole,
+  PlatformRole,
 } from './supabase';
 
 export type DisplayStore = {
@@ -19,9 +20,10 @@ export type DisplayStore = {
 export type AuthStore = {
   masjidId: string | null;
   role: MemberRole | null;
-  isPlatformAdmin: boolean;
+  /** Null for anyone outside our team. */
+  platformRole: PlatformRole | null;
   setAuth: (masjidId: string | null, role: MemberRole) => void;
-  setPlatformAdmin: (isPlatformAdmin: boolean) => void;
+  setPlatformRole: (platformRole: PlatformRole | null) => void;
   clearAuth: () => void;
 };
 

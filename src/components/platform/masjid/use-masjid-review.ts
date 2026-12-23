@@ -18,7 +18,7 @@ export function useMasjidReview(masjidId: string, onDone: () => void) {
         suspend: 'Masjid suspended from the app',
         restore: 'Suspension lifted',
       }[action];
-      if (action === 'verify' || action === 'reject') {
+      if (action === 'verify' || action === 'reject' || action === 'suspend') {
         if (emailed) toast.success(`${done}. The masjid's admins were emailed.`);
         else toast.warning(`${done}, but the email to the masjid's admins couldn't be sent.`);
       } else {

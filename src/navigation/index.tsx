@@ -9,13 +9,14 @@ import {
 } from 'react-router';
 import { useEffect, useRef, useState, Suspense } from 'react';
 import {
-  checkIsPlatformAdmin,
+  getPlatformRole,
   getCurrentSession,
   getMyMembership,
   updateLastActive,
 } from '@/lib/supabase';
 import { subscribeToAuthChanges } from '@/lib/supabase';
 import { identifySentryUser, clearSentryUser } from '@/lib/sentry';
+import { useIsPlatformAdmin } from '@/hooks';
 import { AppRoutes, AuthRoutes, LoadingStep, PlatformRoutes, PublicRoutes } from '@/constants';
 import type { AuthLocationState } from '@/types';
 import type { Session } from '@supabase/supabase-js';
@@ -62,6 +63,9 @@ import {
   PlatformMasjidDetail,
   PlatformReports,
   PlatformSupport,
+  PlatformTeam,
+  PlatformAuditLog,
+  PlatformJoin,
 } from '@/pages';
 import { useDisplayStore, useAuthStore } from '@/store';
 import { PageMeta, PrerenderCleanup, ScrollToTop } from './page-meta';
@@ -69,6 +73,12 @@ import { PageMeta, PrerenderCleanup, ScrollToTop } from './page-meta';
 function RequireAdmin({ children }: { children: React.ReactNode }) {
   const role = useAuthStore(s => s.role);
   if (role !== 'admin') return <Navigate to={AppRoutes.Home} />;
+  return <>{children}</>;
+}
+
+/** Keeps our support staff out of the pages that need full access. The database refuses them too. */
+function RequireFullAccess({ children }: { children: React.ReactNode }) {
+  if (!useIsPlatformAdmin()) return <Navigate to={PlatformRoutes.Overview} replace />;
   return <>{children}</>;
 }
 
@@ -111,10 +121,10 @@ export default function Navigation() {
   const [memberBlocked, setMemberBlocked] = useState(false);
 
   const { loggedIn: isLoggedInWithCode } = useDisplayStore();
-  const { setAuth, setPlatformAdmin, clearAuth, masjidId, isPlatformAdmin } = useAuthStore();
+  const { setAuth, setPlatformRole, clearAuth, masjidId, platformRole } = useAuthStore();
 
-  // A platform admin who runs no masjid has nothing in the masjid console.
-  const platformOnly = isPlatformAdmin && !masjidId;
+  // Someone on our team who runs no masjid has nothing in the masjid console.
+  const platformOnly = !!platformRole && !masjidId;
   const home = platformOnly ? PlatformRoutes.Overview : AppRoutes.Home;
   const route = isLoggedInWithEmail
     ? home
@@ -124,11 +134,11 @@ export default function Navigation() {
 
   useEffect(() => {
     const loadAccount = async (session: Session) => {
-      const [platformAdmin, membership] = await Promise.all([
-        checkIsPlatformAdmin(),
+      const [platformRole, membership] = await Promise.all([
+        getPlatformRole(),
         getMyMembership().catch(() => null),
       ]);
-      setPlatformAdmin(platformAdmin);
+      setPlatformRole(platformRole);
       setMemberBlocked(!!membership?.blocked);
       if (membership?.blocked) {
         setAuth(null, membership.role);
@@ -196,7 +206,7 @@ export default function Navigation() {
     return () => {
       if (subscription) subscription.unsubscribe();
     };
-  }, [setAuth, setPlatformAdmin, clearAuth]);
+  }, [setAuth, setPlatformRole, clearAuth]);
 
   if (isLoading) {
     return (
@@ -279,12 +289,20 @@ export default function Navigation() {
             />
           </Route>
 
+          {/* Invite links, opened by people who aren't on our team yet */}
+          <Route
+            path={PlatformRoutes.Join}
+            element={
+              isLoggedInWithEmail ? <PlatformJoin /> : <RedirectToLogin remember={!hasSignedOut} />
+            }
+          />
+
           {/* Admin routes with layout - require authentication */}
           <Route
             element={
               !isLoggedInWithEmail ? (
                 <RedirectToLogin remember={!hasSignedOut} />
-              ) : isPlatformAdmin ? (
+              ) : platformRole ? (
                 <PlatformLayout />
               ) : (
                 <Redirect to={AppRoutes.Home} />
@@ -292,12 +310,42 @@ export default function Navigation() {
             }
           >
             <Route path={PlatformRoutes.Overview} element={<PlatformOverview />} />
-            <Route path={PlatformRoutes.Queue} element={<PlatformQueue />} />
+            <Route
+              path={PlatformRoutes.Queue}
+              element={
+                <RequireFullAccess>
+                  <PlatformQueue />
+                </RequireFullAccess>
+              }
+            />
             <Route path={PlatformRoutes.Masjids} element={<PlatformMasjids />} />
             <Route path={PlatformRoutes.Masjid} element={<PlatformMasjidDetail />} />
-            <Route path={PlatformRoutes.Reports} element={<PlatformReports />} />
+            <Route
+              path={PlatformRoutes.Reports}
+              element={
+                <RequireFullAccess>
+                  <PlatformReports />
+                </RequireFullAccess>
+              }
+            />
             {/* One route, so opening a request keeps the list and any draft replies. */}
             <Route path={`${PlatformRoutes.Support}/:id?`} element={<PlatformSupport />} />
+            <Route
+              path={PlatformRoutes.Team}
+              element={
+                <RequireFullAccess>
+                  <PlatformTeam />
+                </RequireFullAccess>
+              }
+            />
+            <Route
+              path={PlatformRoutes.AuditLog}
+              element={
+                <RequireFullAccess>
+                  <PlatformAuditLog />
+                </RequireFullAccess>
+              }
+            />
           </Route>
 
           <Route

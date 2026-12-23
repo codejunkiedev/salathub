@@ -10,7 +10,7 @@ import {
   Input,
 } from '@/components/ui';
 import { PlatformRoutes } from '@/constants';
-import { useDebouncedValue, useLoaded } from '@/hooks';
+import { useDebouncedValue, useIsPlatformAdmin, useLoaded } from '@/hooks';
 import { getPlatformMasjids } from '@/lib/supabase';
 import type { PlatformMasjid } from '@/types';
 import { cn } from '@/utils';
@@ -22,10 +22,12 @@ const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'
 
 const PAGES = [
   { label: 'Overview', path: PlatformRoutes.Overview },
-  { label: 'Reviews', path: PlatformRoutes.Queue },
+  { label: 'Reviews', path: PlatformRoutes.Queue, fullAccess: true },
   { label: 'Masjids', path: PlatformRoutes.Masjids },
-  { label: 'Reports', path: PlatformRoutes.Reports },
+  { label: 'Reports', path: PlatformRoutes.Reports, fullAccess: true },
   { label: 'Support', path: PlatformRoutes.Support },
+  { label: 'Team', path: PlatformRoutes.Team, fullAccess: true },
+  { label: 'Audit log', path: PlatformRoutes.AuditLog, fullAccess: true },
 ];
 
 interface SearchResult {
@@ -77,6 +79,7 @@ export function PlatformSearch() {
 /** Mounted only while open, so each search starts empty. */
 function SearchPanel({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
+  const isAdmin = useIsPlatformAdmin();
   const [text, setText] = useState('');
   const [active, setActive] = useState(0);
   const term = text.trim();
@@ -95,10 +98,9 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
   const isCurrent = data?.search === term;
 
   const results: SearchResult[] = [
-    ...PAGES.filter(page => page.label.toLowerCase().includes(term.toLowerCase())).map(page => ({
-      ...page,
-      key: page.path,
-    })),
+    ...PAGES.filter(
+      page => (isAdmin || !page.fullAccess) && page.label.toLowerCase().includes(term.toLowerCase())
+    ).map(({ label, path }) => ({ key: path, path, label })),
     ...(isCurrent ? data.masjids : []).map(masjid => ({
       key: masjid.id,
       path: masjidPath(masjid.id),

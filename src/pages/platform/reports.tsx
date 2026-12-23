@@ -105,8 +105,10 @@ export default function PlatformReports() {
     const { group, mode } = dialog;
     return run(group, async () => {
       if (mode === 'suspend') {
-        await reviewMasjid('suspend', group.masjidId, { reason });
-        toast.success('Masjid suspended from the app');
+        const { emailed } = await reviewMasjid('suspend', group.masjidId, { reason });
+        const done = 'Masjid suspended from the app';
+        if (emailed) toast.success(`${done}. The masjid's admins were emailed.`);
+        else toast.warning(`${done}, but the email to the masjid's admins couldn't be sent.`);
         return;
       }
       const { emailed } = await removeFeedItem(group.kind as FeedItemKind, group.targetId, reason);
@@ -196,7 +198,7 @@ export default function PlatformReports() {
       <ReasonDialog
         isOpen={dialog?.mode === 'suspend'}
         title='Suspend from the Alkhairia app'
-        description="Removes the masjid from the directory, feed and notifications. The masjid's admins see this reason in the console."
+        description="Removes the masjid from the directory, feed and notifications. The masjid's admins are emailed, with this reason."
         confirmLabel='Suspend'
         reasonRequired={false}
         isSaving={!!dialog && busyKey === dialog.group.key}

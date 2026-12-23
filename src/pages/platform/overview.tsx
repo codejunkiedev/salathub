@@ -22,7 +22,7 @@ import {
   type DeadlineKind,
   type PlatformStats,
 } from '@/lib/supabase';
-import { useLoaded, usePlatformRefresh } from '@/hooks';
+import { useIsPlatformAdmin, useLoaded, usePlatformRefresh } from '@/hooks';
 import { PlatformRoutes, SUPPORT_TOPIC_LABELS, usStateName } from '@/constants';
 
 const waiting = (since: string) => ({
@@ -32,6 +32,9 @@ const waiting = (since: string) => ({
 
 const byOldest = <T,>(items: T[], date: (item: T) => string) =>
   [...items].sort((a, b) => Date.parse(date(a)) - Date.parse(date(b)));
+
+/** For the cards that support staff don't get. */
+const loadNothing = async (): Promise<AttentionItem[]> => [];
 
 async function loadReviews(): Promise<AttentionItem[]> {
   return (await getPlatformReviews()).map(review => ({
@@ -113,9 +116,10 @@ const STATS: { key: keyof PlatformStats; label: string; filter?: string }[] = [
 ];
 
 export default function PlatformOverview() {
+  const isAdmin = useIsPlatformAdmin();
   const { refreshKey } = usePlatformRefresh();
-  const reviews = useLoaded(loadReviews, refreshKey);
-  const reports = useLoaded(loadReports, refreshKey);
+  const reviews = useLoaded(isAdmin ? loadReviews : loadNothing, refreshKey);
+  const reports = useLoaded(isAdmin ? loadReports : loadNothing, refreshKey);
   const support = useLoaded(loadSupport, refreshKey);
   const deadlines = useLoaded(loadDeadlines, refreshKey);
   const stats = useLoaded(getPlatformStats, refreshKey);
@@ -137,26 +141,32 @@ export default function PlatformOverview() {
       />
 
       {/* Two separate columns, so a short card leaves no gap under it. */}
-      <section aria-label='Needs attention' className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
-        <div className='min-w-0 space-y-6'>
-          <AttentionCard
-            title='Reviews'
-            icon={ClipboardCheck}
-            items={reviews.data}
-            failed={reviews.failed}
-            emptyText='Nothing to review.'
-            viewAllTo={PlatformRoutes.Queue}
-          />
-          <AttentionCard
-            title='Reports'
-            icon={Flag}
-            items={reports.data}
-            failed={reports.failed}
-            emptyText='No open reports.'
-            viewAllTo={PlatformRoutes.Reports}
-          />
-        </div>
-        <div className='min-w-0 space-y-6'>
+      <section
+        aria-label='Needs attention'
+        className='grid grid-cols-1 items-start gap-6 lg:grid-cols-2'
+      >
+        {isAdmin && (
+          <div className='min-w-0 space-y-6'>
+            <AttentionCard
+              title='Reviews'
+              icon={ClipboardCheck}
+              items={reviews.data}
+              failed={reviews.failed}
+              emptyText='Nothing to review.'
+              viewAllTo={PlatformRoutes.Queue}
+            />
+            <AttentionCard
+              title='Reports'
+              icon={Flag}
+              items={reports.data}
+              failed={reports.failed}
+              emptyText='No open reports.'
+              viewAllTo={PlatformRoutes.Reports}
+            />
+          </div>
+        )}
+        {/* On their own, these two cards take a column each. */}
+        <div className={isAdmin ? 'min-w-0 space-y-6' : 'contents'}>
           <AttentionCard
             title='Support'
             icon={LifeBuoy}

@@ -11,10 +11,10 @@ export const useAuthStore = create<AuthStore>()(
     set => ({
       masjidId: null,
       role: null,
-      isPlatformAdmin: false,
+      platformRole: null,
       setAuth: (masjidId, role) => set({ masjidId, role }),
-      setPlatformAdmin: isPlatformAdmin => set({ isPlatformAdmin }),
-      clearAuth: () => set({ masjidId: null, role: null, isPlatformAdmin: false }),
+      setPlatformRole: platformRole => set({ platformRole }),
+      clearAuth: () => set({ masjidId: null, role: null, platformRole: null }),
     }),
     { name: StorageKeys.Auth, storage: createJSONStorage(() => localStorage) }
   )

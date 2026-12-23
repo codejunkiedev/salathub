@@ -34,6 +34,20 @@ export const rejectedEmail = (to: string[], masjidName: string, reason: string):
     verificationLink()
   );
 
+export const suspendedEmail = (to: string[], masjidName: string, reason: string): Email => {
+  const base = (Deno.env.get('CONSOLE_URL') ?? '').replace(/\/+$/, '');
+  return composeEmail(
+    to,
+    `${masjidName} was suspended from the Alkhairia app`,
+    [
+      `Assalamu alaikum. The SalatHub team suspended ${masjidName} from the Alkhairia app. People can't find it there, see its posts or receive its notifications for now.`,
+      ...(reason ? [`Reason: ${reason}`] : []),
+      "The masjid's screens keep working and nothing was deleted. If you think this was a mistake, or have fixed the problem, send us a request from the Support page of the console.",
+    ],
+    base ? { label: 'Contact support', url: `${base}/admin/support` } : undefined
+  );
+};
+
 export const graceWarningEmail = (
   to: string[],
   masjidName: string,

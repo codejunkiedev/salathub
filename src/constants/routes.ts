@@ -22,6 +22,9 @@ export enum PlatformRoutes {
   Reports = '/platform/reports',
   Support = '/platform/support',
   SupportRequest = '/platform/support/:id',
+  Team = '/platform/team',
+  AuditLog = '/platform/audit-log',
+  Join = '/platform/join',
 }
 
 export enum AppRoutes {

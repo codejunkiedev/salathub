@@ -55,7 +55,8 @@ const ACTIONS: Record<
   },
   suspend: {
     title: 'Suspend from the Alkhairia app',
-    description: "The masjid's admins see this reason in the console.",
+    description:
+      "It leaves the directory, feed and notifications. The masjid's admins are emailed, with this reason.",
     confirmLabel: 'Suspend',
     reason: 'optional',
     destructive: true,

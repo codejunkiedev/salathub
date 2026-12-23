@@ -36,15 +36,6 @@ export interface MasjidMemberContact {
   role: MemberRole;
 }
 
-export async function checkIsPlatformAdmin(): Promise<boolean> {
-  const { data, error } = await supabase.rpc('is_platform_admin');
-  if (error) {
-    console.error('Error checking platform admin:', error);
-    return false;
-  }
-  return data === true;
-}
-
 const MASJID_COLUMNS = 'id, name, area, logo_url, listed, in_app, created_at';
 
 export const PLATFORM_MASJIDS_PAGE_SIZE = 25;

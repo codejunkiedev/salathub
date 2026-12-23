@@ -36,7 +36,13 @@ import {
   type PlatformMasjidExport,
   type ReviewDetails,
 } from '@/lib/supabase';
-import { useDebouncedValue, useLoaded, usePlatformRefresh, useTrigger } from '@/hooks';
+import {
+  useDebouncedValue,
+  useIsPlatformAdmin,
+  useLoaded,
+  usePlatformRefresh,
+  useTrigger,
+} from '@/hooks';
 import type { BillingStatus, PlatformMasjid } from '@/types';
 import { cn, downloadCsv } from '@/utils';
 
@@ -103,6 +109,7 @@ const canBulkVerify = ({ verification }: PlatformMasjid) =>
 
 export default function PlatformMasjids() {
   const navigate = useNavigate();
+  const isAdmin = useIsPlatformAdmin();
   const { search: listSearch } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [trigger, reload] = useTrigger();
@@ -190,7 +197,7 @@ export default function PlatformMasjids() {
     }
   };
 
-  const selectable = visible.filter(canBulkVerify);
+  const selectable = isAdmin ? visible.filter(canBulkVerify) : [];
   const selected = selectable.filter(m => selectedIds.has(m.id));
   const allSelected = selectable.length > 0 && selected.length === selectable.length;
 
@@ -233,24 +240,26 @@ export default function PlatformMasjids() {
     refresh();
   };
 
+  const selectColumn: Column<PlatformMasjid> = {
+    key: 'select',
+    name: '',
+    width: 'w-[40px]',
+    skeleton: null,
+    card: 'meta',
+    render: (_, item) =>
+      canBulkVerify(item) && (
+        <div className='flex' onClick={e => e.stopPropagation()}>
+          <Checkbox
+            aria-label={`Select ${item.name}`}
+            checked={selectedIds.has(item.id)}
+            onCheckedChange={checked => toggle(item.id, checked === true)}
+          />
+        </div>
+      ),
+  };
+
   const columns: Column<PlatformMasjid>[] = [
-    {
-      key: 'select',
-      name: '',
-      width: 'w-[40px]',
-      skeleton: null,
-      card: 'meta',
-      render: (_, item) =>
-        canBulkVerify(item) && (
-          <div className='flex' onClick={e => e.stopPropagation()}>
-            <Checkbox
-              aria-label={`Select ${item.name}`}
-              checked={selectedIds.has(item.id)}
-              onCheckedChange={checked => toggle(item.id, checked === true)}
-            />
-          </div>
-        ),
-    },
+    ...(isAdmin ? [selectColumn] : []),
     {
       key: 'name',
       name: 'Masjid',
@@ -309,15 +318,17 @@ export default function PlatformMasjids() {
         description='Every masjid on SalatHub with its verification, app status and plan'
         showAddButton={false}
         actions={
-          <Button
-            variant='outline'
-            loading={isExporting}
-            disabled={isExporting || !total}
-            onClick={handleExport}
-          >
-            <Download className='h-4 w-4' />
-            Export CSV
-          </Button>
+          isAdmin && (
+            <Button
+              variant='outline'
+              loading={isExporting}
+              disabled={isExporting || !total}
+              onClick={handleExport}
+            >
+              <Download className='h-4 w-4' />
+              Export CSV
+            </Button>
+          )
         }
       />
       <ErrorAlert message={failed ? "Couldn't load the masjids." : null} />

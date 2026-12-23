@@ -18,5 +18,6 @@ export * from './platform-overview';
 export * from './platform-masjid';
 export * from './platform-reviews';
 export * from './saved-replies';
+export * from './platform-team';
 export * from './billing';
 export * from './support';

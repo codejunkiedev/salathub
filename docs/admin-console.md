@@ -62,18 +62,20 @@ Logos upload to `masjid-logos/<masjid_id>/<timestamp>` so storage RLS can scope 
 
 ## Platform area
 
-`/platform`, for the SalatHub team only: users in `platform_admins`, added by hand with `INSERT INTO platform_admins (user_id) VALUES ('<auth user id>');`. Masjid users are sent back to the console. A platform admin with no masjid lands here after signing in; one who also runs a masjid gets a Platform link in the sidebar.
+`/platform`, for the SalatHub team only: users in `platform_admins`. Each has a role: `admin` (full access) or `support`, who answers requests, writes notes and sees every masjid, but makes no decisions and sees no uploaded documents or certificates. The database enforces this; the UI hides what wouldn't work (`useIsPlatformAdmin`, `RequireFullAccess`). The first admin is added by hand with `INSERT INTO platform_admins (user_id, role) VALUES ('<auth user id>', 'admin');`, the rest by invite. Masjid users are sent back to the console. A platform admin with no masjid lands here after signing in; one who also runs a masjid gets a Platform link in the sidebar.
 
 - **Overview** (`/platform`): what needs attention (reviews, reports, support requests, failed payments, and trials, plans or grace periods ending in the next 14 days) and the main numbers. Counted in `services/platform-overview.ts`.
 - **Reviews** (`/platform/reviews`): pending verifications and tax-exemption certificates, longest waiting first, beside the open one with its documents and team. Deciding one opens the next. The open review is in the URL (`?review=`).
 - **Masjids**: every masjid with its verification, app status and plan, searched, filtered, sorted and paged in the database with the state in the URL. Export CSV downloads every match, with contact details. A masjid's page keeps its name, status, contact details and an Actions menu above six tabs, kept in the URL as `?tab=`: **Overview** (internal notes, app status, team), **Verification** (documents, verify, reject, remove, grace period, suspend and restore, which work whatever the current status and whether or not documents were submitted), **Billing** (free Pro until a date, trial extensions, and tax-exemption certificates to open, approve with an optional expiry date, or reject; pending ones are also listed under Reviews), **Screens** (each screen's last report, offline after 35 minutes without one), **Support & reports**, and **Activity** (every logged verification, suspension, plan and tax-exemption change). Link to a tab with `masjidPath(id, tab)`. Several unverified masjids can be selected in the list and verified together.
 - **Reports**: what app users reported, with the reported item, and a Resolve button.
 - **Support**: every masjid's requests beside the open one, with the masjid's verification, plan and screens online, a reply box and its status (open, answered, closed); replying marks it answered. Drafts are kept while moving between requests. Saved replies are shared by the team. A masjid's page lists its own requests.
+- **Team** (`/platform/team`, full access): members, their access and open invites. Sign-ups don't prove who owns an email, so people join through a link (`/platform/join#<token>`) an admin sends them: one use, 7 days, for that email only, and void once its maker loses full access. Nobody can change their own access, so an admin always remains.
+- **Audit log** (`/platform/audit-log`, full access): what our team did, by whom and when.
 - **Search** (⌘K or Ctrl K, or the header button): opens any masjid or platform page.
 
 The sidebar counts what is waiting. Support requests update live; the rest is checked every minute, on navigation, on returning to the tab, and when a page calls `refresh()` from `usePlatformRefresh` after an action. `ConsoleShell` and `SidebarNav` are shared with the masjid console.
 
-Actions go through the `review-masjid` Edge Function, which checks `platform_admins`, makes the change as the caller so the decision records who made it, and emails the masjid's admins when verified or rejected. A failed email doesn't undo the decision; the reviewer is told.
+Actions go through the `review-masjid` Edge Function, which checks the caller's role, makes the change as the caller so the decision records who made it, and emails the masjid's admins when verified, rejected or suspended. A failed email doesn't undo the decision; the reviewer is told.
 
 ## Display screens
 

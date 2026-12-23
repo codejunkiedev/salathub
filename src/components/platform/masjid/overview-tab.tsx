@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { Link, useLocation } from 'react-router';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui';
 import { MasjidAppStatusCard } from '@/components/common';
+import { useIsPlatformAdmin } from '@/hooks';
 import type { AppStatusFix } from '@/lib/app-status';
 import type { MasjidMemberContact } from '@/lib/supabase';
 import type { MasjidAppStatus, MasjidBilling, MasjidProfile, PlatformScreen } from '@/types';
@@ -38,6 +39,7 @@ export function OverviewTab({
   openReports,
   notes,
 }: OverviewTabProps) {
+  const isAdmin = useIsPlatformAdmin();
   const planDate = billingDate(billing);
   const { state } = useLocation();
   const online = screens?.filter(screen => screenStatus(screen) === 'online').length;
@@ -54,8 +56,10 @@ export function OverviewTab({
   );
 
   const renderFix = (fix: AppStatusFix) => {
-    if (fix === 'verification') return tabLink('verification', 'Change verification');
-    if (fix === 'suspension') return tabLink('verification', 'Lift the suspension');
+    if (fix === 'verification')
+      return tabLink('verification', isAdmin ? 'Change verification' : 'See verification');
+    if (fix === 'suspension')
+      return tabLink('verification', isAdmin ? 'Lift the suspension' : 'See the suspension');
     return (
       <span className='text-muted-foreground'>
         A masjid admin sets this in{' '}

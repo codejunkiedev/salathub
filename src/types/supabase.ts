@@ -28,6 +28,8 @@ export enum SupabaseTables {
   SupportRequests = 'support_requests',
   MasjidNotes = 'masjid_notes',
   SupportSavedReplies = 'support_saved_replies',
+  PlatformInvites = 'platform_invites',
+  PlatformAuditLog = 'platform_audit_log',
 }
 
 export enum SupabaseBuckets {
@@ -241,6 +243,53 @@ export interface MasjidNote {
   note: string;
   author_id: string | null;
   author_email: string | null;
+  created_at: string;
+}
+
+/** What someone on our team can do: everything, or only help masjids. */
+export type PlatformRole = 'admin' | 'support';
+
+export interface PlatformTeamMember {
+  user_id: string;
+  email: string;
+  role: PlatformRole;
+  added_at: string;
+  last_sign_in_at: string | null;
+}
+
+export interface PlatformInvite {
+  id: string;
+  email: string;
+  role: PlatformRole;
+  created_at: string;
+  expires_at: string;
+}
+
+export type AuditCategory = 'verification' | 'billing' | 'reports' | 'support' | 'team';
+
+/** Something our team did. The database writes it with the change itself. */
+export interface AuditEntry {
+  id: string;
+  category: AuditCategory;
+  action: string;
+  /** Null when it wasn't about a masjid, or the masjid is gone. */
+  masjid_id: string | null;
+  masjid_name: string | null;
+  actor_email: string | null;
+  /** Which of these are set depends on the action. */
+  details: {
+    reason?: string;
+    note?: string;
+    until?: string;
+    state?: string;
+    kind?: string;
+    title?: string;
+    count?: number;
+    request_id?: string;
+    status?: SupportStatus;
+    member?: string;
+    role?: PlatformRole;
+  };
   created_at: string;
 }
 

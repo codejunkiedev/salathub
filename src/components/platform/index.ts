@@ -13,3 +13,5 @@ export * from './platform-search';
 export * from './split-view';
 export * from './review-pane';
 export * from './support/support-pane';
+export * from './audit-labels';
+export * from './invite-dialog';

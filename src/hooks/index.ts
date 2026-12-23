@@ -18,6 +18,7 @@ export * from './useRealtimeRefresh';
 export * from './useSupportRefresh';
 export * from './useUnseenSupportReplies';
 export * from './usePlatformRefresh';
+export * from './useIsPlatformAdmin';
 export * from './useLoaded';
 export * from './useDebouncedValue';
 export * from './useBackgroundImages';

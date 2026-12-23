@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui';
+import { useIsPlatformAdmin } from '@/hooks';
 import type { MasjidBilling, MasjidProfile, MasjidVerification } from '@/types';
 import { BillingStatusBadge } from '../billing-status-badge';
 import { VerificationStatusBadge } from '../verification-status-badge';
@@ -30,6 +31,7 @@ export function MasjidHeader({
   onReview,
   onGrant,
 }: MasjidHeaderProps) {
+  const isAdmin = useIsPlatformAdmin();
   const allowed = allowedActions(verification, billing);
 
   return (
@@ -62,56 +64,60 @@ export function MasjidHeader({
               </div>
             </div>
           </div>
-          <div className='flex shrink-0 gap-2'>
-            {verification.status === 'pending' && !allowed.isSuspended && (
-              <Button data-loads onClick={() => onReview('verify')}>
-                Verify
-              </Button>
-            )}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant='outline'>
-                  Actions
-                  <ChevronDown className='h-4 w-4' />
+          {isAdmin && (
+            <div className='flex shrink-0 gap-2'>
+              {verification.status === 'pending' && !allowed.isSuspended && (
+                <Button data-loads onClick={() => onReview('verify')}>
+                  Verify
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align='end'>
-                {allowed.canVerify && (
-                  <DropdownMenuItem onSelect={() => onReview('verify')}>Verify</DropdownMenuItem>
-                )}
-                <DropdownMenuItem onSelect={() => onReview('reject')}>
-                  Reject verification
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => onReview('grace')}>
-                  {verification.grace_until ? 'Change grace period' : 'Give grace period'}
-                </DropdownMenuItem>
-                {allowed.canRemove && (
-                  <DropdownMenuItem onSelect={() => onReview('remove')}>
-                    Remove verification
+              )}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant='outline'>
+                    Actions
+                    <ChevronDown className='h-4 w-4' />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align='end'>
+                  {allowed.canVerify && (
+                    <DropdownMenuItem onSelect={() => onReview('verify')}>Verify</DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onSelect={() => onReview('reject')}>
+                    Reject verification
                   </DropdownMenuItem>
-                )}
-                {(allowed.canGrantPro || allowed.canExtendTrial) && <DropdownMenuSeparator />}
-                {allowed.canGrantPro && (
-                  <DropdownMenuItem onSelect={() => onGrant('pro')}>Give free Pro</DropdownMenuItem>
-                )}
-                {allowed.canExtendTrial && (
-                  <DropdownMenuItem onSelect={() => onGrant('trial_extension')}>
-                    Extend trial
+                  <DropdownMenuItem onSelect={() => onReview('grace')}>
+                    {verification.grace_until ? 'Change grace period' : 'Give grace period'}
                   </DropdownMenuItem>
-                )}
-                <DropdownMenuSeparator />
-                {allowed.isSuspended ? (
-                  <DropdownMenuItem onSelect={() => onReview('restore')}>
-                    Restore to the app
-                  </DropdownMenuItem>
-                ) : (
-                  <DropdownMenuItem variant='destructive' onSelect={() => onReview('suspend')}>
-                    Suspend from the app
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+                  {allowed.canRemove && (
+                    <DropdownMenuItem onSelect={() => onReview('remove')}>
+                      Remove verification
+                    </DropdownMenuItem>
+                  )}
+                  {(allowed.canGrantPro || allowed.canExtendTrial) && <DropdownMenuSeparator />}
+                  {allowed.canGrantPro && (
+                    <DropdownMenuItem onSelect={() => onGrant('pro')}>
+                      Give free Pro
+                    </DropdownMenuItem>
+                  )}
+                  {allowed.canExtendTrial && (
+                    <DropdownMenuItem onSelect={() => onGrant('trial_extension')}>
+                      Extend trial
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuSeparator />
+                  {allowed.isSuspended ? (
+                    <DropdownMenuItem onSelect={() => onReview('restore')}>
+                      Restore to the app
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem variant='destructive' onSelect={() => onReview('suspend')}>
+                      Suspend from the app
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
         </div>
         <ContactList profile={profile} />
       </CardContent>

@@ -7,10 +7,12 @@ import {
   Home,
   LayoutDashboard,
   LifeBuoy,
+  ScrollText,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
 import { AppRoutes, PlatformRoutes } from '@/constants';
-import { useSupportRefresh, useTrigger, type PlatformRefresh } from '@/hooks';
+import { useIsPlatformAdmin, useSupportRefresh, useTrigger, type PlatformRefresh } from '@/hooks';
 import { getPlatformCounts, type PlatformCounts } from '@/lib/supabase';
 import { useAuthStore } from '@/store';
 import { PlatformSearch } from '@/components/platform';
@@ -25,6 +27,7 @@ const icon = (Icon: LucideIcon) => <Icon size={20} />;
 /** The SalatHub team's own area. Masjid users never reach it. */
 export default function PlatformLayout() {
   const masjidId = useAuthStore(s => s.masjidId);
+  const isAdmin = useIsPlatformAdmin();
   const { pathname } = useLocation();
   const supportKey = useSupportRefresh();
   const [trigger, refresh] = useTrigger();
@@ -59,21 +62,29 @@ export default function PlatformLayout() {
       icon: icon(LayoutDashboard),
       end: true,
     },
-    {
-      label: 'Reviews',
-      path: PlatformRoutes.Queue,
-      icon: icon(ClipboardCheck),
-      count: counts.reviews,
-      countLabel: 'waiting for review',
-    },
+    ...(isAdmin
+      ? [
+          {
+            label: 'Reviews',
+            path: PlatformRoutes.Queue,
+            icon: icon(ClipboardCheck),
+            count: counts.reviews,
+            countLabel: 'waiting for review',
+          },
+        ]
+      : []),
     { label: 'Masjids', path: PlatformRoutes.Masjids, icon: icon(Building2) },
-    {
-      label: 'Reports',
-      path: PlatformRoutes.Reports,
-      icon: icon(Flag),
-      count: counts.reports,
-      countLabel: 'open',
-    },
+    ...(isAdmin
+      ? [
+          {
+            label: 'Reports',
+            path: PlatformRoutes.Reports,
+            icon: icon(Flag),
+            count: counts.reports,
+            countLabel: 'open',
+          },
+        ]
+      : []),
     {
       label: 'Support',
       path: PlatformRoutes.Support,
@@ -81,6 +92,12 @@ export default function PlatformLayout() {
       count: counts.support,
       countLabel: 'waiting for a reply',
     },
+    ...(isAdmin
+      ? [
+          { label: 'Team', path: PlatformRoutes.Team, icon: icon(Users) },
+          { label: 'Audit log', path: PlatformRoutes.AuditLog, icon: icon(ScrollText) },
+        ]
+      : []),
     ...(masjidId
       ? [{ label: 'Masjid console', path: AppRoutes.Home, icon: icon(Home), end: true }]
       : []),

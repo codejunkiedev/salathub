@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
 import { SupportStatusBadge } from '@/components/common';
 import { PlatformRoutes, SUPPORT_TOPIC_LABELS } from '@/constants';
+import { useIsPlatformAdmin } from '@/hooks';
 import type { MasjidReport, SupportRequest } from '@/types';
 import { REPORT_REASON_LABELS, REPORT_RESOLUTION_LABELS, REPORT_TARGET_LABELS } from '../labels';
 import { formatDateTime } from './format-date';
@@ -13,6 +14,8 @@ interface SupportTabProps {
 }
 
 export function SupportTab({ requests, reports, onDismiss }: SupportTabProps) {
+  const isAdmin = useIsPlatformAdmin();
+
   return (
     <div className='grid grid-cols-1 items-start gap-6 lg:grid-cols-2'>
       <Card>
@@ -80,9 +83,11 @@ export function SupportTab({ requests, reports, onDismiss }: SupportTabProps) {
                       {report.resolution ? REPORT_RESOLUTION_LABELS[report.resolution] : 'Resolved'}
                     </span>
                   ) : (
-                    <Button size='sm' variant='outline' onClick={() => onDismiss(report)}>
-                      Dismiss
-                    </Button>
+                    isAdmin && (
+                      <Button size='sm' variant='outline' onClick={() => onDismiss(report)}>
+                        Dismiss
+                      </Button>
+                    )
                   )}
                 </li>
               ))}

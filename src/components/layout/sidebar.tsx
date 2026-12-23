@@ -24,7 +24,7 @@ import SidebarNav, { type SidebarNavItem, type SidebarProps } from './sidebar-na
  */
 export default function Sidebar({ onClose, isMobile = false }: SidebarProps) {
   const role = useAuthStore(s => s.role);
-  const isPlatformAdmin = useAuthStore(s => s.isPlatformAdmin);
+  const isPlatformMember = useAuthStore(s => !!s.platformRole);
   const masjidId = useAuthStore(s => s.masjidId);
 
   const isAdmin = role === 'admin';
@@ -128,7 +128,7 @@ export default function Sidebar({ onClose, isMobile = false }: SidebarProps) {
     },
     ...contentNavItems,
     ...adminNavItems,
-    ...(isPlatformAdmin
+    ...(isPlatformMember
       ? [{ label: 'Platform', path: PlatformRoutes.Overview, icon: <ShieldCheck size={20} /> }]
       : []),
   ];

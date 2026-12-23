@@ -48,6 +48,7 @@ Deno.serve(async req => {
     .from('platform_admins')
     .select('user_id')
     .eq('user_id', caller.id)
+    .eq('role', 'admin')
     .maybeSingle();
   if (!platformAdmin) return json({ error: 'Not allowed' }, 403);
 

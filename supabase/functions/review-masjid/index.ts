@@ -3,11 +3,12 @@
  *
  *   POST /review-masjid  { action, masjid_id, reason?, note?, grace_until? }
  *   POST /review-masjid  { action: 'remove_item', target_kind, target_id, reason }
- *   header: Authorization: Bearer <platform admin's access token>
+ *   header: Authorization: Bearer <a team member's access token>
  *
  * verify, reject, remove and grace set the verification whatever its current
  * status; verify and reject email the masjid's admins. suspend / restore change
- * its app presence; suspending also closes the open reports about the masjid.
+ * its app presence; suspending also emails the admins and closes the open
+ * reports about the masjid. Everything but contacts needs full access.
  * note is kept in the history for our team only. contacts lists its admins so a
  * reviewer can match them against the documents, with its moderators alongside.
  * remove_item takes a reported feed item out of the app and emails the masjid's
@@ -16,7 +17,12 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { sendEmail } from '../_shared/email.ts';
 import { adminEmails, getMasjidMembers } from '../_shared/masjid-admins.ts';
-import { rejectedEmail, removedItemEmail, verifiedEmail } from '../_shared/verification-emails.ts';
+import {
+  rejectedEmail,
+  removedItemEmail,
+  suspendedEmail,
+  verifiedEmail,
+} from '../_shared/verification-emails.ts';
 
 const ACTIONS = [
   'verify',
@@ -64,12 +70,12 @@ Deno.serve(async req => {
   } = await admin.auth.getUser(authHeader.replace('Bearer ', ''));
   if (!caller) return json({ error: 'Invalid token' }, 401);
 
-  const { data: platformAdmin } = await admin
+  const { data: member } = await admin
     .from('platform_admins')
-    .select('user_id')
+    .select('role')
     .eq('user_id', caller.id)
     .maybeSingle();
-  if (!platformAdmin) return json({ error: 'Not allowed' }, 403);
+  if (!member) return json({ error: 'Not allowed' }, 403);
 
   let payload: {
     action?: unknown;
@@ -92,6 +98,7 @@ Deno.serve(async req => {
   const note = typeof payload.note === 'string' ? payload.note.trim() : '';
   const graceUntil = typeof payload.grace_until === 'string' ? payload.grace_until : '';
   if (!ACTIONS.includes(action)) return json({ error: 'Unknown action' }, 400);
+  if (action !== 'contacts' && member.role !== 'admin') return json({ error: 'Not allowed' }, 403);
   if (reason.length > REASON_MAX) {
     return json({ error: `Reason must be at most ${REASON_MAX} characters` }, 400);
   }
@@ -180,7 +187,9 @@ Deno.serve(async req => {
       console.error(`review-masjid closing reports failed for ${masjidId}`, closeError);
   }
 
-  if (action !== 'verify' && action !== 'reject') return json({ verification, emailed: false });
+  if (action !== 'verify' && action !== 'reject' && action !== 'suspend') {
+    return json({ verification, emailed: false });
+  }
 
   // The decision stands even if the email fails; the reviewer is told.
   let emailed = false;
@@ -192,7 +201,11 @@ Deno.serve(async req => {
     const to = adminEmails(contacts);
     const name = profile?.name ?? 'Your masjid';
     await sendEmail(
-      action === 'verify' ? verifiedEmail(to, name) : rejectedEmail(to, name, reason)
+      action === 'verify'
+        ? verifiedEmail(to, name)
+        : action === 'reject'
+          ? rejectedEmail(to, name, reason)
+          : suspendedEmail(to, name, reason)
     );
     emailed = to.length > 0;
   } catch (e) {
