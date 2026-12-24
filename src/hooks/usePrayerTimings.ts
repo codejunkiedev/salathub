@@ -22,6 +22,14 @@ type ReturnType = {
   prayerTimeSettings: PrayerTimes | null;
 };
 
+const RETRY_INTERVAL_MS = 30 * 1000;
+
+const LOAD_FAILED: ErrorMessage = {
+  title: 'Unable to load prayer times',
+  description:
+    'No cached prayer times are available and we could not reach the server. Check the internet connection.',
+};
+
 /**
  * Time until the *masjid's* next midnight. Rolling over on the device's would
  * change the day at the wrong moment for anyone viewing from another zone.
@@ -49,6 +57,7 @@ export function usePrayerTimings(enabled: boolean = true): ReturnType {
   const [errorMessage, setErrorMessage] = useState<ErrorMessage | null>(null);
   const [prayerTimes, setPrayerTimes] = useState<AlAdhanPrayerTimes | null>(null);
   const [prayerTimeSettings, setPrayerTimeSettings] = useState<PrayerTimes | null>(null);
+  const [retryKey, setRetryKey] = useState<number>(0);
   const monthDaysRef = useRef<AlAdhanPrayerTimes[] | null>(null);
 
   const { masjidProfile, displayScreen } = useDisplayStore();
@@ -115,6 +124,7 @@ export function usePrayerTimings(enabled: boolean = true): ReturnType {
           const todayRow = findTodayInMonth(response.data, today);
           if (todayRow) setPrayerTimes(todayRow);
           setPrayerTimeSettings(adjustments);
+          setErrorMessage(null);
 
           writePrayerTimesMonth(
             monthCacheKeyFromDate(today, latitude, longitude, method, school),
@@ -127,11 +137,7 @@ export function usePrayerTimings(enabled: boolean = true): ReturnType {
         // cached data, surface a soft error so the operator knows what's wrong.
         console.error('Failed to fetch prayer times', error);
         if (!hadCachedMonth) {
-          setErrorMessage({
-            title: 'Unable to load prayer times',
-            description:
-              'No cached prayer times are available and we could not reach the server. Check the internet connection.',
-          });
+          setErrorMessage(LOAD_FAILED);
         }
       }
     },
@@ -147,8 +153,6 @@ export function usePrayerTimings(enabled: boolean = true): ReturnType {
     let hadCachedMonth = false;
 
     const fetchData = async () => {
-      setErrorMessage(null);
-
       try {
         const { settings: userSettings, prayer_times: adjustments } =
           await getDisplayPrayerSettings(code);
@@ -173,21 +177,18 @@ export function usePrayerTimings(enabled: boolean = true): ReturnType {
             const todayRow = findTodayInMonth(cached, today);
             if (todayRow) setPrayerTimes(todayRow);
             setPrayerTimeSettings(adjustments);
+            setErrorMessage(null);
           }
         }
 
-        if (isInitialFetch && !hadCachedMonth) setIsLoading(true);
+        if (isInitialFetch && retryKey === 0 && !hadCachedMonth) setIsLoading(true);
 
         await fetchPrayerTimes(userSettings, adjustments, abortController.signal, hadCachedMonth);
       } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') return;
         console.error('Error fetching prayer times:', error);
         if (isInitialFetch && !hadCachedMonth) {
-          setErrorMessage({
-            title: 'Unable to load prayer times',
-            description:
-              'No cached prayer times are available and we could not reach the server. Check the internet connection.',
-          });
+          setErrorMessage(LOAD_FAILED);
         }
       } finally {
         setIsLoading(false);
@@ -199,7 +200,21 @@ export function usePrayerTimings(enabled: boolean = true): ReturnType {
     return () => {
       abortController.abort();
     };
-  }, [enabled, fetchPrayerTimes, code, masjidProfile, timeZone, refreshKey]);
+  }, [enabled, fetchPrayerTimes, code, masjidProfile, timeZone, refreshKey, retryKey]);
+
+  const loadFailed = errorMessage === LOAD_FAILED;
+
+  useEffect(() => {
+    if (!enabled || !loadFailed) return;
+
+    const retry = () => setRetryKey(k => k + 1);
+    const interval = window.setInterval(retry, RETRY_INTERVAL_MS);
+    window.addEventListener('online', retry);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('online', retry);
+    };
+  }, [enabled, loadFailed]);
 
   // At midnight, re-pick today's row from the cached month so prayer times
   // roll over without a network call. If the month has changed, the cached
