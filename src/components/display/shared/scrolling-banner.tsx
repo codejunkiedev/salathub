@@ -148,6 +148,7 @@ export function ScrollingBanner({
   return (
     <div
       ref={containerRef}
+      data-banner
       className='relative w-full flex-shrink-0 overflow-hidden'
       style={{ paddingBlock }}
     >
