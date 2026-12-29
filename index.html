@@ -33,11 +33,17 @@
       }
     </script>
 
-    <!-- Apply the saved theme before first paint so pre-rendered pages don't flash. -->
+    <!--
+      Apply the saved theme before first paint so pre-rendered pages don't flash.
+      The landing page is always light.
+    -->
     <script>
       (function () {
         try {
-          var t = localStorage.getItem('prayerbox-ui-theme') || 'system';
+          var t =
+            location.pathname === '/'
+              ? 'light'
+              : localStorage.getItem('prayerbox-ui-theme') || 'system';
           if (t === 'system')
             t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           document.documentElement.classList.add(t);
