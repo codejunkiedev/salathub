@@ -154,7 +154,8 @@ export default function Display() {
 
   const advanceSlide = useCallback(() => {
     const swiper = swiperRef.current;
-    if (!swiper) return;
+    // Destroyed while an error or paused message replaces the slides.
+    if (!swiper || swiper.destroyed) return;
     if (swiper.activeIndex >= swiper.slides.length - 1) {
       swiper.slideTo(0);
     } else {
@@ -164,19 +165,13 @@ export default function Display() {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const swiper = swiperRef.current;
-      if (!swiper) return;
       // Don't auto-advance if current slide is a YouTube video — the video handles its own timing
-      if (youtubeSlideIndices.has(swiper.activeIndex)) return;
-      if (swiper.activeIndex >= swiper.slides.length - 1) {
-        swiper.slideTo(0);
-      } else {
-        swiper.slideNext();
-      }
+      if (youtubeSlideIndices.has(swiperRef.current?.activeIndex ?? -1)) return;
+      advanceSlide();
     }, slideDelay);
 
     return () => clearInterval(interval);
-  }, [youtubeSlideIndices, slideDelay]);
+  }, [youtubeSlideIndices, slideDelay, advanceSlide]);
 
   const loads = [
     isLoading,
