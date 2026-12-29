@@ -5,3 +5,4 @@ export { DisplayHeading } from './display-heading';
 export { EventDetail } from './event-detail';
 export { ScrollingBanner } from './scrolling-banner';
 export * from './current-time';
+export * from './fit-to-screen';

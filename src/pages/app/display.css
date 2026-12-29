@@ -21,9 +21,13 @@
   max-height: -webkit-fill-available;
 }
 
+/* A card being shrunk to fit (see FitToScreen) uses the full width first */
+.display-fit .display-card {
+  max-width: none !important;
+}
+
 /* Ensure slide children fill the slide */
 .swiper-slide > div {
   width: 100%;
   height: 100%;
 }
-
