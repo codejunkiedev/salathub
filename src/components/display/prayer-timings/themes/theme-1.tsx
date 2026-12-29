@@ -274,15 +274,18 @@ export function PrayerTimingCard({
   const { timeNumber, amPm } = formatTimeNumber(currentTime);
 
   const cardStyle = isPortrait
-    ? { width: '80vw', height: '12vh' }
+    ? { width: 'calc(80 * var(--pu))', height: 'calc(21.33 * var(--pu))' }
     : { width: '35vw', height: '25vh' };
 
   const positionClass = isLeftColumn
-    ? `justify-end ${isPortrait ? 'pr-[18vw]' : 'pr-[4vw]'}`
-    : `justify-start ${isPortrait ? 'pl-[18vw]' : 'pl-[4vw]'}`;
+    ? `justify-end ${isPortrait ? 'pr-[calc(18*var(--pu))]' : 'pr-[4vw]'}`
+    : `justify-start ${isPortrait ? 'pl-[calc(18*var(--pu))]' : 'pl-[4vw]'}`;
 
   return (
-    <div className={`relative flex items-center justify-center ${className}`} style={cardStyle}>
+    <div
+      className={`portrait-unit relative flex items-center justify-center ${className}`}
+      style={cardStyle}
+    >
       <img
         src={cardImage}
         alt={prayerNames.join(', ')}
@@ -293,18 +296,18 @@ export function PrayerTimingCard({
         <div
           className={cn(
             `flex items-baseline gap-[0.3vw] transition-all duration-300 py-1`,
-            isPortrait ? 'px-6' : 'px-[1.25vw]',
+            isPortrait ? 'px-[calc(2.22*var(--pu))]' : 'px-[1.25vw]',
             highlight ? 'bg-amber-600 rounded-full' : '',
             isAnimating ? 'opacity-0 transform scale-95' : 'opacity-100 transform scale-100'
           )}
         >
           <span
-            className={`${isPortrait ? 'text-[7vw]' : 'text-[4vw]'} font-bold text-white drop-shadow-2xl ds-digi-font`}
+            className={`${isPortrait ? 'text-[calc(7*var(--pu))]' : 'text-[4vw]'} font-bold text-white drop-shadow-2xl ds-digi-font`}
           >
             {timeNumber}
           </span>
           <span
-            className={`${isPortrait ? 'text-[4vw]' : 'text-[2.5vw]'} text-white drop-shadow-2xl barlow-medium relative top-[1vh]`}
+            className={`${isPortrait ? 'text-[calc(4*var(--pu))]' : 'text-[2.5vw]'} text-white drop-shadow-2xl barlow-medium relative top-[1vh]`}
           >
             {amPm}
           </span>

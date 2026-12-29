@@ -23,7 +23,7 @@ export function FollowQrDisplay({
   const { t, i18n } = useTranslation();
   const lang = i18n.language as DisplayLanguage;
   const isPortrait = orientation === 'portrait';
-  const unit = isPortrait ? 'vw' : 'vh';
+  const unit = isPortrait ? 'var(--pu)' : '1vh';
   // Nastaliq stacks tall, so Urdu needs a smaller heading and far looser lines
   // than Latin or Naskh text to keep wrapped lines from running into each other.
   const isUrdu = lang === 'ur';
@@ -76,8 +76,12 @@ export function FollowQrDisplay({
 
         {/* The white margin is the code's quiet zone; scanners need it. */}
         <div
-          className='shrink-0 rounded-[3vh] bg-white shadow-2xl'
-          style={{ padding: `4${unit}`, width: `72${unit}`, height: `72${unit}` }}
+          className='portrait-unit shrink-0 rounded-[3vh] bg-white shadow-2xl'
+          style={{
+            padding: `calc(4 * ${unit})`,
+            width: `calc(72 * ${unit})`,
+            height: `calc(72 * ${unit})`,
+          }}
         >
           <QRCodeSVG value={masjidFollowUrl(masjidId)} level='M' className='h-full w-full' />
         </div>

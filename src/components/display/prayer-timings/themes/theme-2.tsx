@@ -296,8 +296,12 @@ export function Theme2PrayerCard({
 
   return (
     <div
-      className={`relative flex items-center justify-center ${className}`}
-      style={isPortrait ? { width: '80vw', height: '12vh' } : { width: '30vw', height: '24vh' }}
+      className={`portrait-unit relative flex items-center justify-center ${className}`}
+      style={
+        isPortrait
+          ? { width: 'calc(80 * var(--pu))', height: 'calc(21.33 * var(--pu))' }
+          : { width: '30vw', height: '24vh' }
+      }
     >
       <img
         src={cardImage}
@@ -306,23 +310,23 @@ export function Theme2PrayerCard({
         style={{ width: '100%', height: '100%' }}
       />
       <div
-        className={`absolute inset-0 flex items-center ${isPortrait ? 'justify-start pl-[17vw]' : 'justify-start pl-[5vw] top-[2.5vh]'}`}
+        className={`absolute inset-0 flex items-center ${isPortrait ? 'justify-start pl-[calc(17*var(--pu))]' : 'justify-start pl-[5vw] top-[2.5vh]'}`}
       >
         <div
           className={cn(
             `flex flex-col items-center transition-all duration-300 py-1 gap-1`,
-            isPortrait ? 'px-6' : 'px-[1.25vw]',
+            isPortrait ? 'px-[calc(2.22*var(--pu))]' : 'px-[1.25vw]',
             highlight ? 'bg-amber-600 rounded-full' : '',
             isAnimating ? 'opacity-0 transform scale-95' : 'opacity-100 transform scale-100'
           )}
         >
           <span
-            className={`${isPortrait ? 'text-[7vw]' : 'text-[4vw]'} text-white drop-shadow-2xl clash-grotesk-semibold leading-none`}
+            className={`${isPortrait ? 'text-[calc(7*var(--pu))]' : 'text-[4vw]'} text-white drop-shadow-2xl clash-grotesk-semibold leading-none`}
           >
             {timeNumber}
           </span>
           <span
-            className={`${isPortrait ? 'text-[3vw]' : 'text-[2vw]'} text-white drop-shadow-2xl clash-grotesk-semibold uppercase leading-none`}
+            className={`${isPortrait ? 'text-[calc(3*var(--pu))]' : 'text-[2vw]'} text-white drop-shadow-2xl clash-grotesk-semibold uppercase leading-none`}
           >
             {amPm}
           </span>
