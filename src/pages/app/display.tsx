@@ -6,6 +6,7 @@ import {
   useOrientationMismatch,
   usePrayerAlert,
   usePrayerTimings,
+  useReportOrientation,
   useScreenHeartbeat,
   useWakeLock,
   useWeatherData,
@@ -53,6 +54,7 @@ export default function Display() {
   const { i18n } = useTranslation();
 
   useScreenHeartbeat(displayScreen?.code);
+  useReportOrientation(displayScreen?.orientation);
 
   const {
     mismatch: orientationMismatch,
