@@ -292,7 +292,8 @@ export function PrayerTimingCard({
       <div className={`absolute inset-0 flex items-center ${positionClass}`}>
         <div
           className={cn(
-            `flex items-baseline gap-[0.3vw] transition-all duration-300 px-6 py-1`,
+            `flex items-baseline gap-[0.3vw] transition-all duration-300 py-1`,
+            isPortrait ? 'px-6' : 'px-[1.25vw]',
             highlight ? 'bg-amber-600 rounded-full' : '',
             isAnimating ? 'opacity-0 transform scale-95' : 'opacity-100 transform scale-100'
           )}

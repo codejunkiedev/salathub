@@ -161,8 +161,13 @@ export function useCustomThemeParts({
 
   // Container-query width units (cqw) so a layout scales to its container,
   // letting it render full-screen on the display and inside the editor preview.
-  const fs = (slot: SizeSlot, group: CustomThemeTextGroup): string =>
-    `${(S[slot] * cfg.size.scale * cfg.size.groups[group]).toFixed(3)}cqw`;
+  // Capped by height at the 16:9 or 9:16 the sizes are drawn for, so rows still
+  // fit on a wider screen such as a phone held sideways.
+  const heightCap = isPortrait ? 9 / 16 : 16 / 9;
+  const fs = (slot: SizeSlot, group: CustomThemeTextGroup): string => {
+    const size = S[slot] * cfg.size.scale * cfg.size.groups[group];
+    return `min(${size.toFixed(3)}cqw, ${(size * heightCap).toFixed(3)}cqh)`;
+  };
   const color = (group: CustomThemeTextGroup) => cfg.colors.overrides[group] ?? cfg.colors.global;
 
   const timeColumns = (

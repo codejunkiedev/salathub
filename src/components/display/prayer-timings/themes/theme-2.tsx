@@ -170,7 +170,7 @@ export function Theme2({
               <div className='relative text-left w-[24vw]'>
                 <div
                   dir={dir}
-                  className='relative px-4 flex items-baseline justify-center gap-[0.5vw] leading-[1.2]'
+                  className='relative px-[0.83vw] flex items-baseline justify-center gap-[0.5vw] leading-[1.2]'
                 >
                   <span className={`text-[2vw] clash-display-semibold text-white ${fontClass}`}>
                     {t('prayer.sunrise')}:
@@ -186,7 +186,7 @@ export function Theme2({
               <div className='relative text-left w-[24vw]'>
                 <div
                   dir={dir}
-                  className='relative px-4 flex items-baseline justify-center gap-[0.5vw] leading-[1.2]'
+                  className='relative px-[0.83vw] flex items-baseline justify-center gap-[0.5vw] leading-[1.2]'
                 >
                   <span className={`text-[2vw] clash-display-semibold text-white ${fontClass}`}>
                     {t('prayer.sunset')}:
@@ -203,7 +203,7 @@ export function Theme2({
                 <div className='relative text-left w-[24vw]'>
                   <div
                     dir={dir}
-                    className='relative px-4 flex items-baseline justify-center gap-[0.5vw] leading-[1.2] whitespace-nowrap'
+                    className='relative px-[0.83vw] flex items-baseline justify-center gap-[0.5vw] leading-[1.2] whitespace-nowrap'
                   >
                     <span className={`text-[1.5vw] clash-display-semibold text-white ${fontClass}`}>
                       {t('prayer.startsIn', { prayer: t(`prayer.names.${nextPrayer.name}`) })}:{' '}
@@ -310,7 +310,8 @@ export function Theme2PrayerCard({
       >
         <div
           className={cn(
-            `flex flex-col items-center transition-all duration-300 px-6 py-1 gap-1`,
+            `flex flex-col items-center transition-all duration-300 py-1 gap-1`,
+            isPortrait ? 'px-6' : 'px-[1.25vw]',
             highlight ? 'bg-amber-600 rounded-full' : '',
             isAnimating ? 'opacity-0 transform scale-95' : 'opacity-100 transform scale-100'
           )}
