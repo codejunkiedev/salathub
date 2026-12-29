@@ -291,7 +291,7 @@ export default function Display() {
   });
 
   return (
-    <div className='screen-content h-screen w-full overflow-hidden select-none [-webkit-touch-callout:none]'>
+    <div className='screen-content h-screen w-full overflow-hidden select-none [-webkit-user-select:none] [-webkit-touch-callout:none]'>
       <Swiper
         onSwiper={swiper => {
           swiperRef.current = swiper;
