@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { PublicRoutes } from '@/constants/routes';
 import { ThemeProviderContext, type Theme, type ThemeOrigin } from './theme-context';
 
 type ThemeProviderProps = {
@@ -26,11 +27,15 @@ export function ThemeProvider({
   storageKey = 'prayerbox-ui-theme',
   ...props
 }: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<Theme>(
+  const [savedTheme, setThemeState] = useState<Theme>(
     () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
   );
+  const [alwaysLight, setAlwaysLight] = useState(
+    () => window.location.pathname === PublicRoutes.Landing
+  );
+  const theme = alwaysLight ? 'light' : savedTheme;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     applyThemeClass(theme);
   }, [theme]);
 
@@ -74,7 +79,7 @@ export function ThemeProvider({
   };
 
   return (
-    <ThemeProviderContext.Provider {...props} value={{ theme, setTheme }}>
+    <ThemeProviderContext.Provider {...props} value={{ theme, setTheme, setAlwaysLight }}>
       {children}
     </ThemeProviderContext.Provider>
   );

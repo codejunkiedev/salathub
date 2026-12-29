@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { useLocation, useNavigationType } from 'react-router';
-import { PAGE_META, SITE_URL, type PageMeta } from '@/constants';
+import { PAGE_META, PublicRoutes, SITE_URL, type PageMeta } from '@/constants';
+import { useTheme } from '@/providers';
 
 const DEFAULT_TITLE = 'SalatHub';
 
@@ -37,6 +38,18 @@ export function PageMeta() {
       meta ? SITE_URL + pathname : undefined
     );
   }, [pathname]);
+
+  return null;
+}
+
+/** The landing page is always light; every other page follows the saved theme. */
+export function PageTheme() {
+  const { pathname } = useLocation();
+  const { setAlwaysLight } = useTheme();
+
+  useLayoutEffect(() => {
+    setAlwaysLight(pathname === PublicRoutes.Landing);
+  }, [pathname, setAlwaysLight]);
 
   return null;
 }

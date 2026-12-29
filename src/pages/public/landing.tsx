@@ -17,7 +17,6 @@ import {
 // Direct imports, not barrels: this page is pre-rendered in Node and the ui barrel pulls in Leaflet.
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Logo } from '@/components/common/logo';
-import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { AppRoutes, AuthRoutes, PublicRoutes } from '@/constants/routes';
 import { StoreBadges } from '@/components/common/store-badges';
 import { useAuthStore } from '@/store/auth-store';
@@ -116,7 +115,6 @@ export default function Landing() {
                 </Link>
               </>
             )}
-            <ThemeToggle />
           </nav>
         </div>
       </header>

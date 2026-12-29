@@ -125,7 +125,7 @@ There is **no analytics of any kind** and no global `unhandledrejection` handler
 
 **Error boundary.** One top-level class boundary showing a recovery card. Stack details render in development only; in production the error and its component stack go to Sentry rather than to the screen.
 
-**Theming and layout.** `ThemeProvider` wraps the whole app — display and legal routes included, not just the console — persisting to `prayerbox-ui-theme`, tracking OS changes live in `system` mode, and revealing via a View Transition that is skipped under `prefers-reduced-motion`. A collapsible persisted sidebar above 768 px and a mobile drawer carry role- and onboarding-aware items. User-facing errors mostly surface through `sonner` toasts.
+**Theming and layout.** `ThemeProvider` wraps the whole app — display and legal routes included, not just the console — persisting to `prayerbox-ui-theme`, tracking OS changes live in `system` mode, and revealing via a View Transition that is skipped under `prefers-reduced-motion`. The landing page (`/`) is always light and leaves the saved theme alone. A collapsible persisted sidebar above 768 px and a mobile drawer carry role- and onboarding-aware items. User-facing errors mostly surface through `sonner` toasts.
 
 ## Display hardware
 

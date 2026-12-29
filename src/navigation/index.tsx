@@ -69,7 +69,7 @@ import {
   PlatformJoin,
 } from '@/pages';
 import { useDisplayStore, useAuthStore } from '@/store';
-import { PageMeta, PrerenderCleanup, ScrollToTop } from './page-meta';
+import { PageMeta, PageTheme, PrerenderCleanup, ScrollToTop } from './page-meta';
 
 function RequireAdmin({ children }: { children: React.ReactNode }) {
   const role = useAuthStore(s => s.role);
@@ -225,6 +225,7 @@ export default function Navigation() {
   return (
     <BrowserRouter>
       <PageMeta />
+      <PageTheme />
       <ScrollToTop />
       <Suspense fallback={<Loading progress={LoadingStep.Page} />}>
         <PrerenderCleanup />
