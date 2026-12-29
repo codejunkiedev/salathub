@@ -17,6 +17,7 @@ import { backgroundCss, resolveCustomTheme, resolveFont, resolveFontById } from 
 import { CurrentTime, ScrollingBanner } from '@/components/display/shared';
 import { getDir, getFontClass } from '@/i18n';
 import { BASE_SIZES, type SizeSlot } from './base-sizes';
+import { ShrinkToFit } from './shrink-to-fit';
 
 /** The three optional prayer-time columns, in the order they are ever shown. */
 export type TimeColumn = 'starts' | 'athan' | 'iqamah';
@@ -161,8 +162,13 @@ export function useCustomThemeParts({
 
   // Container-query width units (cqw) so a layout scales to its container,
   // letting it render full-screen on the display and inside the editor preview.
-  const fs = (slot: SizeSlot, group: CustomThemeTextGroup): string =>
-    `${(S[slot] * cfg.size.scale * cfg.size.groups[group]).toFixed(3)}cqw`;
+  // Capped by height at the 16:9 or 9:16 the sizes are drawn for, so rows still
+  // fit on a wider screen such as a phone held sideways.
+  const heightCap = isPortrait ? 9 / 16 : 16 / 9;
+  const fs = (slot: SizeSlot, group: CustomThemeTextGroup): string => {
+    const size = S[slot] * cfg.size.scale * cfg.size.groups[group];
+    return `calc(var(--text-fit, 1) * min(${size.toFixed(3)}cqw, ${(size * heightCap).toFixed(3)}cqh))`;
+  };
   const color = (group: CustomThemeTextGroup) => cfg.colors.overrides[group] ?? cfg.colors.global;
 
   const timeColumns = (
@@ -501,6 +507,16 @@ export function useCustomThemeParts({
       />
     ) : null;
 
+  const fitContent = JSON.stringify([
+    cfg,
+    lang,
+    gregorianDate,
+    hijriDate,
+    trimmedMasjidName,
+    displayPrayers,
+    nextIqamah?.name,
+  ]);
+
   const root = (children: ReactNode) => (
     <div
       className='relative w-full h-full overflow-hidden select-none'
@@ -512,11 +528,11 @@ export function useCustomThemeParts({
           style={{ backgroundColor: cfg.overlay.color, opacity: cfg.overlay.opacity }}
         />
       )}
-      <div className='relative z-10 w-full h-full flex flex-col'>
+      <ShrinkToFit content={fitContent}>
         {cfg.banner.position === 'top' && banner}
         {children}
         {cfg.banner.position === 'bottom' && banner}
-      </div>
+      </ShrinkToFit>
     </div>
   );
 

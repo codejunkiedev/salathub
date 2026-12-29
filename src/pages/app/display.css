@@ -21,9 +21,26 @@
   max-height: -webkit-fill-available;
 }
 
+/* A card being shrunk to fit (see FitToScreen) uses the full width first */
+.display-fit .display-card {
+  max-width: none !important;
+}
+
+/*
+ * 1vw of a 9:16 portrait screen, held to the height on a wider one such as a
+ * tablet, so a layout keeps its proportions.
+ */
+.portrait-unit {
+  --pu: 1vw;
+}
+@media (min-aspect-ratio: 9/16) {
+  .portrait-unit {
+    --pu: 0.5625vh;
+  }
+}
+
 /* Ensure slide children fill the slide */
 .swiper-slide > div {
   width: 100%;
   height: 100%;
 }
-

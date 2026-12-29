@@ -1,6 +1,12 @@
 import type { Announcement, ScreenOrientation } from '@/types';
 import bgImage from '@/assets/backgrounds/01.jpeg';
-import { AnimationProvider, DisplayContainer, DisplayCard, DisplayHeading } from '../shared';
+import {
+  AnimationProvider,
+  DisplayContainer,
+  DisplayCard,
+  DisplayHeading,
+  FitToScreen,
+} from '../shared';
 
 interface AnnouncementsDisplayProps {
   announcements: Announcement[];
@@ -68,19 +74,21 @@ export function AnnouncementsDisplay({
 
   return (
     <DisplayContainer backgroundImage={bgImage}>
-      <DisplayCard width={cardWidth}>
-        <AnimationProvider>
-          <DisplayHeading title={title} sizeClassName={getTitleSizeClass(title.length)} />
+      <FitToScreen>
+        <DisplayCard width={cardWidth}>
+          <AnimationProvider>
+            <DisplayHeading title={title} sizeClassName={getTitleSizeClass(title.length)} />
 
-          <div className='min-h-[150px] 2xl:min-h-[200px] [@media(min-width:3000px)]:min-h-[184px] [@media(min-width:4000px)]:min-h-[204px] flex items-center justify-center stagger-item animate-fade-in-up'>
-            <p
-              className={`text-white ${getDynamicFontClass(announcement.description.length)} text-center leading-relaxed break-words`}
-            >
-              {announcement.description}
-            </p>
-          </div>
-        </AnimationProvider>
-      </DisplayCard>
+            <div className='min-h-[150px] 2xl:min-h-[200px] [@media(min-width:3000px)]:min-h-[184px] [@media(min-width:4000px)]:min-h-[204px] flex items-center justify-center stagger-item animate-fade-in-up'>
+              <p
+                className={`text-white ${getDynamicFontClass(announcement.description.length)} text-center leading-relaxed break-words`}
+              >
+                {announcement.description}
+              </p>
+            </div>
+          </AnimationProvider>
+        </DisplayCard>
+      </FitToScreen>
     </DisplayContainer>
   );
 }

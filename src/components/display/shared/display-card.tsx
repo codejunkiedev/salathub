@@ -27,7 +27,9 @@ export function DisplayCard({ children, width = 'md', padding = 'medium' }: Disp
   };
 
   return (
-    <div className={`${widthClasses[width]} z-10 animate-fade-in-up-slow animation-delay-200`}>
+    <div
+      className={`display-card ${widthClasses[width]} z-10 animate-fade-in-up-slow animation-delay-200`}
+    >
       <div
         className={`${paddingClasses[padding]} bg-black/30 backdrop-blur-md rounded-xl border border-white/10`}
       >
